@@ -141,6 +141,8 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $BT" -H 
 [ "$code" = 403 ] || fail "admin banned OWNER ($code)"
 json -H "Authorization: Bearer $BT" -d "{\"username\":\"carol$SUF\",\"banned\":true,\"reason\":\"smoke\"}" "$BASE/api/admin/users/ban" >/dev/null
 json -H "Authorization: Bearer $BT" -d "{\"username\":\"carol$SUF\",\"banned\":false}" "$BASE/api/admin/users/unban" >/dev/null
+# Бан отзывает активные сессии пользователя — получаем свежий токен Carol после разблокировки
+CT=$(json -d "{\"username\":\"carol$SUF\",\"password\":\"password-carol\"}" "$BASE/api/auth/login" | jq -er .token)
 json -H "Authorization: Bearer $OT" -d "{\"username\":\"bob$SUF\",\"role\":\"USER\"}" "$BASE/api/owner/users/role" >/dev/null
 code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $BT" "$BASE/api/admin/me")
 [ "$code" = 403 ] || fail "demoted admin still accessed /api/admin/me ($code)"
