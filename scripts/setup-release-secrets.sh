@@ -9,6 +9,7 @@ set -euo pipefail
 SERVER_URL="${1:-}"
 KEYSTORE_PATH="${KEYSTORE_PATH:-$HOME/.oprygram-release.jks}"
 KEY_ALIAS="${KEY_ALIAS:-oprygram}"
+BACKUP_ENV="${BACKUP_ENV:-$HOME/.oprygram-release.env}"
 
 command -v gh >/dev/null || { echo "Ошибка: нужен GitHub CLI (gh)." >&2; exit 1; }
 command -v base64 >/dev/null || { echo "Ошибка: нужен base64." >&2; exit 1; }
@@ -22,9 +23,9 @@ if [ -f "$KEYSTORE_PATH" ]; then
   exit 1
 fi
 
-KEYSTORE_PASSWORD="$(rand_pass)"
-KEY_PASSWORD="$KEYSTORE_PASSWORD"
-CI_UPLOAD_TOKEN="$(rand_pass)"
+KEYSTORE_PASSWORD="${KEYSTORE_PASSWORD:-$(rand_pass)}"
+KEY_PASSWORD="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+CI_UPLOAD_TOKEN="${CI_UPLOAD_TOKEN:-$(rand_pass)}"
 
 if command -v keytool >/dev/null; then
   keytool -genkeypair -v \
@@ -67,16 +68,22 @@ if [ -n "$SERVER_URL" ]; then
   echo "Установлена переменная SERVER_URL=${SERVER_URL%/}"
 fi
 
+umask 077
+cat > "$BACKUP_ENV" <<EOF
+KEYSTORE_PATH=$KEYSTORE_PATH
+KEY_ALIAS=$KEY_ALIAS
+KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD
+KEY_PASSWORD=$KEY_PASSWORD
+CI_UPLOAD_TOKEN=$CI_UPLOAD_TOKEN
+EOF
+chmod 600 "$BACKUP_ENV"
+
 cat <<EOF
 
-Готово! Секреты загружены в GitHub Actions.
+Готово! Секреты загружены в GitHub Actions без вывода в терминал.
+Резервная копия и CI_UPLOAD_TOKEN (для Render Environment) сохранены с правами 600 вне репозитория:
+  Keystore: $KEYSTORE_PATH
+  Env-файл: $BACKUP_ENV
 
-ВАЖНО — сохраните резервную копию в надёжном месте (вне git):
-  Keystore:          $KEYSTORE_PATH
-  KEY_ALIAS:         $KEY_ALIAS
-  KEYSTORE_PASSWORD: $KEYSTORE_PASSWORD
-  CI_UPLOAD_TOKEN:   $CI_UPLOAD_TOKEN
-
-На сервере добавьте в .env:
-  CI_UPLOAD_TOKEN=$CI_UPLOAD_TOKEN
+Убедитесь, что значение CI_UPLOAD_TOKEN из $BACKUP_ENV совпадает с переменной CI_UPLOAD_TOKEN на Render.
 EOF
