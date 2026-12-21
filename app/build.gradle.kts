@@ -21,7 +21,8 @@ android {
         buildConfigField("String", "SERVER_URL", "\"${serverUrl.trimEnd('/')}\"")
         manifestPlaceholders["cleartext"] = "false"
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            // Убираем x86_64 (эмуляторы), чтобы APK уверенно укладывался в лимит Telegram Bot API (50 МиБ)
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
     }
 

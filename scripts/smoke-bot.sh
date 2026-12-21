@@ -201,7 +201,7 @@ PY
 MOCK_PID=$!
 
 for _ in $(seq 1 30); do
-  curl -fsS "$MOCK/__test/state" >/dev/null && break
+  curl -fsS "$MOCK/__test/state" >/dev/null 2>&1 && break
   sleep 0.2
 done
 
@@ -225,7 +225,7 @@ BOT_MAX_SEND_BYTES="52428800" \
 SERVER_PID=$!
 
 for _ in $(seq 1 40); do
-  curl -fsS "$BASE/health" >/dev/null && break
+  curl -fsS "$BASE/health" >/dev/null 2>&1 && break
   sleep 0.5
 done
 
@@ -310,8 +310,11 @@ with zipfile.ZipFile(sys.argv[1], "w") as z:
     z.writestr("classes.dex", "dex-data")
 PY
 APK_SHA=$(sha256sum "$TMP_ROOT/test.apk" | cut -d' ' -f1)
-VCODE=$((RANDOM + 200000))
-CERT=$(printf 'c%.0s' $(seq 64))
+PREV_META=$(curl -s "$BASE/api/releases/latest" || true)
+PREV_CODE=$(echo "$PREV_META" | jq -r '.versionCode // 0' 2>/dev/null || echo 0)
+PREV_CERT=$(echo "$PREV_META" | jq -r '.certSha256 // empty' 2>/dev/null || true)
+VCODE=$((PREV_CODE + 100))
+CERT="${PREV_CERT:-$(printf 'c%.0s' $(seq 64))}"
 curl -fsS -H "X-CI-Token: $CI_TOKEN" \
   -F "apk=@$TMP_ROOT/test.apk" \
   -F "versionName=0.9.$VCODE" \
