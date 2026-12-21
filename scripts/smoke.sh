@@ -133,6 +133,8 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $BT" -H 
 [ "$code" = 403 ] || fail "admin without can_grant_stars gave $code"
 json -H "Authorization: Bearer $OT" -d "{\"username\":\"bob$SUF\",\"canBan\":true,\"canUnban\":true,\"canGrantStars\":true,\"canGrantGift\":true}" "$BASE/api/owner/admins/permissions" >/dev/null
 json -H "Authorization: Bearer $BT" -d "{\"username\":\"alice$SUF\",\"amount\":25}" "$BASE/api/admin/grant/stars" >/dev/null
+MID2=$(json -H "Authorization: Bearer $OT" -d "{\"collectionId\":$CID,\"name\":\"Admin Gift\",\"rarity\":\"COMMON\",\"imageFile\":\"$FILE\"}" "$BASE/api/owner/gift-models" | jq -er .id)
+json -H "Authorization: Bearer $BT" -d "{\"username\":\"alice$SUF\",\"modelId\":$MID2}" "$BASE/api/admin/grant/gift" >/dev/null
 code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $BT" -H 'Content-Type: application/json' -d "{\"username\":\"$OWNER_USER\",\"banned\":true,\"reason\":\"test\"}" "$BASE/api/admin/users/ban")
 [ "$code" = 403 ] || fail "admin banned OWNER ($code)"
 json -H "Authorization: Bearer $BT" -d "{\"username\":\"carol$SUF\",\"banned\":true,\"reason\":\"smoke\"}" "$BASE/api/admin/users/ban" >/dev/null
