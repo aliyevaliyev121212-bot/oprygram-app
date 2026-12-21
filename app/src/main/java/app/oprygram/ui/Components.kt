@@ -96,9 +96,11 @@ fun UserAvatar(
     nftCount: Int = 0,
 ) {
     if (nftCount > 0) {
-        NftOrbit(nftCount = nftCount, size = size) {
-            UserAvatarCore(name, avatarUrl, isPremium, size)
-        }
+        NftOrbit(
+            avatar = { UserAvatarCore(name, avatarUrl, isPremium, size) },
+            nftCount = nftCount,
+            size = size,
+        )
     } else {
         UserAvatarCore(name, avatarUrl, isPremium, size)
     }
@@ -153,6 +155,7 @@ fun StatusBanner(text: String?, isError: Boolean = false) {
     )
 }
 
+@Composable
 fun rarityColor(rarity: String): Color = when (rarity.uppercase()) {
     "LEGENDARY" -> Color(0xFFFFB800)
     "EPIC" -> Color(0xFFB36BFF)
