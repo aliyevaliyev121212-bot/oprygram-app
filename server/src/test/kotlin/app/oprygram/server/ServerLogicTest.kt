@@ -92,6 +92,49 @@ class ServerLogicTest {
         assertEquals("jdbc:postgresql://db.example.com/oprygram", shortUri.first)
         assertNull(parseDatabaseUrl("http://not-a-db"))
     }
+
+    @Test fun unifiedAndSplitBotConfiguration() {
+        val base = mapOf(
+            "DATABASE_URL" to "postgresql://u:p@ep-test.neon.tech/neondb?sslmode=require",
+            "JWT_SECRET" to "12345678901234567890123456789012",
+            "OWNER_USERNAME" to "owner",
+            "OWNER_PASSWORD" to "owner-pass-123",
+            "PUBLIC_BASE_URL" to "https://oprygram.onrender.com/",
+        )
+
+        // 1. Один общий бот: задан только BOT_TOKEN
+        val single = AppConfig.fromEnv(base + mapOf("BOT_TOKEN" to "123:abc", "BOT_USERNAME" to "@OpryGramBot"))
+        assertTrue(single.sharedBot)
+        assertEquals("123:abc", single.botToken)
+        assertEquals("123:abc", single.authBotToken)
+        assertEquals("OpryGramBot", single.botUsername)
+        assertEquals("OpryGramBot", single.authBotUsername)
+        assertEquals(50L * 1024 * 1024, single.botMaxSendBytes)
+
+        // 2. Один и тот же токен в BOT_TOKEN и AUTH_BOT_TOKEN не запускает второй poller
+        val sameToken = AppConfig.fromEnv(base + mapOf("BOT_TOKEN" to "123:abc", "AUTH_BOT_TOKEN" to "123:abc", "BOT_USERNAME" to "MainBot"))
+        assertTrue(sameToken.sharedBot)
+        assertEquals("MainBot", sameToken.authBotUsername)
+
+        // 3. Два разных токена — раздельный режим
+        val split = AppConfig.fromEnv(
+            base + mapOf(
+                "BOT_TOKEN" to "111:apk",
+                "BOT_USERNAME" to "ApkBot",
+                "AUTH_BOT_TOKEN" to "222:auth",
+                "AUTH_BOT_USERNAME" to "AuthBot",
+            ),
+        )
+        assertFalse(split.sharedBot)
+        assertEquals("ApkBot", split.botUsername)
+        assertEquals("AuthBot", split.authBotUsername)
+
+        // 4. Без токенов оба бота отключены
+        val disabled = AppConfig.fromEnv(base)
+        assertFalse(disabled.sharedBot)
+        assertNull(disabled.botToken)
+        assertNull(disabled.authBotToken)
+    }
 }
 
 class PhoneNumberTest {

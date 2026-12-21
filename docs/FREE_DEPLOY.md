@@ -2,13 +2,12 @@
 
 Этот стек **не требует** платных VPS, платных доменов, подписок и привязки банковской карты.
 
-| Компонент | Бесплатный сервис | Адрес / лимиты | Без карты? |
+| Компонент | Бесплатный сервис | Адрес / лимиты (проверено) | Без карты? |
 | --- | --- | --- | --- |
-| Ktor-сервер (Docker) | **Render Free Web Service** | `https://<name>.onrender.com`, авто-HTTPS, 750 ч/мес | Да |
-| PostgreSQL (постоянная) | **Neon** (или **Supabase** / **Aiven**) | 0.5–1 ГБ, SSL, **без удаления через 30 дней** | Да |
-| Сборка и подпись APK | **GitHub Actions** + **GitHub Secrets** | Бесплатный лимит минут, хранение артефактов | Да |
-| Telegram APK Bot | `@BotFather` (`BOT_TOKEN`) | Бесплатно | Да |
-| Telegram Auth Bot | `@BotFather` (`AUTH_BOT_TOKEN`) | Бесплатно | Да |
+| Ktor-сервер (Docker) | **Render Free Web Service** | `https://<name>.onrender.com`, авто-HTTPS, 750 ч/мес, 512 МБ RAM, сон через 15 мин простоя (~1 мин пробуждение), эфемерный диск | Да |
+| PostgreSQL (постоянная) | **Neon Free** (альтернативы: Supabase / Aiven) | 1 ГБ на проект (20 ГБ на аккаунт), 100 CU-ч/мес, автосон через 5 мин простоя, 5 ГБ исходящего трафика/мес, **без удаления через 30 дней** | Да |
+| Сборка и подпись APK | **GitHub Actions** + **GitHub Secrets** | Бесплатный лимит минут, проверка размера ≤ 50 МиБ (52 428 800 Б) | Да |
+| Единый Telegram-бот | `@BotFather` (`BOT_TOKEN`) | Бесплатно; лимит отправки файла `sendDocument` — 50 МиБ | Да |
 
 > [!WARNING]
 > **Не используйте Render Free PostgreSQL** — она автоматически удаляется через 30 дней. Берите **Neon**, **Supabase** или **Aiven**.
@@ -24,30 +23,12 @@
 
 *(Альтернатива: **Supabase** — 500 МБ, засыпает после 7 дней простоя; **Aiven** — 1 ГБ, выключается при долгом простое.)*
 
-## Шаг 2. Создание двух бесплатных Telegram-ботов
+## Шаг 2. Создание единого бесплатного Telegram-бота
 В Telegram откройте `@BotFather`:
-1. **OPRYGRAM APK BOT**:
-   - `/newbot` → задайте имя и username (например, `OpryGramApkBot`).
-   - Скопируйте токен в переменную `BOT_TOKEN` (только в Render Dashboard — **не в git**!).
-   - Команды (`/setcommands`):
-     ```
-     latest - Последняя версия APK
-     versions - История версий
-     verify - Проверить SHA-256 файла
-     subscribe - Подписаться на релизы
-     stop - Отключить уведомления
-     ```
-   - Создайте публичный или приватный канал релизов, добавьте бота администратором и укажите `@channel` (или `-100...`) в `BOT_CHANNEL`.
-2. **OPRYGRAM AUTH BOT**:
-   - `/newbot` → задайте отдельный бот (например, `OpryGramAuthBot`).
-   - Скопируйте токен в `AUTH_BOT_TOKEN` (только в Render Dashboard).
-   - Команды (`/setcommands`):
-     ```
-     number - Получить виртуальный номер OPRYGRAM
-     code - Получить одноразовый код OPRYGRAM
-     reset - Код сброса пароля
-     status - Статус привязки аккаунта
-     ```
+1. `/newbot` → задайте имя и username (например, `OpryGramBot`).
+2. Скопируйте токен в переменную `BOT_TOKEN` (только в Render Dashboard — **не в git**!), а `BOT_USERNAME` задайте без `@`.
+3. Поле `AUTH_BOT_TOKEN` оставьте пустым — сервер автоматически обслуживает в одном боте и выдачу APK (`/latest`, `/versions`, `/verify`, `/subscribe`, `/stop`), и авторизацию (`/number`, `/code`, `/reset`, `/status`), и сам регистрирует команды через `setMyCommands`.
+4. *(Опционально)* Создайте канал релизов, добавьте бота администратором и укажите `@channel` (или `-100...`) в `BOT_CHANNEL`.
 
 ## Шаг 3. Бесплатный Ktor-сервер на Render (`https://*.onrender.com`)
 1. Зарегистрируйтесь на https://render.com через GitHub (карта не нужна).
@@ -59,7 +40,7 @@
    - `OWNER_USERNAME` = ваш логин владельца (например, `owner`)
    - `OWNER_PASSWORD` = надёжный пароль ≥ 12 символов
    - `CI_UPLOAD_TOKEN` = случайная строка ≥ 24 символов (та же пойдёт в GitHub Secrets)
-   - `BOT_TOKEN`, `BOT_CHANNEL`, `AUTH_BOT_TOKEN` (можно оставить пустыми и добавить позже)
+   - `BOT_TOKEN`, `BOT_USERNAME`, и при необходимости `BOT_CHANNEL` (можно оставить пустыми и добавить позже; `AUTH_BOT_TOKEN` оставьте пустым для единого бота)
 4. Нажмите **Deploy**. После старта проверьте:
    - `https://<your-service>.onrender.com/health` → `{"status":"ok",...}`
    - `https://<your-service>.onrender.com/api/system/status` → какие боты и CI-загрузка включены.

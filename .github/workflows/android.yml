@@ -63,6 +63,14 @@ jobs:
             echo "APK=app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_ENV"
           fi
 
+      - name: Check APK size for Telegram limit
+        if: env.APK != ''
+        run: |
+          SIZE=$(stat -c%s "$APK")
+          MIB=$(awk "BEGIN {printf \"%.2f\", $SIZE/1048576}")
+          echo "APK size: $SIZE bytes ($MIB MiB), Telegram Bot API sendDocument limit: 52428800 bytes (50.00 MiB)"
+          [ "$SIZE" -le 52428800 ] || { echo "::error::APK ($SIZE bytes) exceeds Telegram Bot API 50 MiB limit (52428800 bytes)"; exit 1; }
+
       - name: Verify APK signature
         if: steps.key.outputs.signed == 'true'
         run: |

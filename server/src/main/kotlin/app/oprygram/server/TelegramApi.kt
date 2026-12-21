@@ -120,6 +120,23 @@ class TelegramApi(private val token: String, private val baseUrl: String = "http
             ?: throw IOException("Telegram не вернул file_id")
     }
 
+    fun getMeUsername(): String? = runCatching {
+        call("getMe").jsonObject["username"]?.jsonPrimitive?.content?.removePrefix("@")?.takeIf { it.isNotBlank() }
+    }.getOrNull()
+
+    fun setMyCommands(commands: List<Pair<String, String>>) {
+        call("setMyCommands", buildJsonObject {
+            putJsonArray("commands") {
+                commands.forEach { (cmd, desc) ->
+                    addJsonObject {
+                        put("command", cmd)
+                        put("description", desc)
+                    }
+                }
+            }
+        })
+    }
+
     fun inlineKeyboard(rows: List<List<Pair<String, String>>>): JsonObject = buildJsonObject {
         putJsonArray("inline_keyboard") {
             rows.forEach { row ->

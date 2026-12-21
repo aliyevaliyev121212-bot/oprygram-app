@@ -39,6 +39,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.time.Duration
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicReference
 
 @Serializable
 data class SystemStatusDto(
@@ -67,11 +68,25 @@ fun Application.module(cfg: AppConfig) {
     val chatHub = ChatHub()
 
     val botScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    val apkBot = cfg.botToken?.let { BotService(cfg, TelegramApi(it, cfg.botApiUrl), releases, log) }
-    if (apkBot != null) apkBot.start(botScope) else log.warn("BOT_TOKEN не задан: OPRYGRAM APK BOT отключён")
+    val resolvedAuthBotUsername = AtomicReference(cfg.authBotUsername)
+    val apkBot: BotService?
+    val authBot: AuthBotService?
+    if (cfg.sharedBot && cfg.botToken != null) {
+        val sharedApi = TelegramApi(cfg.botToken, cfg.botApiUrl)
+        val sharedAuth = AuthBotService(cfg, sharedApi, log) { resolvedAuthBotUsername.set(it) }
+        val sharedApk = BotService(cfg, sharedApi, releases, log, authBot = sharedAuth) { resolvedAuthBotUsername.set(it) }
+        sharedApk.start(botScope)
+        apkBot = sharedApk
+        authBot = sharedAuth
+    } else {
+        apkBot = cfg.botToken?.let { BotService(cfg, TelegramApi(it, cfg.botApiUrl), releases, log) }
+        if (apkBot != null) apkBot.start(botScope) else log.warn("BOT_TOKEN не задан: OPRYGRAM APK BOT отключён")
 
-    val authBot = cfg.authBotToken?.let { AuthBotService(cfg, TelegramApi(it, cfg.botApiUrl), log) }
-    if (authBot != null) authBot.start(botScope) else log.warn("AUTH_BOT_TOKEN не задан: OPRYGRAM AUTH BOT отключён")
+        authBot = cfg.authBotToken?.let {
+            AuthBotService(cfg, TelegramApi(it, cfg.botApiUrl), log) { name -> resolvedAuthBotUsername.set(name) }
+        }
+        if (authBot != null) authBot.start(botScope) else log.warn("AUTH_BOT_TOKEN не задан: OPRYGRAM AUTH BOT отключён")
+    }
 
     if (cfg.ciToken == null) log.warn("CI_UPLOAD_TOKEN не задан или короче 24 символов: /api/ci/releases отключён")
 
@@ -148,6 +163,7 @@ fun Application.module(cfg: AppConfig) {
             storage = storage,
             urls = urls,
             sendAuthCodeToTelegram = authBot?.let { bot -> { tgId, html -> bot.sendDirect(tgId, html) } },
+            authBotUsername = { resolvedAuthBotUsername.get() },
         )
         numberRoutes()
         economyRoutes()

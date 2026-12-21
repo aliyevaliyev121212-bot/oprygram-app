@@ -44,6 +44,7 @@ data class AppConfig(
     val botApiUrl: String,
     val botMaxSendBytes: Long,
     val trustProxy: Boolean = false,
+    val sharedBot: Boolean = false,
 ) {
     companion object {
         fun fromEnv(env: Map<String, String> = System.getenv()): AppConfig {
@@ -69,6 +70,16 @@ data class AppConfig(
             val dbPassword = env["DB_PASSWORD"]?.takeIf { it.isNotBlank() } ?: parsedDb?.third ?: error("Не задана переменная окружения DB_PASSWORD")
 
             val trustProxy = env["TRUST_PROXY"]?.trim()?.lowercase() in setOf("1", "true", "yes")
+            val botToken = env["BOT_TOKEN"]?.takeIf { it.isNotBlank() }
+            val rawAuthBotToken = env["AUTH_BOT_TOKEN"]?.takeIf { it.isNotBlank() }
+            val sharedBot = botToken != null && (rawAuthBotToken == null || rawAuthBotToken == botToken)
+            val botUsername = (env["BOT_USERNAME"]?.takeIf { it.isNotBlank() } ?: "OpryGramBot").removePrefix("@")
+            val authBotToken = rawAuthBotToken ?: botToken
+            val authBotUsername = if (sharedBot) {
+                (env["AUTH_BOT_USERNAME"]?.takeIf { it.isNotBlank() && rawAuthBotToken != null } ?: botUsername).removePrefix("@")
+            } else {
+                (env["AUTH_BOT_USERNAME"]?.takeIf { it.isNotBlank() } ?: "OpryGramAuthBot").removePrefix("@")
+            }
 
             return AppConfig(
                 port = env["PORT"]?.toIntOrNull() ?: 8080,
@@ -85,14 +96,15 @@ data class AppConfig(
                 releasesDir = File(env["RELEASES_DIR"] ?: "./server-data/releases"),
                 maxApkBytes = env["MAX_APK_BYTES"]?.toLongOrNull() ?: (300L * 1024 * 1024),
                 ciToken = env["CI_UPLOAD_TOKEN"]?.takeIf { it.length >= 24 },
-                botToken = env["BOT_TOKEN"]?.takeIf { it.isNotBlank() },
-                botUsername = env["BOT_USERNAME"] ?: "OpryGramApkBot",
-                authBotToken = env["AUTH_BOT_TOKEN"]?.takeIf { it.isNotBlank() },
-                authBotUsername = env["AUTH_BOT_USERNAME"] ?: "OpryGramAuthBot",
+                botToken = botToken,
+                botUsername = botUsername,
+                authBotToken = authBotToken,
+                authBotUsername = authBotUsername,
                 botChannel = env["BOT_CHANNEL"]?.takeIf { it.isNotBlank() },
                 botApiUrl = (env["BOT_API_URL"] ?: "https://api.telegram.org").trimEnd('/'),
                 botMaxSendBytes = env["BOT_MAX_SEND_BYTES"]?.toLongOrNull() ?: (50L * 1024 * 1024),
                 trustProxy = trustProxy,
+                sharedBot = sharedBot,
             )
         }
     }

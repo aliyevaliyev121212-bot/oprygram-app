@@ -47,12 +47,20 @@ class AuthBotService(
     private val cfg: AppConfig,
     private val api: TelegramApi,
     private val log: Logger,
+    private val onUsernameResolved: ((String) -> Unit)? = null,
 ) {
     private val cmdLimiter = RateLimiter(maxHits = 10, windowMs = 60_000)
     private val codeLimiter = RateLimiter(maxHits = 5, windowMs = 60_000)
     private val random = SecureRandom()
 
     fun start(scope: CoroutineScope): Job = scope.launch(Dispatchers.IO) { pollLoop() }
+
+    internal fun commandsList(): List<Pair<String, String>> = listOf(
+        "number" to "Получить виртуальный номер OPRYGRAM",
+        "code" to "Получить одноразовый код OPRYGRAM",
+        "reset" to "Код сброса пароля",
+        "status" to "Проверить привязку аккаунта",
+    )
 
     suspend fun sendDirect(telegramUserId: Long, html: String) {
         withContext(Dispatchers.IO) {
@@ -62,6 +70,8 @@ class AuthBotService(
 
     private suspend fun pollLoop() {
         runCatching { api.call("deleteWebhook") }
+        api.getMeUsername()?.let { onUsernameResolved?.invoke(it) }
+        runCatching { api.setMyCommands(commandsList()) }
         var offset = 0L
         log.info("OPRYGRAM AUTH BOT @${cfg.authBotUsername} запущен")
         while (currentCoroutineContext().isActive) {
@@ -101,6 +111,10 @@ class AuthBotService(
     private suspend fun handle(update: JsonObject) {
         update["callback_query"]?.jsonObject?.let { handleCallback(it); return }
         val msg = update["message"]?.jsonObject ?: return
+        handleMessage(msg)
+    }
+
+    internal suspend fun handleMessage(msg: JsonObject) {
         val chat = msg["chat"]!!.jsonObject
         if (chat["type"]?.jsonPrimitive?.content != "private") return
         val chatId = chat["id"]!!.jsonPrimitive.long
@@ -125,7 +139,7 @@ class AuthBotService(
         }
     }
 
-    private suspend fun handleCallback(cb: JsonObject) {
+    internal suspend fun handleCallback(cb: JsonObject) {
         val id = cb["id"]!!.jsonPrimitive.content
         val chatId = cb["message"]?.jsonObject?.get("chat")?.jsonObject?.get("id")?.jsonPrimitive?.long
             ?: cb["from"]!!.jsonObject["id"]!!.jsonPrimitive.long

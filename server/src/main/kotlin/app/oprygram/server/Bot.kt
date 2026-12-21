@@ -53,16 +53,30 @@ class BotService(
     private val api: TelegramApi,
     private val releases: ReleaseService,
     private val log: Logger,
+    private val authBot: AuthBotService? = null,
+    private val onUsernameResolved: ((String) -> Unit)? = null,
 ) {
     private val downloadLimiter = RateLimiter(maxHits = 5, windowMs = 60_000)
     private val hex64 = Regex("^[0-9a-fA-F]{64}$")
 
     fun start(scope: CoroutineScope): Job = scope.launch(Dispatchers.IO) { pollLoop() }
 
+    private fun commandsList(): List<Pair<String, String>> = buildList {
+        add("latest" to "Скачать последнюю версию APK")
+        add("versions" to "Список доступных версий APK")
+        add("verify" to "Проверить SHA-256 файла APK")
+        if (authBot != null) addAll(authBot.commandsList())
+        add("subscribe" to "Включить уведомления о релизах")
+        add("stop" to "Отключить уведомления о релизах")
+    }
+
     private suspend fun pollLoop() {
         runCatching { api.call("deleteWebhook") } // getUpdates не работает, пока установлен webhook
+        val actualUsername = api.getMeUsername()?.also { onUsernameResolved?.invoke(it) } ?: cfg.botUsername
+        runCatching { api.setMyCommands(commandsList()) }
         var offset = 0L
-        log.info("Telegram-бот @${cfg.botUsername} запущен")
+        val mode = if (authBot != null) " (APK + AUTH)" else ""
+        log.info("Telegram-бот @$actualUsername запущен$mode")
         while (currentCoroutineContext().isActive) {
             try {
                 val updates = api.call(
@@ -97,8 +111,16 @@ class BotService(
         }
     }
 
-    private suspend fun handle(update: JsonObject) {
-        update["callback_query"]?.jsonObject?.let { handleCallback(it); return }
+    internal suspend fun handle(update: JsonObject) {
+        update["callback_query"]?.jsonObject?.let { cb ->
+            val data = cb["data"]?.jsonPrimitive?.content.orEmpty()
+            if (data.startsWith("auth:") && authBot != null) {
+                authBot.handleCallback(cb)
+            } else {
+                handleCallback(cb)
+            }
+            return
+        }
         val msg = update["message"]?.jsonObject ?: return
         val chat = msg["chat"]!!.jsonObject
         if (chat["type"]?.jsonPrimitive?.content != "private") return // работаем только в личных чатах
@@ -111,21 +133,54 @@ class BotService(
         when (cmd) {
             "/start" -> {
                 setSubscribed(chatId, true)
-                send(
-                    chatId,
-                    "<b>OpryGram</b> — официальная раздача приложения.\n\n" +
-                        "Команды:\n/latest — последняя версия\n/versions — все версии\n" +
-                        "/verify — проверка контрольной суммы\n/stop — отключить уведомления\n/subscribe — включить снова\n\n" +
-                        "Вы подписаны на уведомления о новых версиях.",
-                    api.inlineKeyboard(listOf(listOf("⬇️ Скачать последнюю" to "dl:latest"), listOf("📜 Все версии" to "list"))),
-                )
+                if (authBot != null) {
+                    send(
+                        chatId,
+                        "<b>OpryGram</b> — официальный бот приложения и авторизации.\n\n" +
+                            "📦 <b>APK:</b> /latest · /versions · /verify · /subscribe · /stop\n" +
+                            "🔐 <b>Авторизация:</b> /number · /code · /reset · /status\n\n" +
+                            "⚠️ Мы никогда не запрашиваем пароль или коды входа Telegram.\n" +
+                            "Вы подписаны на уведомления о новых версиях APK.",
+                        api.inlineKeyboard(
+                            listOf(
+                                listOf("⬇️ Скачать последнюю APK" to "dl:latest", "📜 Все версии" to "list"),
+                                listOf("📱 Виртуальный номер" to "auth:regions"),
+                                listOf("🔑 Одноразовый код OPRYGRAM" to "auth:code"),
+                                listOf("🛡 Код сброса пароля" to "auth:reset", "ℹ️ Статус" to "auth:status"),
+                            ),
+                        ),
+                    )
+                } else {
+                    send(
+                        chatId,
+                        "<b>OpryGram</b> — официальная раздача приложения.\n\n" +
+                            "Команды:\n/latest — последняя версия\n/versions — все версии\n" +
+                            "/verify — проверка контрольной суммы\n/stop — отключить уведомления\n/subscribe — включить снова\n\n" +
+                            "Вы подписаны на уведомления о новых версиях.",
+                        api.inlineKeyboard(listOf(listOf("⬇️ Скачать последнюю" to "dl:latest"), listOf("📜 Все версии" to "list"))),
+                    )
+                }
             }
             "/latest" -> sendRelease(chatId, releases.latest())
             "/versions" -> sendVersions(chatId)
             "/subscribe" -> { setSubscribed(chatId, true); send(chatId, "Уведомления о новых версиях включены.") }
             "/stop" -> { setSubscribed(chatId, false); send(chatId, "Уведомления отключены. Включить: /subscribe") }
             "/verify" -> verify(chatId, arg)
-            else -> send(chatId, "Не понял команду. Доступно: /latest, /versions, /verify, /stop")
+            "/number", "/code", "/reset", "/status" -> {
+                if (authBot != null) {
+                    authBot.handleMessage(msg)
+                } else {
+                    send(chatId, "Не понял команду. Доступно: /latest, /versions, /verify, /stop")
+                }
+            }
+            else -> {
+                val hint = if (authBot != null) {
+                    "Доступно: /latest, /versions, /verify, /number, /code, /reset, /status, /stop"
+                } else {
+                    "Доступно: /latest, /versions, /verify, /stop"
+                }
+                send(chatId, "Не понял команду. $hint")
+            }
         }
     }
 

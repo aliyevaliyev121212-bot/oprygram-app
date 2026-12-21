@@ -329,7 +329,11 @@ object Db {
             jdbcUrl = cfg.dbUrl
             username = cfg.dbUser
             password = cfg.dbPassword
-            maximumPoolSize = 10
+            minimumIdle = 1
+            maximumPoolSize = 8
+            idleTimeout = 180_000
+            maxLifetime = 300_000
+            connectionTimeout = 30_000
             transactionIsolation = "TRANSACTION_READ_COMMITTED"
         }
         val ds = HikariDataSource(hc)

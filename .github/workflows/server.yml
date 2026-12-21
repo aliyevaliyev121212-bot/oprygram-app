@@ -61,6 +61,15 @@ jobs:
           done
           bash scripts/smoke.sh http://localhost:8080 owner ci-owner-password-123 ci-upload-token-ci-upload-token || { echo "--- server.log ---"; cat server.log; exit 1; }
 
+      - name: Test unified Telegram bot (APK + AUTH + 50 MiB guard)
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/oprygram
+          DB_USER: oprygram
+          DB_PASSWORD: ci-password
+          CI_UPLOAD_TOKEN: ci-upload-token-ci-upload-token
+        run: |
+          bash scripts/smoke-bot.sh "$DB_URL" "$DB_USER" "$DB_PASSWORD" "$CI_UPLOAD_TOKEN" server/build/install/server/bin/server
+
   docker:
     needs: test
     if: github.ref == 'refs/heads/main'

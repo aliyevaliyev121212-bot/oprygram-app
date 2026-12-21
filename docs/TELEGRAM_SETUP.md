@@ -1,19 +1,20 @@
-# Настройка Telegram-ботов OPRYGRAM
+# Настройка единого Telegram-бота OPRYGRAM
 
-## 1. OPRYGRAM APK BOT (`BOT_TOKEN`)
-1. Создайте бота в `@BotFather`, скопируйте токен в `BOT_TOKEN` в `.env`, задайте `BOT_USERNAME=OpryGramApkBot`.
-2. Команды: `/latest`, `/versions`, `/verify`, `/subscribe`, `/stop`.
-3. Добавьте бота администратором в канал релизов и укажите `BOT_CHANNEL=@your_channel`.
+Теперь для выдачи APK и одноразовых кодов авторизации достаточно **одного общего бота** (один токен `BOT_TOKEN`).
 
-## 2. OPRYGRAM AUTH BOT (`AUTH_BOT_TOKEN`)
-1. Создайте второго бота в `@BotFather`, скопируйте токен в `AUTH_BOT_TOKEN` в `.env`, задайте `AUTH_BOT_USERNAME=OpryGramAuthBot`.
-2. Установите команды в `@BotFather`:
-   ```
-   number - Получить виртуальный номер OPRYGRAM
-   code - Получить одноразовый код OPRYGRAM
-   status - Проверить привязку аккаунта
-   ```
-3. Бот никогда не запрашивает пароль Telegram или коды входа Telegram.
+## 1. Создание единого бота в `@BotFather`
+1. Откройте `@BotFather` → `/newbot` → задайте имя и username (например, `OpryGramBot`).
+2. Скопируйте токен в переменную `BOT_TOKEN` на сервере (Render Dashboard → Environment или `.env`), а `BOT_USERNAME` задайте без `@` (сервер также автоматически уточнит username через `getMe`).
+3. Поле `AUTH_BOT_TOKEN` оставьте пустым — сервер автоматически объединит сценарии APK и AUTH в одном polling-цикле без конфликтов `409 Conflict`.
+4. При запуске сервер сам вызовет `setMyCommands` и зарегистрирует меню команд:
+   - APK: `/latest`, `/versions`, `/verify`, `/subscribe`, `/stop`
+   - Авторизация: `/number`, `/code`, `/reset`, `/status`
+5. *(Опционально)* Создайте канал релизов, добавьте бота администратором с правом публикации сообщений и укажите `BOT_CHANNEL=@your_channel` (или `-100...`).
+6. Бот никогда не запрашивает пароль Telegram или коды входа Telegram.
 
-## 3. Подпись релизов Android
-Смотрите workflow `.github/workflows/android.yml` и секреты `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `CI_UPLOAD_TOKEN`.
+## 2. Опциональный раздельный режим (два бота)
+Если потребуется разделить ботов, задайте отдельный токен в `AUTH_BOT_TOKEN` и `AUTH_BOT_USERNAME`.
+
+## 3. Подпись и ограничение размера APK для Telegram
+- Workflow [android.yml](../.github/workflows/android.yml) использует секреты `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `CI_UPLOAD_TOKEN` и переменную `SERVER_URL`.
+- Лимит Bot API Telegram на `sendDocument` — **50 МиБ (`52 428 800` байт)**; workflow и сервер проверяют его автоматически.

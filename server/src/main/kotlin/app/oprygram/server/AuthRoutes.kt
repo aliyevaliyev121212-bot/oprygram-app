@@ -22,6 +22,7 @@ fun Route.authRoutes(
     storage: FileStorage,
     urls: Urls,
     sendAuthCodeToTelegram: (suspend (telegramUserId: Long, messageHtml: String) -> Unit)? = null,
+    authBotUsername: () -> String = { cfg.authBotUsername },
 ) {
     val authLimiter = RateLimiter(maxHits = 12, windowMs = 60_000)
     val otpLimiter = RateLimiter(maxHits = 6, windowMs = 60_000)
@@ -95,7 +96,7 @@ fun Route.authRoutes(
             if (sendAuthCodeToTelegram == null) {
                 throw ApiException(
                     HttpStatusCode.ServiceUnavailable,
-                    "OPRYGRAM AUTH BOT не подключён на сервере (задайте AUTH_BOT_TOKEN)",
+                    "OPRYGRAM AUTH BOT не подключён на сервере (задайте BOT_TOKEN или AUTH_BOT_TOKEN)",
                 )
             }
             val req = call.receive<RequestCodeRequest>()
@@ -105,7 +106,7 @@ fun Route.authRoutes(
 
             val (tgId, plainCode) = dbQuery {
                 val binding = AuthBotNumbers.selectAll().where { AuthBotNumbers.virtualNumber eq phone }.singleOrNull()
-                    ?: notFound("Номер не привязан к OPRYGRAM AUTH BOT. Сначала получите номер в @${cfg.authBotUsername}")
+                    ?: notFound("Номер не привязан к боту OPRYGRAM. Сначала получите номер в @${authBotUsername()}")
                 val tgUserId = binding[AuthBotNumbers.telegramUserId]
                 if (!otpLimiter.allow("otp-tg:$tgUserId")) {
                     throw ApiException(HttpStatusCode.TooManyRequests, "Лимит отправки кодов исчерпан, подождите минуту")
@@ -148,7 +149,7 @@ fun Route.authRoutes(
                         "Действует 5 минут. Никому не передавайте этот код.",
                 )
             }
-            call.respond(OkBody(message = "Одноразовый код отправлен в @${cfg.authBotUsername}"))
+            call.respond(OkBody(message = "Одноразовый код отправлен в @${authBotUsername()}"))
         }
 
         /** Подтверждение одноразового кода OPRYGRAM: завершение регистрации (с бонусом 1000 STARS) или входа. */
@@ -309,7 +310,7 @@ fun Route.authRoutes(
             if (sendAuthCodeToTelegram == null) {
                 throw ApiException(
                     HttpStatusCode.ServiceUnavailable,
-                    "OPRYGRAM AUTH BOT не подключён на сервере (задайте AUTH_BOT_TOKEN)",
+                    "OPRYGRAM AUTH BOT не подключён на сервере (задайте BOT_TOKEN или AUTH_BOT_TOKEN)",
                 )
             }
             val req = call.receive<RecoverTelegramRequest>()
@@ -354,7 +355,7 @@ fun Route.authRoutes(
                         "Действует 5 минут. Если вы не запрашивали сброс, проигнорируйте сообщение.",
                 )
             }
-            call.respond(OkBody(message = "Код восстановления отправлен в @${cfg.authBotUsername}"))
+            call.respond(OkBody(message = "Код восстановления отправлен в @${authBotUsername()}"))
         }
 
         /** Подтверждение сброса пароля по коду из привязанного Telegram ID. */
