@@ -71,6 +71,27 @@ class ServerLogicTest {
         assertEquals(normalizeRecoveryKey(k1), normalizeRecoveryKey(" ${k1.lowercase().replace("-", " ")} "))
         assertEquals(sha256Hex(normalizeRecoveryKey(k1)), sha256Hex(normalizeRecoveryKey(k1.lowercase())))
     }
+
+    @Test fun clientIpExtractionRespectsTrustProxyAndPreventsSpoofing() {
+        assertEquals("10.0.0.1", extractClientIp("10.0.0.1", "1.2.3.4", trustProxy = false))
+        assertEquals("1.2.3.4", extractClientIp("10.0.0.1", "1.2.3.4", trustProxy = true))
+        // Спуфинг заголовка клиентом: доверяем последнему (правому) хопу от reverse proxy
+        assertEquals("203.0.113.9", extractClientIp("10.0.0.1", "6.6.6.6, 203.0.113.9", trustProxy = true))
+        assertEquals("10.0.0.1", extractClientIp("10.0.0.1", "   ", trustProxy = true))
+    }
+
+    @Test fun parseDatabaseUrlConvertsPostgresUriToJdbc() {
+        val parsed = parseDatabaseUrl("postgresql://myuser:p%40ss@ep-test.neon.tech:5432/neondb?sslmode=require")
+        assertNotNull(parsed)
+        assertEquals("jdbc:postgresql://ep-test.neon.tech:5432/neondb?sslmode=require", parsed.first)
+        assertEquals("myuser", parsed.second)
+        assertEquals("p@ss", parsed.third)
+
+        val shortUri = parseDatabaseUrl("postgres://u:p@db.example.com/oprygram")
+        assertNotNull(shortUri)
+        assertEquals("jdbc:postgresql://db.example.com/oprygram", shortUri.first)
+        assertNull(parseDatabaseUrl("http://not-a-db"))
+    }
 }
 
 class PhoneNumberTest {

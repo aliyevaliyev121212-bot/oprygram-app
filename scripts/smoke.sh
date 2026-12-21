@@ -7,7 +7,13 @@ SUF=$RANDOM
 fail() { echo "FAIL: $*" >&2; exit 1; }
 json() { curl -fsS -H 'Content-Type: application/json' "$@"; }
 
-echo "1. health";            json "$BASE/health" | jq -e '.status=="ok"' >/dev/null
+echo "1. health + security headers + system status"
+json "$BASE/health" | jq -e '.status=="ok"' >/dev/null
+HDRS=$(curl -sSD - -o /dev/null "$BASE/health" | tr -d '\r')
+echo "$HDRS" | grep -iq '^x-content-type-options: nosniff$' || fail "missing X-Content-Type-Options"
+echo "$HDRS" | grep -iq '^x-frame-options: DENY$' || fail "missing X-Frame-Options"
+echo "$HDRS" | grep -iq '^referrer-policy: no-referrer$' || fail "missing Referrer-Policy"
+json "$BASE/api/system/status" | jq -e '.status=="ok" and (.apkBotEnabled|type=="boolean") and (.authBotEnabled|type=="boolean")' >/dev/null || fail "system status"
 echo "2. owner login";       OT=$(json -d "{\"username\":\"$OWNER_USER\",\"password\":\"$OWNER_PASS\"}" "$BASE/api/auth/login" | jq -er .token)
 
 echo "3. register alice/bob (must grant 1000 STARS welcome bonus once)"
@@ -119,6 +125,37 @@ REC_KEY=$(echo "$ARESP" | jq -er .recoveryKey)
 NEW_REC=$(json -d "{\"login\":\"alice$SUF\",\"recoveryKey\":\"$REC_KEY\",\"newPassword\":\"new-password-alice\"}" "$BASE/api/auth/recover/key" | jq -er .recoveryKey)
 [ "$NEW_REC" != "$REC_KEY" ] || fail "recovery key did not rotate"
 json -d "{\"username\":\"alice$SUF\",\"password\":\"new-password-alice\"}" "$BASE/api/auth/login" | jq -er .token >/dev/null || fail "login after recovery"
+
+echo "14h. ADMIN RBAC lifecycle (promote -> forbidden without perms -> grant perms -> execute -> demote)"
+json -H "Authorization: Bearer $OT" -d "{\"username\":\"bob$SUF\",\"role\":\"ADMIN\"}" "$BASE/api/owner/users/role" >/dev/null
+json -H "Authorization: Bearer $BT" "$BASE/api/admin/me" | jq -e '.role=="ADMIN" and .permissions.canGrantStars==false' >/dev/null || fail "admin/me initial"
+code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $BT" -H 'Content-Type: application/json' -d "{\"username\":\"alice$SUF\",\"amount\":10}" "$BASE/api/admin/grant/stars")
+[ "$code" = 403 ] || fail "admin without can_grant_stars gave $code"
+json -H "Authorization: Bearer $OT" -d "{\"username\":\"bob$SUF\",\"canBan\":true,\"canUnban\":true,\"canGrantStars\":true,\"canGrantGift\":true}" "$BASE/api/owner/admins/permissions" >/dev/null
+json -H "Authorization: Bearer $BT" -d "{\"username\":\"alice$SUF\",\"amount\":25}" "$BASE/api/admin/grant/stars" >/dev/null
+code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $BT" -H 'Content-Type: application/json' -d "{\"username\":\"$OWNER_USER\",\"banned\":true,\"reason\":\"test\"}" "$BASE/api/admin/users/ban")
+[ "$code" = 403 ] || fail "admin banned OWNER ($code)"
+json -H "Authorization: Bearer $BT" -d "{\"username\":\"carol$SUF\",\"banned\":true,\"reason\":\"smoke\"}" "$BASE/api/admin/users/ban" >/dev/null
+json -H "Authorization: Bearer $BT" -d "{\"username\":\"carol$SUF\",\"banned\":false}" "$BASE/api/admin/users/unban" >/dev/null
+json -H "Authorization: Bearer $OT" -d "{\"username\":\"bob$SUF\",\"role\":\"USER\"}" "$BASE/api/owner/users/role" >/dev/null
+code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $BT" "$BASE/api/admin/me")
+[ "$code" = 403 ] || fail "demoted admin still accessed /api/admin/me ($code)"
+
+echo "14i. private chat media isolation"
+MUP=$(curl -fsS -H "Authorization: Bearer $AT" -F "file=@/tmp/pixel.png" "$BASE/api/media/upload?chatId=$CHAT_ID")
+MFILE=$(echo "$MUP" | jq -er .name)
+code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/files/$MFILE")
+[ "$code" = 403 ] || fail "private media leaked on /files/ ($code)"
+curl -fsS -H "Authorization: Bearer $BT" "$BASE/api/media/$MFILE" -o /tmp/media.out && cmp /tmp/pixel.png /tmp/media.out || fail "partner could not read chat media"
+code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $CT" "$BASE/api/media/$MFILE")
+[ "$code" = 403 ] || fail "non-participant accessed private media ($code)"
+
+echo "14j. auth bot request-code fails cleanly (503) when AUTH_BOT_TOKEN is unset"
+AUTH_BOT_ON=$(json "$BASE/api/system/status" | jq -r .authBotEnabled)
+if [ "$AUTH_BOT_ON" = "false" ]; then
+  code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"virtualNumber":"+15551234567","purpose":"REGISTER"}' "$BASE/api/auth/request-code")
+  [ "$code" = 503 ] || fail "request-code without AUTH_BOT_TOKEN gave $code"
+fi
 
 if [ -n "$CI_TOKEN" ]; then
   echo "15. releases: APK upload, integrity, signature guard"

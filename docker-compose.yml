@@ -34,6 +34,7 @@ services:
       STORAGE_DIR: /data/files
       RELEASES_DIR: /data/releases
       CI_UPLOAD_TOKEN: ${CI_UPLOAD_TOKEN:?задайте CI_UPLOAD_TOKEN в .env}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
       BOT_TOKEN: ${BOT_TOKEN:-}
       BOT_USERNAME: ${BOT_USERNAME:-OpryGramApkBot}
       AUTH_BOT_TOKEN: ${AUTH_BOT_TOKEN:-}
@@ -45,7 +46,7 @@ services:
       - files:/data/files
       - releases:/data/releases
     ports:
-      - "8080:8080"
+      - "${BIND_ADDR:-127.0.0.1}:8080:8080"
 
 volumes:
   pgdata:

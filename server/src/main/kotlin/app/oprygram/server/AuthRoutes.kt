@@ -3,7 +3,6 @@ package app.oprygram.server
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
 import io.ktor.server.auth.authenticate
-import io.ktor.server.plugins.origin
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
@@ -29,7 +28,7 @@ fun Route.authRoutes(
 
     route("/api/auth") {
         post("/register") {
-            if (!authLimiter.allow("reg:" + call.request.origin.remoteHost)) {
+            if (!authLimiter.allow("reg:" + call.clientIp(cfg.trustProxy))) {
                 throw ApiException(HttpStatusCode.TooManyRequests, "Слишком много попыток, подождите минуту")
             }
             val req = call.receive<RegisterRequest>()
@@ -63,7 +62,7 @@ fun Route.authRoutes(
         }
 
         post("/login") {
-            if (!authLimiter.allow("login:" + call.request.origin.remoteHost)) {
+            if (!authLimiter.allow("login:" + call.clientIp(cfg.trustProxy))) {
                 throw ApiException(HttpStatusCode.TooManyRequests, "Слишком много попыток, подождите минуту")
             }
             val req = call.receive<CredentialsRequest>()
@@ -89,9 +88,15 @@ fun Route.authRoutes(
 
         /** Запрос одноразового кода OPRYGRAM через OPRYGRAM AUTH BOT по выданному виртуальному номеру. */
         post("/request-code") {
-            val host = call.request.origin.remoteHost
+            val host = call.clientIp(cfg.trustProxy)
             if (!otpLimiter.allow("otp-req:$host")) {
                 throw ApiException(HttpStatusCode.TooManyRequests, "Слишком много запросов кода, подождите минуту")
+            }
+            if (sendAuthCodeToTelegram == null) {
+                throw ApiException(
+                    HttpStatusCode.ServiceUnavailable,
+                    "OPRYGRAM AUTH BOT не подключён на сервере (задайте AUTH_BOT_TOKEN)",
+                )
             }
             val req = call.receive<RequestCodeRequest>()
             val phone = PhoneNumbers.normalize(req.virtualNumber) ?: badRequest("Некорректный виртуальный номер")
@@ -148,7 +153,7 @@ fun Route.authRoutes(
 
         /** Подтверждение одноразового кода OPRYGRAM: завершение регистрации (с бонусом 1000 STARS) или входа. */
         post("/verify-code") {
-            val host = call.request.origin.remoteHost
+            val host = call.clientIp(cfg.trustProxy)
             if (!otpLimiter.allow("otp-ver:$host")) {
                 throw ApiException(HttpStatusCode.TooManyRequests, "Слишком много попыток проверки кода")
             }
@@ -255,7 +260,7 @@ fun Route.authRoutes(
 
         /** Восстановление доступа по резервному recovery-ключу (ключ одноразовый и сразу перевыпускается). */
         post("/recover/key") {
-            if (!authLimiter.allow("rec-key:" + call.request.origin.remoteHost)) {
+            if (!authLimiter.allow("rec-key:" + call.clientIp(cfg.trustProxy))) {
                 throw ApiException(HttpStatusCode.TooManyRequests, "Слишком много попыток, подождите минуту")
             }
             val req = call.receive<RecoverByKeyRequest>()
@@ -297,9 +302,15 @@ fun Route.authRoutes(
 
         /** Запрос одноразового кода восстановления пароля через привязанный Telegram ID. */
         post("/recover/telegram/request") {
-            val host = call.request.origin.remoteHost
+            val host = call.clientIp(cfg.trustProxy)
             if (!otpLimiter.allow("rec-tg-req:$host")) {
                 throw ApiException(HttpStatusCode.TooManyRequests, "Слишком много запросов, подождите минуту")
+            }
+            if (sendAuthCodeToTelegram == null) {
+                throw ApiException(
+                    HttpStatusCode.ServiceUnavailable,
+                    "OPRYGRAM AUTH BOT не подключён на сервере (задайте AUTH_BOT_TOKEN)",
+                )
             }
             val req = call.receive<RecoverTelegramRequest>()
             val clean = req.login.trim().removePrefix("@")
@@ -348,7 +359,7 @@ fun Route.authRoutes(
 
         /** Подтверждение сброса пароля по коду из привязанного Telegram ID. */
         post("/recover/telegram/confirm") {
-            val host = call.request.origin.remoteHost
+            val host = call.clientIp(cfg.trustProxy)
             if (!otpLimiter.allow("rec-tg-ver:$host")) {
                 throw ApiException(HttpStatusCode.TooManyRequests, "Слишком много попыток проверки кода")
             }

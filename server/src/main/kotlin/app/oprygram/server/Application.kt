@@ -5,10 +5,14 @@ import com.auth0.jwt.algorithms.Algorithm
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
+import io.ktor.server.application.ApplicationCallPipeline
 import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.application.call
 import io.ktor.server.application.install
 import io.ktor.server.application.log
+import io.ktor.server.request.httpMethod
+import io.ktor.server.request.path
+import io.ktor.server.response.header
 import io.ktor.server.auth.Authentication
 import io.ktor.server.auth.jwt.JWTPrincipal
 import io.ktor.server.auth.jwt.jwt
@@ -30,10 +34,22 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.time.Duration
 import java.time.Instant
+
+@Serializable
+data class SystemStatusDto(
+    val status: String,
+    val version: String,
+    val apkBotEnabled: Boolean,
+    val authBotEnabled: Boolean,
+    val botChannelConfigured: Boolean,
+    val ciUploadEnabled: Boolean,
+    val trustProxy: Boolean,
+)
 
 const val APP_VERSION = "1.0.0"
 
@@ -57,6 +73,8 @@ fun Application.module(cfg: AppConfig) {
     val authBot = cfg.authBotToken?.let { AuthBotService(cfg, TelegramApi(it, cfg.botApiUrl), log) }
     if (authBot != null) authBot.start(botScope) else log.warn("AUTH_BOT_TOKEN не задан: OPRYGRAM AUTH BOT отключён")
 
+    if (cfg.ciToken == null) log.warn("CI_UPLOAD_TOKEN не задан или короче 24 символов: /api/ci/releases отключён")
+
     environment.monitor.subscribe(ApplicationStopped) { botScope.cancel() }
 
     botScope.launch {
@@ -65,12 +83,25 @@ fun Application.module(cfg: AppConfig) {
             .onFailure { log.warn("Не удалось импортировать каталог подарков", it) }
     }
 
-    install(CallLogging)
+    // Логируем только путь без query string, чтобы JWT из /ws/chat?token=... не попадал в логи
+    install(CallLogging) {
+        format { call ->
+            val status = call.response.status()
+            val method = call.request.httpMethod.value
+            val path = call.request.path()
+            "$status: $method $path"
+        }
+    }
+    intercept(ApplicationCallPipeline.Plugins) {
+        call.response.header("X-Content-Type-Options", "nosniff")
+        call.response.header("X-Frame-Options", "DENY")
+        call.response.header("Referrer-Policy", "no-referrer")
+    }
     install(PartialContent)
     install(WebSockets) {
         pingPeriod = Duration.ofSeconds(20)
         timeout = Duration.ofSeconds(30)
-        maxFrameSize = Long.MAX_VALUE
+        maxFrameSize = 1L * 1024 * 1024
         masking = false
     }
     install(ContentNegotiation) {
@@ -98,6 +129,19 @@ fun Application.module(cfg: AppConfig) {
     }
     routing {
         get("/health") { call.respond(HealthDto("ok", APP_VERSION, Instant.now().toString())) }
+        get("/api/system/status") {
+            call.respond(
+                SystemStatusDto(
+                    status = "ok",
+                    version = APP_VERSION,
+                    apkBotEnabled = apkBot != null,
+                    authBotEnabled = authBot != null,
+                    botChannelConfigured = cfg.botChannel != null,
+                    ciUploadEnabled = cfg.ciToken != null,
+                    trustProxy = cfg.trustProxy,
+                ),
+            )
+        }
         fileRoutes(storage, urls)
         authRoutes(
             cfg = cfg,

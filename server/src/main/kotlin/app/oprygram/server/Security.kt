@@ -6,6 +6,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.auth.jwt.JWTPrincipal
 import io.ktor.server.auth.principal
+import io.ktor.server.plugins.origin
 import org.jetbrains.exposed.sql.Transaction
 import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.insert
@@ -127,6 +128,19 @@ fun Transaction.adminCan(adminId: Long, permission: String): Boolean {
         else -> false
     }
 }
+
+/**
+ * Извлекает IP клиента с защитой от подделки заголовков:
+ * за доверенным одиночным reverse proxy (Render/Caddy/Nginx) берётся правый IP из X-Forwarded-For.
+ */
+fun extractClientIp(remoteHost: String, forwardedFor: String?, trustProxy: Boolean): String {
+    if (!trustProxy || forwardedFor.isNullOrBlank()) return remoteHost
+    val hops = forwardedFor.split(',').map { it.trim() }.filter { it.isNotEmpty() && it.length <= 64 }
+    return hops.lastOrNull() ?: remoteHost
+}
+
+fun ApplicationCall.clientIp(trustProxy: Boolean): String =
+    extractClientIp(request.origin.remoteHost, request.headers["X-Forwarded-For"], trustProxy)
 
 class RateLimiter(private val maxHits: Int, private val windowMs: Long) {
     private val hits = ConcurrentHashMap<String, ArrayDeque<Long>>()

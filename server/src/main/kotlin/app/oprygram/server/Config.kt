@@ -1,6 +1,25 @@
 package app.oprygram.server
 
 import java.io.File
+import java.net.URI
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
+
+/** Разбирает DATABASE_URL вида postgresql://user:pass@host[:port]/db[?sslmode=require] в (jdbcUrl, user, password). */
+fun parseDatabaseUrl(raw: String): Triple<String, String, String>? {
+    val uri = runCatching { URI(raw.trim()) }.getOrNull() ?: return null
+    if (uri.scheme != "postgres" && uri.scheme != "postgresql") return null
+    val host = uri.host?.takeIf { it.isNotBlank() } ?: return null
+    val userInfo = uri.rawUserInfo?.takeIf { it.isNotBlank() } ?: return null
+    val sep = userInfo.indexOf(':')
+    if (sep <= 0) return null
+    val user = URLDecoder.decode(userInfo.substring(0, sep), StandardCharsets.UTF_8)
+    val pass = URLDecoder.decode(userInfo.substring(sep + 1), StandardCharsets.UTF_8)
+    val portPart = if (uri.port > 0) ":${uri.port}" else ""
+    val path = uri.rawPath?.takeIf { it.isNotBlank() } ?: "/postgres"
+    val query = uri.rawQuery?.takeIf { it.isNotBlank() }?.let { "?$it" }.orEmpty()
+    return Triple("jdbc:postgresql://$host$portPart$path$query", user, pass)
+}
 
 data class AppConfig(
     val port: Int,
@@ -24,6 +43,7 @@ data class AppConfig(
     val botChannel: String?,
     val botApiUrl: String,
     val botMaxSendBytes: Long,
+    val trustProxy: Boolean = false,
 ) {
     companion object {
         fun fromEnv(env: Map<String, String> = System.getenv()): AppConfig {
@@ -37,11 +57,24 @@ data class AppConfig(
             val ownerPassword = req("OWNER_PASSWORD")
             require(ownerPassword.length >= 12) { "OWNER_PASSWORD должен быть не короче 12 символов" }
 
+            val explicitDbUrl = env["DB_URL"]?.takeIf { it.isNotBlank() }
+            val parsedDb = if (explicitDbUrl == null) {
+                env["DATABASE_URL"]?.takeIf { it.isNotBlank() }?.let {
+                    parseDatabaseUrl(it) ?: error("Некорректный формат DATABASE_URL")
+                }
+            } else null
+
+            val dbUrl = explicitDbUrl ?: parsedDb?.first ?: error("Не задана переменная окружения DB_URL (или DATABASE_URL)")
+            val dbUser = env["DB_USER"]?.takeIf { it.isNotBlank() } ?: parsedDb?.second ?: error("Не задана переменная окружения DB_USER")
+            val dbPassword = env["DB_PASSWORD"]?.takeIf { it.isNotBlank() } ?: parsedDb?.third ?: error("Не задана переменная окружения DB_PASSWORD")
+
+            val trustProxy = env["TRUST_PROXY"]?.trim()?.lowercase() in setOf("1", "true", "yes")
+
             return AppConfig(
                 port = env["PORT"]?.toIntOrNull() ?: 8080,
-                dbUrl = req("DB_URL"),
-                dbUser = req("DB_USER"),
-                dbPassword = req("DB_PASSWORD"),
+                dbUrl = dbUrl,
+                dbUser = dbUser,
+                dbPassword = dbPassword,
                 jwtSecret = secret,
                 jwtIssuer = env["JWT_ISSUER"] ?: "oprygram",
                 storageDir = File(env["STORAGE_DIR"] ?: "./server-data/files"),
@@ -59,6 +92,7 @@ data class AppConfig(
                 botChannel = env["BOT_CHANNEL"]?.takeIf { it.isNotBlank() },
                 botApiUrl = (env["BOT_API_URL"] ?: "https://api.telegram.org").trimEnd('/'),
                 botMaxSendBytes = env["BOT_MAX_SEND_BYTES"]?.toLongOrNull() ?: (50L * 1024 * 1024),
+                trustProxy = trustProxy,
             )
         }
     }

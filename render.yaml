@@ -1,0 +1,50 @@
+# Render Blueprint — 100% бесплатный тариф (без привязки карты).
+# Базу данных используйте внешнюю бесплатную БЕЗ истечения срока (Neon / Supabase / Aiven):
+# Render Free PostgreSQL удаляется через 30 дней, поэтому он НЕ включён в этот файл.
+# Секреты НЕ хранятся в git — укажите их в панели Render (Environment).
+
+services:
+  - type: web
+    name: oprygram-server
+    runtime: docker
+    plan: free
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: STORAGE_DIR
+        value: /data/files
+      - key: RELEASES_DIR
+        value: /data/releases
+      - key: BOT_USERNAME
+        value: OpryGramApkBot
+      - key: AUTH_BOT_USERNAME
+        value: OpryGramAuthBot
+      - key: BOT_API_URL
+        value: https://api.telegram.org
+      - key: BOT_MAX_SEND_BYTES
+        value: "52428800"
+      # --- Заполните вручную в Render Dashboard (Environment) ---
+      - key: PUBLIC_BASE_URL
+        sync: false # Например: https://oprygram-server.onrender.com
+      - key: DATABASE_URL
+        sync: false # postgresql://user:pass@host/db?sslmode=require (из Neon/Supabase/Aiven)
+      - key: JWT_SECRET
+        sync: false # минимум 32 случайных символа
+      - key: OWNER_USERNAME
+        sync: false
+      - key: OWNER_PASSWORD
+        sync: false # минимум 12 символов
+      - key: CI_UPLOAD_TOKEN
+        sync: false # минимум 24 случайных символа (тот же в GitHub Secret CI_UPLOAD_TOKEN)
+      - key: BOT_TOKEN
+        sync: false # опционально: токен OPRYGRAM APK BOT от @BotFather
+      - key: BOT_CHANNEL
+        sync: false # опционально: @channel или -100...
+      - key: AUTH_BOT_TOKEN
+        sync: false # опционально: токен OPRYGRAM AUTH BOT от @BotFather
