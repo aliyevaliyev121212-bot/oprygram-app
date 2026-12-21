@@ -11,3 +11,5 @@ local.properties
 server-data/
 .DS_Store
 *.log
+__pycache__/
+*.pyc

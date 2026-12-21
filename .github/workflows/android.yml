@@ -29,7 +29,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
+          gradle-version: "8.11.1"
 
       # Ключ подписи хранится только в секретах GitHub. Без него APK нельзя выдавать пользователям:
       # у каждой отладочной сборки свой ключ, и Android откажется ставить её поверх предыдущей.

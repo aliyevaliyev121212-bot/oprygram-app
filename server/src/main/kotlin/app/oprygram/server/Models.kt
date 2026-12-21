@@ -207,8 +207,8 @@ class Urls(private val base: String) {
 )
 @Serializable data class CreateBotRequest(
     val slug: String, val name: String, val username: String, val description: String,
-    val category: String, val permissions: List<String> = listOf("profile_read"), ageRestricted: Boolean = false,
-) { val isAgeRestricted: Boolean get() = ageRestricted }
+    val category: String, val permissions: List<String> = listOf("profile_read"), val ageRestricted: Boolean = false,
+)
 @Serializable data class UpdateBotRequest(val category: String? = null, val isApproved: Boolean? = null, val isActive: Boolean? = null)
 @Serializable data class UpdateBotPermissionsRequest(val permissions: List<String>)
 
@@ -306,7 +306,3 @@ class Urls(private val base: String) {
 )
 @Serializable data class FileUploadResponse(val name: String, val url: String, val contentType: String, val size: Long)
 @Serializable data class AuditDto(val id: Long, val actor: String?, val action: String, val details: String, val createdAt: String)
-@Serializable data class ReleaseMetaDto(
-    val versionName: String, val versionCode: Int, val sizeBytes: Long, val sha256: String,
-    val certSha256: String?, val notes: String, val createdAt: String,
-)

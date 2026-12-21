@@ -13,6 +13,7 @@ import io.ktor.server.routing.route
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.jetbrains.exposed.sql.SortOrder
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.deleteWhere
 import org.jetbrains.exposed.sql.insert
@@ -166,7 +167,7 @@ fun Route.ownerRoutes(storage: FileStorage, urls: Urls) {
             post("/catalog/seed") {
                 val owner = call.requireOwner()
                 val count = CatalogSeeder.seed(storage)
-                audit(owner, "catalog_seed", "models=$count")
+                dbQuery { audit(owner, "catalog_seed", "models=$count") }
                 call.respond(OkBody(message = if (count > 0) "Импортировано моделей подарков: $count" else "Каталог уже заполнен или исходники не найдены"))
             }
 
@@ -351,7 +352,7 @@ fun Route.ownerRoutes(storage: FileStorage, urls: Urls) {
                             it[PremiumSubscriptions.days] = req.days
                             it[PremiumSubscriptions.priceStars] = 0
                             it[PremiumSubscriptions.grantedBy] = owner
-                            it[PremiumSubscriptions.source] = "OWNER"
+                            it[PremiumSubscriptions.subSource] = "OWNER"
                             it[PremiumSubscriptions.startsAt] = base
                             it[PremiumSubscriptions.expiresAt] = next
                         }
@@ -520,7 +521,7 @@ fun Route.ownerRoutes(storage: FileStorage, urls: Urls) {
                         it[Bots.description] = req.description.trim()
                         it[Bots.category] = cat
                         it[Bots.permissionsJson] = Json.encodeToString(req.permissions)
-                        it[Bots.ageRestricted] = req.isAgeRestricted
+                        it[Bots.ageRestricted] = req.ageRestricted
                         it[Bots.isApproved] = true
                         it[Bots.isActive] = true
                         it[Bots.createdBy] = owner
