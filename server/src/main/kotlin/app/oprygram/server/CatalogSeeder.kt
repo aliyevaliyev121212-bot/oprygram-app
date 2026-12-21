@@ -32,14 +32,23 @@ object CatalogSeeder {
     private val mutex = Mutex()
 
     suspend fun seed(storage: FileStorage): Int = mutex.withLock {
-        if (dbQuery { GiftModels.selectAll().any() }) return@withLock 0
+        var collectionId = dbQuery {
+            val existing = Collections.selectAll().where { Collections.slug eq "oprygram-gifts" }.singleOrNull()
+            if (existing != null) {
+                val cid = existing[Collections.id]
+                if (GiftModels.selectAll().where { GiftModels.collectionId eq cid }.any()) return@dbQuery -1L
+                cid
+            } else {
+                0L
+            }
+        }
+        if (collectionId < 0L) return@withLock 0
 
         val source = File("catalog/gifts.json")
-        if (!source.isFile) return 0
-        val catalog = runCatching { json.decodeFromString<SeedCatalog>(source.readText()) }.getOrNull() ?: return 0
-        if (catalog.gifts.isEmpty()) return 0
+        if (!source.isFile) return@withLock 0
+        val catalog = runCatching { json.decodeFromString<SeedCatalog>(source.readText()) }.getOrNull() ?: return@withLock 0
+        if (catalog.gifts.isEmpty()) return@withLock 0
 
-        var collectionId = 0L
         var created = 0
         for (gift in catalog.gifts) {
             val imageName = gift.image.substringAfterLast('/')
@@ -48,9 +57,15 @@ object CatalogSeeder {
 
             val rarity = gift.rarity.uppercase().takeIf { it in Validation.RARITIES } ?: "COMMON"
             val price = gift.internalStars.takeIf { it > 0 }
-            val (storedName, _, _) = image.inputStream().use { storage.save(it) }
+            val (storedName, type, size) = image.inputStream().use { storage.save(it) }
 
             dbQuery {
+                StoredFiles.insert {
+                    it[StoredFiles.name] = storedName
+                    it[StoredFiles.contentType] = type.mime
+                    it[StoredFiles.sizeBytes] = size
+                    it[StoredFiles.uploadedBy] = null
+                }
                 if (collectionId == 0L) {
                     collectionId = Collections.insert {
                         it[Collections.slug] = "oprygram-gifts"

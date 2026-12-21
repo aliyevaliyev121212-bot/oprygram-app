@@ -125,6 +125,8 @@ REC_KEY=$(echo "$ARESP" | jq -er .recoveryKey)
 NEW_REC=$(json -d "{\"login\":\"alice$SUF\",\"recoveryKey\":\"$REC_KEY\",\"newPassword\":\"new-password-alice\"}" "$BASE/api/auth/recover/key" | jq -er .recoveryKey)
 [ "$NEW_REC" != "$REC_KEY" ] || fail "recovery key did not rotate"
 json -d "{\"username\":\"alice$SUF\",\"password\":\"new-password-alice\"}" "$BASE/api/auth/login" | jq -er .token >/dev/null || fail "login after recovery"
+# Восстановление пароля отзывает старый токен Alice — получаем свежий для следующих проверок
+AT=$(json -d "{\"username\":\"alice$SUF\",\"password\":\"new-password-alice\"}" "$BASE/api/auth/login" | jq -er .token)
 
 echo "14h. ADMIN RBAC lifecycle (promote -> forbidden without perms -> grant perms -> execute -> demote)"
 json -H "Authorization: Bearer $OT" -d "{\"username\":\"bob$SUF\",\"role\":\"ADMIN\"}" "$BASE/api/owner/users/role" >/dev/null
@@ -158,6 +160,10 @@ if [ "$AUTH_BOT_ON" = "false" ]; then
   code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"virtualNumber":"+15551234567","purpose":"REGISTER"}' "$BASE/api/auth/request-code")
   [ "$code" = 503 ] || fail "request-code without AUTH_BOT_TOKEN gave $code"
 fi
+
+echo "14k. catalog seeder imports gifts without stored_files FK error"
+json -X POST -H "Authorization: Bearer $OT" "$BASE/api/owner/catalog/seed" >/dev/null
+json -H "Authorization: Bearer $AT" "$BASE/api/catalog/gifts" | jq -e 'length>=64' >/dev/null || fail "catalog gifts < 64"
 
 if [ -n "$CI_TOKEN" ]; then
   echo "15. releases: APK upload, integrity, signature guard"
