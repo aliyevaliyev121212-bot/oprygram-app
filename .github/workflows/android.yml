@@ -76,12 +76,16 @@ jobs:
       # Загрузка на ваш сервер. Сервер сам проверит APK, сравнит подпись с прошлым релизом,
       # опубликует файл в канале и уведомит подписчиков бота.
       - name: Upload release to OpryGram server
-        if: steps.key.outputs.signed == 'true'
+        if: steps.key.outputs.signed == 'true' && vars.SERVER_URL != ''
         env:
           TOKEN: ${{ secrets.CI_UPLOAD_TOKEN }}
           NOTES: ${{ github.event.head_commit.message }}
           SERVER_URL: ${{ vars.SERVER_URL }}
         run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::Секрет CI_UPLOAD_TOKEN не задан: загрузка релиза на сервер пропущена."
+            exit 0
+          fi
           curl -sS --fail-with-body --retry 3 --max-time 900 \
             -H "X-CI-Token: $TOKEN" \
             -F "apk=@$APK" \
@@ -93,6 +97,7 @@ jobs:
 
       # Запасной путь на случай сбоя загрузки: файл виден только участникам репозитория и хранится 3 дня
       - uses: actions/upload-artifact@v4
+        if: always() && env.APK != ''
         with:
           name: oprygram-apk
           path: ${{ env.APK }}

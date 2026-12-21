@@ -1,7 +1,5 @@
 package app.oprygram.ui
 
-import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -469,10 +467,7 @@ fun ChatDetailScreen(
                                     color = MaterialTheme.colorScheme.primary,
                                     style = MaterialTheme.typography.bodySmall,
                                     modifier = Modifier.clickable {
-                                        runCatching {
-                                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("${m.attachmentUrl}?download=1"))
-                                            context.startActivity(intent)
-                                        }
+                                        downloadMediaAttachment(context, m.attachmentUrl, m.attachmentName)
                                     },
                                 )
                             }

@@ -1,8 +1,12 @@
 package app.oprygram.ui
 
+import android.app.DownloadManager
 import android.content.Context
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
 import android.provider.OpenableColumns
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.oprygram.net.ApiClient
 import app.oprygram.ui.theme.CrimsonErr
 import app.oprygram.ui.theme.EmeraldOk
 import coil.compose.AsyncImage
@@ -168,4 +173,29 @@ fun formatBytes(bytes: Long): String = when {
     bytes >= 1024 * 1024 -> String.format("%.1f МБ", bytes / 1048576.0)
     bytes >= 1024 -> String.format("%.0f КБ", bytes / 1024.0)
     else -> "$bytes Б"
+}
+
+fun downloadMediaAttachment(context: Context, url: String, fileName: String?) {
+    runCatching {
+        val fullUrl = if (url.contains('?')) "$url&download=1" else "$url?download=1"
+        val safeName = (fileName?.takeIf { it.isNotBlank() } ?: "oprygram_file")
+            .replace(Regex("[\\\\/:*?\"<>|]"), "_")
+        val req = DownloadManager.Request(Uri.parse(fullUrl))
+            .setTitle(safeName)
+            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+        val token = ApiClient.token
+        if (!token.isNullOrBlank() && url.startsWith("${ApiClient.baseUrl}/api/media/")) {
+            req.addRequestHeader("Authorization", "Bearer $token")
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, safeName)
+        } else {
+            req.setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, safeName)
+        }
+        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        dm.enqueue(req)
+        Toast.makeText(context, "Загрузка: $safeName", Toast.LENGTH_SHORT).show()
+    }.onFailure {
+        Toast.makeText(context, "Не удалось скачать файл", Toast.LENGTH_SHORT).show()
+    }
 }
