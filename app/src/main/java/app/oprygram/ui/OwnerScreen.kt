@@ -78,7 +78,7 @@ internal const val OWNER_SECTION_APK = 7
 internal const val OWNER_SECTION_AUDIT = 8
 internal const val OWNER_SECTION_ADMIN = 9
 
-private val OWNER_SECTIONS = listOf(
+internal val OWNER_SECTIONS = listOf(
     "Помощник", "Экономика", "Каталог", "Регионы", "Пользователи",
     "Маркет", "Боты", "APK", "Журнал", "ADMIN",
 )
