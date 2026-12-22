@@ -36,7 +36,7 @@ import app.oprygram.session.SessionViewModel
 import app.oprygram.ui.theme.StarGold
 import kotlinx.coroutines.launch
 
-/** Экран 9: Профиль пользователя OPRYGRAM. */
+/** Экран 9: Профиль пользователя FocusGram. */
 @Composable
 fun ProfileScreen(
     vm: SessionViewModel,
@@ -108,7 +108,7 @@ fun ProfileScreen(
                     Text("${user.stars} ★", style = MaterialTheme.typography.titleLarge, color = StarGold, fontWeight = FontWeight.Bold)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("OPRYGRAM Premium", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("FocusGram Premium", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(user.premiumUntil?.let { "до ${it.take(10)}" } ?: "Не подключён", fontWeight = FontWeight.Medium)
                 }
             }

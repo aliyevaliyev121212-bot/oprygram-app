@@ -1,4 +1,4 @@
--- OPRYGRAM V7: Разрешаем роль ADMIN в users.role и тип ADMIN_GRANT в gift_transfers.transfer_type.
+-- FocusGram V7: Разрешаем роль ADMIN в users.role и тип ADMIN_GRANT в gift_transfers.transfer_type.
 -- Без этой миграции назначение ADMIN и выдача подарков администратором падали с ошибкой CHECK constraint.
 
 ALTER TABLE users

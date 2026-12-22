@@ -24,7 +24,7 @@ private data class SeedCatalog(val gifts: List<SeedGift> = emptyList())
 
 /**
  * Импорт локального каталога подарков в БД при первом запуске.
- * Цены internalStars — внутренняя оценка OpryGram, а не официальные цены Telegram.
+ * Цены internalStars — внутренняя оценка FocusGram, а не официальные цены Telegram.
  * Изображения копируются в FileStorage и раздаются через /files/{name}.
  */
 object CatalogSeeder {
@@ -69,8 +69,8 @@ object CatalogSeeder {
                 if (collectionId == 0L) {
                     collectionId = Collections.insert {
                         it[Collections.slug] = "oprygram-gifts"
-                        it[Collections.title] = "OpryGram Gifts"
-                        it[Collections.description] = "Каталог подарков OpryGram. Цены внутренние, не являются официальными ценами Telegram."
+                        it[Collections.title] = "FocusGram Gifts"
+                        it[Collections.description] = "Каталог подарков FocusGram. Цены внутренние, не являются официальными ценами Telegram."
                         it[Collections.coverFile] = storedName
                         it[Collections.isActive] = true
                         it[Collections.createdAt] = Instant.now()
@@ -79,7 +79,7 @@ object CatalogSeeder {
                 GiftModels.insert {
                     it[GiftModels.collectionId] = collectionId
                     it[GiftModels.name] = gift.name.trim().take(128)
-                    it[GiftModels.description] = "Источник изображения: ${gift.source.take(200)}. Внутренняя оценка OpryGram."
+                    it[GiftModels.description] = "Источник изображения: ${gift.source.take(200)}. Внутренняя оценка FocusGram."
                     it[GiftModels.category] = "COLLECTIBLE"
                     it[GiftModels.rarity] = rarity
                     it[GiftModels.imageFile] = storedName

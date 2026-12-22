@@ -103,7 +103,7 @@ class SessionViewModel : ViewModel() {
         Session.save(res.token)
         _state.value = SessionState.LoggedIn(res.user)
         if (res.welcomeBonusAwarded) {
-            welcomeBanner = res.welcomeMessage ?: "Добро пожаловать в OPRYGRAM! Вам начислено 1000 STARS"
+            welcomeBanner = res.welcomeMessage ?: "Добро пожаловать в FocusGram! Вам начислено 1000 STARS"
         }
         if (!res.recoveryKey.isNullOrBlank()) {
             pendingRecoveryKey = res.recoveryKey

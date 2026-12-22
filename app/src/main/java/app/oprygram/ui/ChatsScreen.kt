@@ -89,7 +89,7 @@ private sealed interface ChatListItem {
     }
 }
 
-/** Экран 6: Список личных чатов, групп и каналов OPRYGRAM с WebSocket-обновлением в реальном времени. */
+/** Экран 6: Список личных чатов, групп и каналов FocusGram с WebSocket-обновлением в реальном времени. */
 @Composable
 fun ChatsScreen(
     onOpenChat: (Long, String) -> Unit,
@@ -577,7 +577,7 @@ fun ChatDetailScreen(
     }
 }
 
-/** Экран 8: Поиск пользователей OPRYGRAM и просмотр публичного профиля. */
+/** Экран 8: Поиск пользователей FocusGram и просмотр публичного профиля. */
 @Composable
 fun UserSearchScreen(
     onBack: () -> Unit,

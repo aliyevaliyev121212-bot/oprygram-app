@@ -36,9 +36,9 @@ services:
       CI_UPLOAD_TOKEN: ${CI_UPLOAD_TOKEN:?задайте CI_UPLOAD_TOKEN в .env}
       TRUST_PROXY: ${TRUST_PROXY:-false}
       BOT_TOKEN: ${BOT_TOKEN:-}
-      BOT_USERNAME: ${BOT_USERNAME:-OpryGramApkBot}
+      BOT_USERNAME: ${BOT_USERNAME:-FocusGramApkBot}
       AUTH_BOT_TOKEN: ${AUTH_BOT_TOKEN:-}
-      AUTH_BOT_USERNAME: ${AUTH_BOT_USERNAME:-OpryGramAuthBot}
+      AUTH_BOT_USERNAME: ${AUTH_BOT_USERNAME:-FocusGramAuthBot}
       BOT_CHANNEL: ${BOT_CHANNEL:-}
       BOT_API_URL: ${BOT_API_URL:-https://api.telegram.org}
       BOT_MAX_SEND_BYTES: ${BOT_MAX_SEND_BYTES:-52428800}

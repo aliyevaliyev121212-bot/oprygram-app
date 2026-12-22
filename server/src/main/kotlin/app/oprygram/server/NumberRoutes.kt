@@ -41,7 +41,7 @@ object VirtualNumbers : Table("virtual_numbers") {
     override val primaryKey = PrimaryKey(number)
 }
 
-/** Чистые функции для внутренних виртуальных номеров OPRYGRAM. */
+/** Чистые функции для внутренних виртуальных номеров FocusGram. */
 object PhoneNumbers {
     private val FORMAT = Regex("^\\+[1-9][0-9]{6,14}$")
     private val NOISE = Regex("[\\s\\-()]")
@@ -109,7 +109,7 @@ fun Transaction.fullUserDto(r: ResultRow, urls: Urls? = null): UserDto =
     userDto(r, urls).copy(numbers = numbersOf(r[Users.id]))
 
 /**
- * Выдаёт пользователю внутренний виртуальный номер OPRYGRAM.
+ * Выдаёт пользователю внутренний виртуальный номер FocusGram.
  * Бесплатные регионы (+1, +52, +222) подбираются из пула автоматически;
  * платный +888 поддерживает самостоятельный выбор номера разной длины и атомарное списание Stars.
  */

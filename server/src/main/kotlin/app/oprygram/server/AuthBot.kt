@@ -38,9 +38,9 @@ object AuthBotNumbers : Table("auth_bot_numbers") {
 }
 
 /**
- * OPRYGRAM AUTH BOT — собственный бот авторизации OPRYGRAM.
+ * FocusGram AUTH BOT — собственный бот авторизации FocusGram.
  * Выдаёт внутренние виртуальные номера (+1, +52, +222), привязывает Telegram user ID,
- * отправляет одноразовые коды OPRYGRAM и защищает от спама и повторного использования кодов.
+ * отправляет одноразовые коды FocusGram и защищает от спама и повторного использования кодов.
  * Никогда не запрашивает пароль Telegram или коды входа Telegram.
  */
 class AuthBotService(
@@ -56,8 +56,8 @@ class AuthBotService(
     fun start(scope: CoroutineScope): Job = scope.launch(Dispatchers.IO) { pollLoop() }
 
     internal fun commandsList(): List<Pair<String, String>> = listOf(
-        "number" to "Получить виртуальный номер OPRYGRAM",
-        "code" to "Получить одноразовый код OPRYGRAM",
+        "number" to "Получить виртуальный номер FocusGram",
+        "code" to "Получить одноразовый код FocusGram",
         "reset" to "Код сброса пароля",
         "status" to "Проверить привязку аккаунта",
     )
@@ -73,7 +73,7 @@ class AuthBotService(
         api.getMeUsername()?.let { onUsernameResolved?.invoke(it) }
         runCatching { api.setMyCommands(commandsList()) }
         var offset = 0L
-        log.info("OPRYGRAM AUTH BOT @${cfg.authBotUsername} запущен")
+        log.info("FocusGram AUTH BOT @${cfg.authBotUsername} запущен")
         while (currentCoroutineContext().isActive) {
             try {
                 val updates = api.call(
@@ -134,7 +134,7 @@ class AuthBotService(
             "/status" -> sendStatus(chatId, tgUserId)
             else -> send(
                 chatId,
-                "Команды OPRYGRAM AUTH BOT:\n/number — получить виртуальный номер\n/code — получить одноразовый код\n/reset — код сброса пароля\n/status — статус привязки",
+                "Команды FocusGram AUTH BOT:\n/number — получить виртуальный номер\n/code — получить одноразовый код\n/reset — код сброса пароля\n/status — статус привязки",
             )
         }
     }
@@ -169,14 +169,14 @@ class AuthBotService(
     private suspend fun sendWelcome(chatId: Long) {
         send(
             chatId,
-            "🔐 <b>OPRYGRAM AUTH BOT</b>\n\n" +
-                "Здесь вы получаете внутренний виртуальный номер OPRYGRAM и одноразовые коды подтверждения.\n" +
+            "🔐 <b>FocusGram AUTH BOT</b>\n\n" +
+                "Здесь вы получаете внутренний виртуальный номер FocusGram и одноразовые коды подтверждения.\n" +
                 "⚠️ Мы никогда не запрашиваем пароль или коды входа Telegram.\n\n" +
                 "При первой регистрации на сервере вам начисляется приветственный бонус <b>1000 STARS</b>.",
             api.inlineKeyboard(
                 listOf(
                     listOf("📱 Получить виртуальный номер" to "auth:regions"),
-                    listOf("🔑 Одноразовый код OPRYGRAM" to "auth:code"),
+                    listOf("🔑 Одноразовый код FocusGram" to "auth:code"),
                     listOf("🛡 Код сброса пароля" to "auth:reset"),
                     listOf("ℹ️ Статус привязки" to "auth:status"),
                 ),
@@ -198,7 +198,7 @@ class AuthBotService(
         val rows = freeRegions.map { code -> listOf("Выбрать $code (бесплатно)" to "auth:num:$code") }
         send(
             chatId,
-            "Выберите регион для внутреннего виртуального номера OPRYGRAM:\n(платный регион +888 доступен внутри приложения за Stars)",
+            "Выберите регион для внутреннего виртуального номера FocusGram:\n(платный регион +888 доступен внутри приложения за Stars)",
             api.inlineKeyboard(rows),
         )
     }
@@ -232,7 +232,7 @@ class AuthBotService(
                 it[AuthBotNumbers.regionCode] = regionCode
                 it[AuthBotNumbers.telegramUserId] = tgUserId
             }
-            "Ваш виртуальный номер OPRYGRAM:\n<code>$num</code>\n\nВведите его в приложении OPRYGRAM и нажмите «Получить код» (или отправьте /code)."
+            "Ваш виртуальный номер FocusGram:\n<code>$num</code>\n\nВведите его в приложении FocusGram и нажмите «Получить код» (или отправьте /code)."
         }
         send(chatId, result)
     }
@@ -266,7 +266,7 @@ class AuthBotService(
                 it[AuthCodes.purpose] = purpose
                 it[AuthCodes.expiresAt] = now.plusSeconds(300)
             }
-            "🔑 <b>Одноразовый код OPRYGRAM</b> (${if (purpose == "REGISTER") "Регистрация" else "Вход"})\n\n" +
+            "🔑 <b>Одноразовый код FocusGram</b> (${if (purpose == "REGISTER") "Регистрация" else "Вход"})\n\n" +
                 "Номер: <code>$number</code>\n" +
                 "Код: <code>$code</code>\n" +
                 "Срок действия: 5 минут (1 использование)."
@@ -281,7 +281,7 @@ class AuthBotService(
         }
         val msg = dbQuery {
             val user = Users.selectAll().where { Users.telegramUserId eq tgUserId }.singleOrNull()
-                ?: return@dbQuery "К вашему Telegram ID ещё не привязан аккаунт OPRYGRAM."
+                ?: return@dbQuery "К вашему Telegram ID ещё не привязан аккаунт FocusGram."
             if (user[Users.isBanned]) return@dbQuery "Аккаунт заблокирован."
 
             val now = Instant.now()
@@ -297,7 +297,7 @@ class AuthBotService(
                 it[AuthCodes.purpose] = "RESET_PASSWORD"
                 it[AuthCodes.expiresAt] = now.plusSeconds(300)
             }
-            "🛡 <b>Код сброса пароля OPRYGRAM</b>\n\n" +
+            "🛡 <b>Код сброса пароля FocusGram</b>\n\n" +
                 "Аккаунт: <b>${Fmt.escapeHtml(user[Users.username])}</b>\n" +
                 "Код: <code>$code</code>\n" +
                 "Введите его в приложении в разделе «Восстановить доступ → Telegram ID»."
@@ -310,7 +310,7 @@ class AuthBotService(
             val nums = AuthBotNumbers.selectAll().where { AuthBotNumbers.telegramUserId eq tgUserId }
                 .map { it[AuthBotNumbers.virtualNumber] }
             val user = Users.selectAll().where { Users.telegramUserId eq tgUserId }.singleOrNull()
-            val sb = StringBuilder("ℹ️ <b>Статус OPRYGRAM AUTH</b>\n")
+            val sb = StringBuilder("ℹ️ <b>Статус FocusGram AUTH</b>\n")
             sb.append("Telegram ID: <code>$tgUserId</code>\n")
             if (nums.isEmpty()) {
                 sb.append("Виртуальные номера: нет (/number)\n")

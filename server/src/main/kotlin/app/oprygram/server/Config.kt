@@ -73,12 +73,12 @@ data class AppConfig(
             val botToken = env["BOT_TOKEN"]?.takeIf { it.isNotBlank() }
             val rawAuthBotToken = env["AUTH_BOT_TOKEN"]?.takeIf { it.isNotBlank() }
             val sharedBot = botToken != null && (rawAuthBotToken == null || rawAuthBotToken == botToken)
-            val botUsername = (env["BOT_USERNAME"]?.takeIf { it.isNotBlank() } ?: "OpryGramBot").removePrefix("@")
+            val botUsername = (env["BOT_USERNAME"]?.takeIf { it.isNotBlank() } ?: "FocusGramBot").removePrefix("@")
             val authBotToken = rawAuthBotToken ?: botToken
             val authBotUsername = if (sharedBot) {
                 (env["AUTH_BOT_USERNAME"]?.takeIf { it.isNotBlank() && rawAuthBotToken != null } ?: botUsername).removePrefix("@")
             } else {
-                (env["AUTH_BOT_USERNAME"]?.takeIf { it.isNotBlank() } ?: "OpryGramAuthBot").removePrefix("@")
+                (env["AUTH_BOT_USERNAME"]?.takeIf { it.isNotBlank() } ?: "FocusGramAuthBot").removePrefix("@")
             }
 
             return AppConfig(

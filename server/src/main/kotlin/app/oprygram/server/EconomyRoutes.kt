@@ -21,7 +21,7 @@ import java.time.temporal.ChronoUnit
 private const val MAX_TRANSFER_STARS = 100_000_000L
 
 private val PREMIUM_BENEFITS = listOf(
-    "Уникальный золотой значок OPRYGRAM Premium в профиле и чатах",
+    "Уникальный золотой значок FocusGram Premium в профиле и чатах",
     "Увеличенный лимит загрузки медиа и документов до 25 МБ",
     "Приоритетное отображение объявлений и подарков",
     "Доступ к расширенным настройкам ботов и уведомлений",
@@ -136,13 +136,13 @@ fun Route.economyRoutes() {
                 createNotification(
                     userId = uid,
                     type = "PREMIUM",
-                    title = "OPRYGRAM Premium активирован",
+                    title = "FocusGram Premium активирован",
                     body = "Подписка активна до ${next.toString().take(10)} ($days дн.)",
                 )
                 audit(uid, "premium_buy", "days=$days price=$price until=$next")
                 next
             }
-            call.respond(OkBody(message = "OPRYGRAM Premium активен до $until"))
+            call.respond(OkBody(message = "FocusGram Premium активен до $until"))
         }
 
         get("/api/premium/history") {

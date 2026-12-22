@@ -39,9 +39,9 @@ services:
       - key: CI_UPLOAD_TOKEN
         sync: false # минимум 24 случайных символа (тот же в GitHub Secret CI_UPLOAD_TOKEN)
       - key: BOT_TOKEN
-        sync: false # единый Telegram-бот OpryGram от @BotFather (APK + коды авторизации)
+        sync: false # единый Telegram-бот FocusGram от @BotFather (APK + коды авторизации)
       - key: BOT_USERNAME
-        sync: false # username единого бота без @ (например, OpryGramBot; также определяется через getMe)
+        sync: false # username единого бота без @ (например, FocusGramBot; также определяется через getMe)
       - key: BOT_CHANNEL
         sync: false # опционально: @channel или -100... для автопостинга APK
       # Опционально (только если нужен отдельный второй бот для авторизации; иначе оставьте пустым):

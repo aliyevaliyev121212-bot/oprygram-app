@@ -1,4 +1,4 @@
--- Виртуальные регионы OpryGram: внутренние номера для OPRYGRAM AUTH.
+-- Виртуальные регионы FocusGram: внутренние номера для FocusGram AUTH.
 -- Это идентификаторы внутри приложения, а не телефонные номера операторов связи.
 CREATE TABLE regions (
     code        VARCHAR(8)  PRIMARY KEY,

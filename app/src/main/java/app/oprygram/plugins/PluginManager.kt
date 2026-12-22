@@ -44,7 +44,7 @@ private data class InspectJson(
 )
 
 /**
- * Полноценный менеджер Python-плагинов OpryGram на базе Chaquopy (в духе exteraGram).
+ * Полноценный менеджер Python-плагинов FocusGram на базе Chaquopy (в духе exteraGram).
  * Загружает .py-скрипты из приватной директории приложения, проверяет метаданные и выполняет хуки сообщений.
  */
 object PluginManager {
@@ -189,7 +189,7 @@ object PluginManager {
         __plugin__ = {
             "name": "Quick Commands",
             "version": "1.0",
-            "author": "OpryGram",
+            "author": "FocusGram",
             "description": "Быстрые текстовые команды /shrug, /tableflip, /lenny в чатах",
         }
 
@@ -215,7 +215,7 @@ object PluginManager {
         __plugin__ = {
             "name": "Text Formatter",
             "version": "1.0",
-            "author": "OpryGram",
+            "author": "FocusGram",
             "description": "Команда /upper <текст> и /spoiler <текст> перед отправкой",
         }
 

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FocusGram — Панель владельца · новый дизайн</title>
+<link rel="icon" type="image/png" href="focusgram.png">
+<style>
+  :root{
+    --bg:#0e1621; --surface:#17212b; --elev:#202b36; --line:#2d3b4b;
+    --primary:#64b5f6; --primary-soft:#2b5278; --text:#f5f7fa; --muted:#8e9fad;
+    --ok:#34c759; --gold:#ffb800; --err:#ff595a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;padding:0 0 40px}
+  .app{max-width:480px;margin:0 auto;padding:14px}
+  .hero{border-radius:24px;padding:16px;background:linear-gradient(135deg,#2b5278 0%,#202b36 70%,#17212b 100%);box-shadow:0 14px 34px rgba(0,0,0,.28);border:1px solid rgba(100,181,246,.18)}
+  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--primary)}
+  .live{font-size:10px;font-weight:800;color:var(--primary);background:rgba(100,181,246,.16);border-radius:999px;padding:4px 10px}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:24px;margin:10px 0 2px;letter-spacing:-.02em}
+  .sub{font-size:12px;color:var(--muted);margin:0 0 14px}
+  .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;display:flex;align-items:center;gap:6px;border-radius:16px;padding:9px 12px;background:rgba(23,33,43,.75);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--text);cursor:pointer;transition:.15s}
+  .chip .m{color:var(--muted);font-size:14px}
+  .chip.on{background:var(--primary-soft);border-color:var(--primary);box-shadow:0 4px 16px rgba(100,181,246,.18)}
+  .chip.on .m{color:var(--primary)}
+  .sec-title{display:flex;align-items:center;gap:12px;margin:18px 2px 12px}
+  .sec-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary);font-size:20px;font-weight:800}
+  .sec-title h2{font-size:19px;margin:0;line-height:1.2}
+  .sec-title p{font-size:12px;margin:2px 0 0;color:var(--muted)}
+  .card{background:rgba(32,43,54,.72);border:1px solid rgba(45,59,75,.9);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+  .card h3{font-size:15px;margin:0 0 4px}
+  .card .hint{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.45}
+  .bot-head{display:flex;align-items:center;gap:12px}
+  .bot-ico{width:44px;height:44px;border-radius:14px;background:var(--primary-soft);display:grid;place-items:center;font-size:22px}
+  .btn{border:0;border-radius:14px;padding:11px 14px;font-size:13px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#64b5f6,#3f8fd0);color:#0e1621;transition:.12s;width:100%}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:rgba(100,181,246,.12);color:var(--primary);border:1px solid rgba(100,181,246,.35)}
+  .examples{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  .examples::-webkit-scrollbar{display:none}
+  .ex{flex:0 0 auto;border-radius:999px;padding:8px 12px;background:rgba(23,33,43,.9);border:1px solid var(--line);color:var(--text);font-size:12px;cursor:pointer}
+  .ex:hover{border-color:var(--primary)}
+  .chat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+  .bubble{max-width:94%;border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.5}
+  .bubble.a{background:var(--surface);border:1px solid var(--line);align-self:flex-start}
+  .bubble.u{background:var(--primary-soft);align-self:flex-end;font-weight:600}
+  .steps{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .steps li{font-size:12px;color:var(--muted);display:flex;gap:7px;align-items:flex-start}
+  .steps li b{color:var(--ok);font-size:11px;margin-top:2px}
+  .bubble .btn{margin-top:10px}
+  .composer{display:flex;gap:8px;align-items:flex-end}
+  input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:11px 13px;font-size:13px;font-family:inherit;outline:none;resize:none}
+  input:focus,textarea:focus{border-color:var(--primary)}
+  .send{width:46px;height:46px;flex:0 0 46px;border:0;border-radius:15px;background:var(--primary);color:#0e1621;font-size:18px;font-weight:800;cursor:pointer}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:11px;color:var(--muted);margin:0 0 5px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .filled{border-color:var(--ok)!important;box-shadow:0 0 0 2px rgba(52,199,89,.18)}
+  .banner{background:rgba(52,199,89,.12);color:var(--ok);border-radius:12px;padding:9px 12px;font-size:12px;margin-bottom:12px}
+  .tag{display:inline-block;background:rgba(255,184,0,.14);color:var(--gold);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hero">
+    <div class="hero-top"><span class="kicker"><img style="width:32px;height:32px;border-radius:9px;object-fit:cover;vertical-align:middle;margin-right:8px" src="focusgram.png" alt="FocusGram">FocusGram / OWNER</span><span class="live">● LIVE</span></div>
+    <h1>Панель владельца</h1>
+    <p class="sub">Экономика, каталог, доступ и помощь в одном месте</p>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="sec-title">
+    <div class="sec-mark" id="secMark">✦</div>
+    <div><h2 id="secTitle">Помощник</h2><p id="secSub">Спросите своими словами — помогу и заполню форму</p></div>
+  </div>
+
+  <section id="view-assistant">
+    <div class="card">
+      <div class="bot-head">
+        <div class="bot-ico">🤖</div>
+        <div><h3>OWNER-помощник</h3><p class="hint" style="margin:2px 0 0">Понимает задачи своими словами и готовит формы</p></div>
+      </div>
+      <p class="hint" style="margin:10px 0 0">Работает офлайн: не трогает балансы и не публикует ничего без вашего подтверждения.</p>
+    </div>
+    <div class="card">
+      <h3>Попробуйте спросить</h3>
+      <div class="examples" id="examples"></div>
+    </div>
+    <div class="card">
+      <div class="chat" id="chat"></div>
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="Например: выпустить 100 штук за 1000 звёзд"></textarea>
+        <button class="send" id="send" title="Отправить">➤</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-catalog" class="hidden">
+    <div class="card">
+      <div class="banner" id="catalogBanner">✓ Помощник подставил тираж и цену — выберите коллекцию, название и изображение</div>
+      <h3>Новая модель подарка</h3>
+      <p class="hint">Все поля подготовлены мастером, осталось проверить и создать.</p>
+      <div class="field"><label>Коллекция</label><input value="FocusGram Collectibles"></div>
+      <div class="field"><label>Название модели</label><input placeholder="Например: Огненный дракон"></div>
+      <div class="grid2">
+        <div class="field"><label>Лимит тиража (штук)</label><input id="supply" class="filled" value="100"></div>
+        <div class="field"><label>Цена в STARS</label><input id="price" class="filled" value="1000"></div>
+      </div>
+      <div class="field"><label>Изображение подарка</label><button class="btn ghost">📁 Загрузить изображение</button></div>
+      <button class="btn">Создать подарок</button>
+    </div>
+  </section>
+
+  <section id="view-economy" class="hidden">
+    <div class="card">
+      <h3>Настройки экономики и Premium</h3>
+      <p class="hint">Тёплая карточная подача, та же привычная логика управления.</p>
+      <div class="grid2">
+        <div class="field"><label>Приветственный бонус (STARS)</label><input value="1000"></div>
+        <div class="field"><label>Стоимость Premium (STARS)</label><input value="300"></div>
+      </div>
+      <button class="btn">Сохранить настройки</button>
+    </div>
+    <div class="card">
+      <h3>Операции с пользователем</h3>
+      <div class="field"><label>Username получателя</label><input id="ecoUser" placeholder="@username"></div>
+      <div class="field"><label>STARS (можно с минусом)</label><input id="ecoStars" placeholder="500"></div>
+      <button class="btn">Начислить / списать STARS</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const SECTIONS = [
+  ['Помощник','✦','Спросите своими словами — помогу и заполню форму','assistant'],
+  ['Экономика','★','Балансы, Premium, подарки и настройки сети','economy'],
+  ['Каталог','◇','Коллекции, модели подарков и тиражи','catalog'],
+  ['Регионы','◎','Цены и правила номеров по странам','assistant'],
+  ['Пользователи','♙','Поиск, блокировка и управление аккаунтами','assistant'],
+  ['Маркет','▣','Жалобы на лоты Marketplace','assistant'],
+  ['Боты','◉','Каталог и активность ботов','assistant'],
+  ['APK','⬇','Публикация сборок FocusGram APK','assistant'],
+  ['Журнал','≡','Журнал безопасности и действий OWNER','assistant'],
+  ['ADMIN','⚙','Роли ADMIN и матрица разрешений','assistant'],
+];
+const EXAMPLES = [
+  'Выпустить 100 штук за 1000 звёзд',
+  'Начислить 500 звёзд @username',
+  'Выдать Premium на 30 дней @username',
+  'Начислить 100 звёзд всем',
+];
+let current = 0, pendingAction = null;
+
+const chips = document.getElementById('chips');
+SECTIONS.forEach(([title,mark],i)=>{
+  const el=document.createElement('div');
+  el.className='chip'+(i===0?' on':'');
+  el.innerHTML=`<span class="m">${mark}</span><span>${title}</span>`;
+  el.onclick=()=>showSection(i);
+  chips.appendChild(el);
+});
+function showSection(i){
+  current=i;
+  [...chips.children].forEach((c,k)=>c.classList.toggle('on',k===i));
+  document.getElementById('secMark').textContent=SECTIONS[i][1];
+  document.getElementById('secTitle').textContent=SECTIONS[i][0];
+  document.getElementById('secSub').textContent=SECTIONS[i][2];
+  ['assistant','catalog','economy'].forEach(v=>document.getElementById('view-'+v).classList.toggle('hidden',SECTIONS[i][3]!==v));
+}
+
+const examples = document.getElementById('examples');
+EXAMPLES.forEach(s=>{
+  const b=document.createElement('button');b.className='ex';b.textContent=s;b.onclick=()=>send(s);examples.appendChild(b);
+});
+
+function understand(input){
+  const text=input.toLowerCase().replace(/ё/g,'е').trim();
+  const username=(text.match(/@([a-z0-9_]{3,64})/)||[])[1];
+  function numberNear(keywords){
+    for(const kw of keywords){
+      let m=text.match(new RegExp('([0-9][0-9\\s.,]*)\\s*(?:[^a-zа-я0-9]{0,3}\\s*)?'+kw));
+      if(m){const n=Number(m[1].replace(/\D/g,''));if(n>0)return n;}
+      m=text.match(new RegExp(kw+'[^0-9]{0,20}([0-9][0-9\\s.,]*)'));
+      if(m){const n=Number(m[1].replace(/\D/g,''));if(n>0)return n;}
+    }
+    return null;
+  }
+  const supply=numberNear(['штук','шт','тираж','лимит','количеств']);
+  const price=numberNear(['звезд','stars','★','цен']);
+  const stars=numberNear(['звезд','stars','★']);
+  const days=numberNear(['дне','дня','дней','day']);
+  const everyone=text.includes('всем')||text.includes('всех пользовател');
+  if(everyone&&(stars!==null||text.includes('звезд')||text.includes('подарок')))
+    return {text:`Подготовил массовое начисление: по ${stars} ★ каждому пользователю.`,steps:['Откройте «Экономика» → «Массовая выдача всем пользователям»','Сумма уже подставлена','Подтвердите операцию в диалоге'],action:'Открыть массовую выдачу',section:'economy',supply:null,price:null,stars,username:null};
+  const isRelease=['выпуст','тираж','сери','модел','подарок','подарк','нфт','коллекц'].some(k=>text.includes(k));
+  if(isRelease&&(supply!==null||price!==null||text.includes('выпуст')))
+    return {text:`Отлично! Помогу выпустить тираж: ${supply??'?'} шт. по ${price??'?'} ★ за штуку.`,steps:['Откройте «Каталог» → «Новая модель подарка»','Выберите коллекцию, введите название и загрузите изображение','Лимит тиража и цена уже подставлены — проверьте и нажмите «Создать подарок»'],action:'Заполнить форму подарка',section:'catalog',supply,price};
+  if(text.includes('премиум')||text.includes('premium'))
+    return {text:`Подготовил выдачу Premium на ${days??30} дней${username?' для @'+username:''}.`,steps:['Откройте «Экономика» → «Операции с пользователем»','Проверьте username и срок','Нажмите «Выдать Premium»'],action:'Открыть выдачу Premium',section:'economy',days:days??30,username};
+  if(stars!==null&&(text.includes('звезд')||text.includes('stars')||text.includes('★')))
+    return {text:`Подготовил ${text.includes('списа')?'списание':'начисление'} ${stars} ★${username?' для @'+username:''}.`,steps:['Откройте «Экономика» → «Операции с пользователем»','Проверьте username и сумму','Нажмите «Начислить / списать STARS»'],action:'Открыть операцию со звёздами',section:'economy',stars,username};
+  return {text:'Я могу помочь с выпуском подарков, звёздами, Premium, админками, ботами и APK. Напишите задачу своими словами или выберите пример ниже.',steps:['«Выпустить 100 штук за 1000 звёзд» — подготовлю модель подарка','«Начислить 500 звёзд @username» — подготовлю начисление'],action:null};
+}
+
+const chat=document.getElementById('chat');
+function addBubble(text,who,reply){
+  const b=document.createElement('div');b.className='bubble '+who;
+  b.textContent=text;
+  if(reply){
+    const ul=document.createElement('ul');ul.className='steps';
+    reply.steps.forEach(s=>{const li=document.createElement('li');li.innerHTML='<b>✓</b><span></span>';li.querySelector('span').textContent=s;ul.appendChild(li)});
+    b.appendChild(ul);
+    if(reply.action){
+      const btn=document.createElement('button');btn.className='btn';btn.textContent=reply.action+' →';
+      btn.onclick=()=>apply(reply);b.appendChild(btn);
+    }
+  }
+  chat.appendChild(b);
+  chat.scrollTop=chat.scrollHeight;
+}
+function apply(reply){
+  if(reply.section==='catalog'){
+    document.getElementById('supply').value=reply.supply??'100';
+    document.getElementById('price').value=reply.price??'1000';
+    showSection(2);
+  }else if(reply.section==='economy'){
+    document.getElementById('ecoUser').value=reply.username??'';
+    document.getElementById('ecoStars').value=reply.stars??'';
+    showSection(1);
+  }
+}
+function send(text){
+  const clean=text.trim();if(!clean)return;
+  addBubble(clean,'u');
+  addBubble('','a',understand(clean));
+  document.getElementById('input').value='';
+}
+addBubble('Привет! Я помощник OWNER-панели. Опишите задачу своими словами — я составлю план и сам заполню поля нужной формы.','a',{
+  steps:['Например: «хочу выпустить 100 штук за 1000 звёзд»','Или нажмите на готовый пример ниже','Ничего не выполняется без вашего подтверждения'],action:null
+});
+document.getElementById('send').onclick=()=>send(document.getElementById('input').value);
+document.getElementById('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(document.getElementById('input').value)}});
+</script>
+</body>
+</html>

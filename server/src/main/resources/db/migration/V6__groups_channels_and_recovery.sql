@@ -1,4 +1,4 @@
--- OPRYGRAM V6: Группы, каналы и восстановление доступа (резервный recovery-ключ и сброс через Telegram ID).
+-- FocusGram V6: Группы, каналы и восстановление доступа (резервный recovery-ключ и сброс через Telegram ID).
 
 ALTER TABLE users
     ADD COLUMN IF NOT EXISTS recovery_key_hash VARCHAR(64);

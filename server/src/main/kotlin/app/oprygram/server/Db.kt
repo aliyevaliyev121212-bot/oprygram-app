@@ -18,7 +18,7 @@ import org.jetbrains.exposed.sql.transactions.transaction
 import org.jetbrains.exposed.sql.update
 import java.time.Instant
 
-const val WELCOME_BONUS_MESSAGE = "Добро пожаловать в OPRYGRAM! Вам начислено 1000 STARS"
+const val WELCOME_BONUS_MESSAGE = "Добро пожаловать в FocusGram! Вам начислено 1000 STARS"
 
 object Users : Table("users") {
     val id = long("id").autoIncrement()
@@ -454,7 +454,7 @@ fun Transaction.grantWelcomeBonusIfEligible(userId: Long): Boolean {
         createNotification(
             userId = userId,
             type = "WELCOME_BONUS",
-            title = "Добро пожаловать в OPRYGRAM!",
+            title = "Добро пожаловать в FocusGram!",
             body = WELCOME_BONUS_MESSAGE,
         )
         audit(userId, "welcome_bonus", "user=$userId amount=$bonus")

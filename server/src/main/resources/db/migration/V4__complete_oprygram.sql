@@ -1,4 +1,4 @@
--- Расширение OPRYGRAM: профиль, сессии, AUTH BOT коды, приветственный бонус 1000 STARS,
+-- Расширение FocusGram: профиль, сессии, AUTH BOT коды, приветственный бонус 1000 STARS,
 -- +888 кастомные номера, Premium, переводы подарков, жалобы маркета, чаты, медиа, уведомления и каталог ботов.
 
 ALTER TABLE users
@@ -169,11 +169,11 @@ CREATE TABLE bots (
 );
 
 INSERT INTO bots (slug, name, username, description, category, permissions_json, age_restricted, is_approved, is_active) VALUES
-    ('oprygram-apk', 'OPRYGRAM APK BOT', 'OpryGramApkBot', 'Официальный бот выдачи актуальных APK-сборок, проверки SHA-256 и уведомлений о релизах.', 'TOOLS', '["release_read","notifications"]', FALSE, TRUE, TRUE),
-    ('oprygram-auth', 'OPRYGRAM AUTH BOT', 'OpryGramAuthBot', 'Официальный бот выдачи внутренних виртуальных номеров и одноразовых кодов входа OPRYGRAM.', 'TOOLS', '["auth_codes","virtual_numbers"]', FALSE, TRUE, TRUE),
-    ('star-market-helper', 'Market Radar', 'MarketRadarBot', 'Отслеживание новых лотов, редких коллекций и ценовых изменений на OPRYGRAM Marketplace.', 'MARKETPLACES', '["market_read","notifications"]', FALSE, TRUE, TRUE),
-    ('star-vault', 'Star Ledger Bot', 'StarLedgerBot', 'Быстрый контроль истории транзакций OPRYGRAM STARS и аналитика расходов.', 'FINANCE', '["balance_read"]', FALSE, TRUE, TRUE),
-    ('black-arcade', 'Black Arcade', 'BlackArcadeBot', 'Коллекционные мини-турниры и рейтинги внутри экосистемы OPRYGRAM.', 'GAMES', '["profile_read"]', FALSE, TRUE, TRUE);
+    ('oprygram-apk', 'FocusGram APK BOT', 'FocusGramApkBot', 'Официальный бот выдачи актуальных APK-сборок, проверки SHA-256 и уведомлений о релизах.', 'TOOLS', '["release_read","notifications"]', FALSE, TRUE, TRUE),
+    ('oprygram-auth', 'FocusGram AUTH BOT', 'FocusGramAuthBot', 'Официальный бот выдачи внутренних виртуальных номеров и одноразовых кодов входа FocusGram.', 'TOOLS', '["auth_codes","virtual_numbers"]', FALSE, TRUE, TRUE),
+    ('star-market-helper', 'Market Radar', 'MarketRadarBot', 'Отслеживание новых лотов, редких коллекций и ценовых изменений на FocusGram Marketplace.', 'MARKETPLACES', '["market_read","notifications"]', FALSE, TRUE, TRUE),
+    ('star-vault', 'Star Ledger Bot', 'StarLedgerBot', 'Быстрый контроль истории транзакций FocusGram STARS и аналитика расходов.', 'FINANCE', '["balance_read"]', FALSE, TRUE, TRUE),
+    ('black-arcade', 'Black Arcade', 'BlackArcadeBot', 'Коллекционные мини-турниры и рейтинги внутри экосистемы FocusGram.', 'GAMES', '["profile_read"]', FALSE, TRUE, TRUE);
 
 CREATE TABLE bot_favorites (
     user_id    BIGINT NOT NULL REFERENCES users (id),

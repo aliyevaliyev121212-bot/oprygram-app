@@ -1,4 +1,4 @@
--- OPRYGRAM: отдельная роль ADMIN с ограниченными полномочиями.
+-- FocusGram: отдельная роль ADMIN с ограниченными полномочиями.
 -- OWNER проверяется по users.role и не зависит от этой таблицы.
 
 CREATE TABLE IF NOT EXISTS admin_permissions (

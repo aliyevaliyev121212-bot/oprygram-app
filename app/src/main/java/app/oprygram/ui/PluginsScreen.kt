@@ -49,7 +49,7 @@ import app.oprygram.ui.theme.CrimsonErr
 import app.oprygram.ui.theme.EmeraldOk
 import kotlinx.coroutines.launch
 
-/** Экран управления Python-плагинами OpryGram (на базе встроенного интерпретатора Chaquopy). */
+/** Экран управления Python-плагинами FocusGram (на базе встроенного интерпретатора Chaquopy). */
 @Composable
 fun PluginsScreen(vm: SessionViewModel, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -189,7 +189,7 @@ fun PluginsScreen(vm: SessionViewModel, onBack: () -> Unit) {
                             OutlinedButton(
                                 onClick = {
                                     scope.launch {
-                                        val res = PluginManager.testPlugin(context, p.fileName, "/shrug Привет OpryGram")
+                                        val res = PluginManager.testPlugin(context, p.fileName, "/shrug Привет FocusGram")
                                         testResult = p.name to res
                                     }
                                 },
@@ -294,7 +294,7 @@ fun PluginsScreen(vm: SessionViewModel, onBack: () -> Unit) {
 
 private val NEW_PLUGIN_TEMPLATE = """
 __plugin__ = {
-    "name": "My OpryGram Plugin",
+    "name": "My FocusGram Plugin",
     "version": "1.0",
     "author": "You",
     "description": "Пользовательский скрипт обработки сообщений",

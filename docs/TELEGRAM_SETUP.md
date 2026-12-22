@@ -1,9 +1,9 @@
-# Настройка единого Telegram-бота OPRYGRAM
+# Настройка единого Telegram-бота FocusGram
 
 Теперь для выдачи APK и одноразовых кодов авторизации достаточно **одного общего бота** (один токен `BOT_TOKEN`).
 
 ## 1. Создание единого бота в `@BotFather`
-1. Откройте `@BotFather` → `/newbot` → задайте имя и username (например, `OpryGramBot`).
+1. Откройте `@BotFather` → `/newbot` → задайте имя и username (например, `FocusGramBot`).
 2. Скопируйте токен в переменную `BOT_TOKEN` на сервере (Render Dashboard → Environment или `.env`), а `BOT_USERNAME` задайте без `@` (сервер также автоматически уточнит username через `getMe`).
 3. Поле `AUTH_BOT_TOKEN` оставьте пустым — сервер автоматически объединит сценарии APK и AUTH в одном polling-цикле без конфликтов `409 Conflict`.
 4. При запуске сервер сам вызовет `setMyCommands` и зарегистрирует меню команд:

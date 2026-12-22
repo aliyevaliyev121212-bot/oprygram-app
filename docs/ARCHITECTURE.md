@@ -1,4 +1,4 @@
-# Архитектура OPRYGRAM
+# Архитектура FocusGram
 
 ```
 Android (Jetpack Compose, 20 экранов)
@@ -6,8 +6,8 @@ Android (Jetpack Compose, 20 экранов)
    ├── WebSocket /ws/chat ──────────► ChatHub     ──► Приватное и публичное хранилище /data/files
    │
    └── Telegram API (Server Polling)
-         ├── OPRYGRAM APK BOT  ──► /data/releases (подписанные APK + SHA-256)
-         └── OPRYGRAM AUTH BOT ──► auth_bot_numbers + auth_codes (одноразовые коды OPRYGRAM)
+         ├── FocusGram APK BOT  ──► /data/releases (подписанные APK + SHA-256)
+         └── FocusGram AUTH BOT ──► auth_bot_numbers + auth_codes (одноразовые коды FocusGram)
 ```
 
 ## Ключевые инварианты
@@ -21,7 +21,7 @@ Android (Jetpack Compose, 20 экранов)
 
 ## Выбор технической основы
 
-| Направление | Что изучено | Решение для OpryGram |
+| Направление | Что изучено | Решение для FocusGram |
 | --- | --- | --- |
 | Сервер | OwpenGram Server, opengram, gramsrv/telesrv (исследование), локальный Ktor+PostgreSQL стек | За основу взят локальный Ktor+PostgreSQL стек: он уже реализует регистрацию, сообщения, группы/каналы через чаты, экономику, подарки, маркет и OWNER-панель. OwpenGram рассматривается как ориентир по многосерверной архитектуре; прямое копирование без проверки лицензии не производится. |
 | Клиент | DrKLO/Telegram, exteraGram, локальный Compose-клиент | За основу взят локальный Compose-клиент с Material 3: знакомая навигация, список чатов, профили и аватарки. Идеи exteraGram (Material You, настройки, плагины) остаются расширениями, а не скопированным кодом. |
@@ -33,4 +33,4 @@ Android (Jetpack Compose, 20 экранов)
 
 - Сборка APK требует JDK 17, Gradle и Android SDK; в текущем окружении их нет.
 - Реальные сервер, домен, БД и токены ботов предоставляются владельцем; секреты хранятся только в окружении.
-- OpryGram — независимая сеть. Регистрация, аватарки, Stars, подарки и NFT живут в её собственной БД и не используют аккаунт Telegram.
+- FocusGram — независимая сеть. Регистрация, аватарки, Stars, подарки и NFT живут в её собственной БД и не используют аккаунт Telegram.

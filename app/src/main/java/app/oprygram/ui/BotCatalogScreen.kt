@@ -54,7 +54,7 @@ private val BOT_CATEGORIES = listOf(
 
 private val ALL_PERMISSIONS = listOf("profile_read", "balance_read", "market_read", "notifications", "auth_codes", "virtual_numbers", "release_read")
 
-/** Экран 16: Каталог ботов OPRYGRAM — поиск, категории, избранное, страница бота и разрешения. */
+/** Экран 16: Каталог ботов FocusGram — поиск, категории, избранное, страница бота и разрешения. */
 @Composable
 fun BotCatalogScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()

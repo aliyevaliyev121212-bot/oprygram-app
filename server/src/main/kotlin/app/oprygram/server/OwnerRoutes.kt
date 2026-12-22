@@ -308,7 +308,7 @@ fun Route.ownerRoutes(storage: FileStorage, urls: Urls) {
                             userId = target,
                             type = "STARS_OWNER",
                             title = if (req.amount > 0) "Начислено ${req.amount} STARS" else "Списано ${-req.amount} STARS",
-                            body = "Операция выполнена администратором OPRYGRAM",
+                            body = "Операция выполнена администратором FocusGram",
                         )
                         audit(owner, reason, "to=${req.username} amount=${req.amount}")
                     }
@@ -359,7 +359,7 @@ fun Route.ownerRoutes(storage: FileStorage, urls: Urls) {
                         createNotification(
                             userId = u[Users.id],
                             type = "PREMIUM",
-                            title = "Выдан OPRYGRAM Premium",
+                            title = "Выдан FocusGram Premium",
                             body = "Срок действия: ${req.days} дн. (до ${next.toString().take(10)})",
                         )
                         audit(owner, "grant_premium", "to=${req.username} days=${req.days}")
@@ -380,7 +380,7 @@ fun Route.ownerRoutes(storage: FileStorage, urls: Urls) {
                         val targetIds = (if (req.includeBanned) Users.selectAll() else Users.selectAll().where { Users.isBanned eq false })
                             .map { it[Users.id] }
                         val noteText = req.reason?.trim()?.takeIf { it.isNotBlank() }
-                            ?: "Массовое начисление от владельца OPRYGRAM"
+                            ?: "Массовое начисление от владельца FocusGram"
                         targetIds.forEach { uid ->
                             changeStars(uid, req.amount, "owner_grant_all")
                             createNotification(
@@ -415,7 +415,7 @@ fun Route.ownerRoutes(storage: FileStorage, urls: Urls) {
                             createNotification(
                                 userId = uid,
                                 type = "GIFT_RECEIVED",
-                                title = "Подарок от владельца OPRYGRAM",
+                                title = "Подарок от владельца FocusGram",
                                 body = "Вы получили ${model[GiftModels.name]} (#$itemId)",
                             )
                         }

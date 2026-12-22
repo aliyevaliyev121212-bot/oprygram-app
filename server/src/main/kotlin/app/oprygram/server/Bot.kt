@@ -26,7 +26,7 @@ import org.slf4j.Logger
 /** Текст подписи к APK. Лимит Telegram на подпись — 1024 символа. */
 fun releaseCaption(r: ReleaseInfo): String {
     val sb = StringBuilder()
-    sb.append("<b>OpryGram ${Fmt.escapeHtml(r.versionName)}</b> (сборка ${r.versionCode})\n")
+    sb.append("<b>FocusGram ${Fmt.escapeHtml(r.versionName)}</b> (сборка ${r.versionCode})\n")
     sb.append("Размер: ${Fmt.size(r.sizeBytes)}\n")
     sb.append("SHA-256: <code>${r.sha256}</code>\n")
     r.certSha256?.let { sb.append("Подпись: <code>$it</code>\n") }
@@ -136,7 +136,7 @@ class BotService(
                 if (authBot != null) {
                     send(
                         chatId,
-                        "<b>OpryGram</b> — официальный бот приложения и авторизации.\n\n" +
+                        "<b>FocusGram</b> — официальный бот приложения и авторизации.\n\n" +
                             "📦 <b>APK:</b> /latest · /versions · /verify · /subscribe · /stop\n" +
                             "🔐 <b>Авторизация:</b> /number · /code · /reset · /status\n\n" +
                             "⚠️ Мы никогда не запрашиваем пароль или коды входа Telegram.\n" +
@@ -145,7 +145,7 @@ class BotService(
                             listOf(
                                 listOf("⬇️ Скачать последнюю APK" to "dl:latest", "📜 Все версии" to "list"),
                                 listOf("📱 Виртуальный номер" to "auth:regions"),
-                                listOf("🔑 Одноразовый код OPRYGRAM" to "auth:code"),
+                                listOf("🔑 Одноразовый код FocusGram" to "auth:code"),
                                 listOf("🛡 Код сброса пароля" to "auth:reset", "ℹ️ Статус" to "auth:status"),
                             ),
                         ),
@@ -153,7 +153,7 @@ class BotService(
                 } else {
                     send(
                         chatId,
-                        "<b>OpryGram</b> — официальная раздача приложения.\n\n" +
+                        "<b>FocusGram</b> — официальная раздача приложения.\n\n" +
                             "Команды:\n/latest — последняя версия\n/versions — все версии\n" +
                             "/verify — проверка контрольной суммы\n/stop — отключить уведомления\n/subscribe — включить снова\n\n" +
                             "Вы подписаны на уведомления о новых версиях.",

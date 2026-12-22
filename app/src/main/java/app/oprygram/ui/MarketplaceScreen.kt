@@ -45,7 +45,7 @@ import app.oprygram.ui.theme.StarGold
 import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
 
-/** Экран 15: OPRYGRAM Marketplace — поиск, фильтры, безопасная покупка, жалобы и история сделок. */
+/** Экран 15: FocusGram Marketplace — поиск, фильтры, безопасная покупка, жалобы и история сделок. */
 @Composable
 fun MarketplaceScreen(vm: SessionViewModel, user: UserDto) {
     val scope = rememberCoroutineScope()
@@ -77,7 +77,7 @@ fun MarketplaceScreen(vm: SessionViewModel, user: UserDto) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("OPRYGRAM Marketplace", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("FocusGram Marketplace", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("Ваш баланс: ${user.stars} STARS", color = StarGold, fontWeight = FontWeight.SemiBold)
 
         TabRow(selectedTabIndex = tab) {

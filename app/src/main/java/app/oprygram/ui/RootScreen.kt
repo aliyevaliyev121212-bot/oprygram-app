@@ -178,7 +178,7 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
     vm.welcomeBanner?.let { bannerText ->
         AlertDialog(
             onDismissRequest = { vm.dismissWelcomeBanner() },
-            title = { Text("OPRYGRAM", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) },
+            title = { Text("FocusGram", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) },
             text = { Text(bannerText, style = MaterialTheme.typography.bodyLarge) },
             confirmButton = {
                 Button(onClick = { vm.dismissWelcomeBanner() }) { Text("Отлично") }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сквозная проверка сервера OPRYGRAM: регистрация (+1000 STARS бонус) → чаты → подарки → маркет → виртуальные номера → боты → OWNER.
+# Сквозная проверка сервера FocusGram: регистрация (+1000 STARS бонус) → чаты → подарки → маркет → виртуальные номера → боты → OWNER.
 # Использование: scripts/smoke.sh http://localhost:8080 owner owner-password [ci-token]
 set -euo pipefail
 BASE="${1:?base url}"; OWNER_USER="${2:?owner}"; OWNER_PASS="${3:?owner password}"; CI_TOKEN="${4:-}"
@@ -102,7 +102,7 @@ json -H "Authorization: Bearer $CT" "$BASE/api/me" | jq -e '.stars==500 and (.nu
 
 echo "14e. chats + messages + bots catalog"
 CHAT_ID=$(json -H "Authorization: Bearer $AT" -d "{\"target\":\"bob$SUF\"}" "$BASE/api/chats" | jq -er .id)
-json -H "Authorization: Bearer $AT" -d '{"body":"Привет OPRYGRAM"}' "$BASE/api/chats/$CHAT_ID/messages" | jq -e '.body=="Привет OPRYGRAM"' >/dev/null || fail "chat message"
+json -H "Authorization: Bearer $AT" -d '{"body":"Привет FocusGram"}' "$BASE/api/chats/$CHAT_ID/messages" | jq -e '.body=="Привет FocusGram"' >/dev/null || fail "chat message"
 code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $CT" "$BASE/api/chats/$CHAT_ID/messages")
 [ "$code" = 403 ] || fail "non-participant accessed chat ($code)"
 json -H "Authorization: Bearer $AT" "$BASE/api/bots" | jq -e 'length>=3' >/dev/null || fail "bots catalog"

@@ -25,7 +25,7 @@ class ServerLogicTest {
     @Test fun displayNameAndBioValidation() {
         assertNull(Validation.displayName("Black User"))
         assertNotNull(Validation.displayName("x".repeat(65)))
-        assertNull(Validation.bio("Коллекционер редких подарков OPRYGRAM"))
+        assertNull(Validation.bio("Коллекционер редких подарков FocusGram"))
         assertNotNull(Validation.bio("x".repeat(301)))
     }
 
@@ -103,12 +103,12 @@ class ServerLogicTest {
         )
 
         // 1. Один общий бот: задан только BOT_TOKEN
-        val single = AppConfig.fromEnv(base + mapOf("BOT_TOKEN" to "123:abc", "BOT_USERNAME" to "@OpryGramBot"))
+        val single = AppConfig.fromEnv(base + mapOf("BOT_TOKEN" to "123:abc", "BOT_USERNAME" to "@FocusGramBot"))
         assertTrue(single.sharedBot)
         assertEquals("123:abc", single.botToken)
         assertEquals("123:abc", single.authBotToken)
-        assertEquals("OpryGramBot", single.botUsername)
-        assertEquals("OpryGramBot", single.authBotUsername)
+        assertEquals("FocusGramBot", single.botUsername)
+        assertEquals("FocusGramBot", single.authBotUsername)
         assertEquals(50L * 1024 * 1024, single.botMaxSendBytes)
 
         // 2. Один и тот же токен в BOT_TOKEN и AUTH_BOT_TOKEN не запускает второй poller

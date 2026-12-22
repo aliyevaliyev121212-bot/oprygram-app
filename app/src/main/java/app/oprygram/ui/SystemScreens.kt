@@ -36,7 +36,7 @@ import app.oprygram.net.userMessage
 import app.oprygram.session.SessionViewModel
 import kotlinx.coroutines.launch
 
-/** Экран 17: Уведомления OPRYGRAM. */
+/** Экран 17: Уведомления FocusGram. */
 @Composable
 fun NotificationsScreen(vm: SessionViewModel, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -182,7 +182,7 @@ fun SettingsScreen(
             SectionCard {
                 Text("Восстановление доступа", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Telegram ID: ${if (user.telegramLinked) "привязан (OPRYGRAM AUTH BOT)" else "не привязан"}",
+                    "Telegram ID: ${if (user.telegramLinked) "привязан (FocusGram AUTH BOT)" else "не привязан"}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -261,7 +261,7 @@ private fun SettingSwitchRow(title: String, checked: Boolean, onCheckedChange: (
     }
 }
 
-/** Экран 19: Информация о приложении OPRYGRAM и проверка обновлений APK. */
+/** Экран 19: Информация о приложении FocusGram и проверка обновлений APK. */
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
     var releases by remember { mutableStateOf<List<ReleaseMetaDto>>(emptyList()) }
@@ -284,18 +284,18 @@ fun AboutScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SectionCard {
-                Text("OPRYGRAM", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+                Text("FocusGram", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
                 Text("Версия приложения: ${BuildConfig.VERSION_NAME} (код ${BuildConfig.VERSION_CODE})")
                 Text("Сервер: ${ApiClient.baseUrl}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
-                    "Самостоятельный мессенджер и цифровая экосистема: личные чаты, группы, каналы, виртуальные номера, OPRYGRAM STARS, подарки/NFT, Marketplace и Python-плагины.",
+                    "Самостоятельный мессенджер и цифровая экосистема: личные чаты, группы, каналы, виртуальные номера, FocusGram STARS, подарки/NFT, Marketplace и Python-плагины.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
             SectionCard {
-                Text("Официальные APK-релизы (OPRYGRAM APK BOT)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("Официальные APK-релизы (FocusGram APK BOT)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 StatusBanner(error, isError = true)
                 if (releases.isEmpty() && error == null) {
                     Text("История релизов пуста", color = MaterialTheme.colorScheme.onSurfaceVariant)

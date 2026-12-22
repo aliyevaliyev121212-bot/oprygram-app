@@ -87,7 +87,7 @@ fun Route.authRoutes(
             call.respond(resp)
         }
 
-        /** Запрос одноразового кода OPRYGRAM через OPRYGRAM AUTH BOT по выданному виртуальному номеру. */
+        /** Запрос одноразового кода FocusGram через FocusGram AUTH BOT по выданному виртуальному номеру. */
         post("/request-code") {
             val host = call.clientIp(cfg.trustProxy)
             if (!otpLimiter.allow("otp-req:$host")) {
@@ -96,7 +96,7 @@ fun Route.authRoutes(
             if (sendAuthCodeToTelegram == null) {
                 throw ApiException(
                     HttpStatusCode.ServiceUnavailable,
-                    "OPRYGRAM AUTH BOT не подключён на сервере (задайте BOT_TOKEN или AUTH_BOT_TOKEN)",
+                    "FocusGram AUTH BOT не подключён на сервере (задайте BOT_TOKEN или AUTH_BOT_TOKEN)",
                 )
             }
             val req = call.receive<RequestCodeRequest>()
@@ -106,7 +106,7 @@ fun Route.authRoutes(
 
             val (tgId, plainCode) = dbQuery {
                 val binding = AuthBotNumbers.selectAll().where { AuthBotNumbers.virtualNumber eq phone }.singleOrNull()
-                    ?: notFound("Номер не привязан к боту OPRYGRAM. Сначала получите номер в @${authBotUsername()}")
+                    ?: notFound("Номер не привязан к боту FocusGram. Сначала получите номер в @${authBotUsername()}")
                 val tgUserId = binding[AuthBotNumbers.telegramUserId]
                 if (!otpLimiter.allow("otp-tg:$tgUserId")) {
                     throw ApiException(HttpStatusCode.TooManyRequests, "Лимит отправки кодов исчерпан, подождите минуту")
@@ -143,7 +143,7 @@ fun Route.authRoutes(
             if (sendAuthCodeToTelegram != null) {
                 sendAuthCodeToTelegram(
                     tgId,
-                    "🔐 <b>Код подтверждения OPRYGRAM</b>\n\n" +
+                    "🔐 <b>Код подтверждения FocusGram</b>\n\n" +
                         "Номер: <code>$phone</code>\n" +
                         "Одноразовый код: <code>$plainCode</code>\n" +
                         "Действует 5 минут. Никому не передавайте этот код.",
@@ -152,7 +152,7 @@ fun Route.authRoutes(
             call.respond(OkBody(message = "Одноразовый код отправлен в @${authBotUsername()}"))
         }
 
-        /** Подтверждение одноразового кода OPRYGRAM: завершение регистрации (с бонусом 1000 STARS) или входа. */
+        /** Подтверждение одноразового кода FocusGram: завершение регистрации (с бонусом 1000 STARS) или входа. */
         post("/verify-code") {
             val host = call.clientIp(cfg.trustProxy)
             if (!otpLimiter.allow("otp-ver:$host")) {
@@ -310,7 +310,7 @@ fun Route.authRoutes(
             if (sendAuthCodeToTelegram == null) {
                 throw ApiException(
                     HttpStatusCode.ServiceUnavailable,
-                    "OPRYGRAM AUTH BOT не подключён на сервере (задайте BOT_TOKEN или AUTH_BOT_TOKEN)",
+                    "FocusGram AUTH BOT не подключён на сервере (задайте BOT_TOKEN или AUTH_BOT_TOKEN)",
                 )
             }
             val req = call.receive<RecoverTelegramRequest>()
@@ -349,7 +349,7 @@ fun Route.authRoutes(
             if (sendAuthCodeToTelegram != null) {
                 sendAuthCodeToTelegram(
                     tgId,
-                    "🔑 <b>Сброс пароля OPRYGRAM</b>\n\n" +
+                    "🔑 <b>Сброс пароля FocusGram</b>\n\n" +
                         "Аккаунт: <b>${Fmt.escapeHtml(username)}</b>\n" +
                         "Код восстановления: <code>$plainCode</code>\n" +
                         "Действует 5 минут. Если вы не запрашивали сброс, проигнорируйте сообщение.",

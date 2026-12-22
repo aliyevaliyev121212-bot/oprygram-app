@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Проверка единого Telegram-бота OPRYGRAM (APK + AUTH) через локальный Mock Telegram Bot API и реальный сервер + PostgreSQL.
+# Проверка единого Telegram-бота FocusGram (APK + AUTH) через локальный Mock Telegram Bot API и реальный сервер + PostgreSQL.
 set -euo pipefail
 
 DB_URL="${1:?jdbc db url}"
@@ -136,7 +136,7 @@ class Handler(BaseHTTPRequestHandler):
         ctype = self.headers.get("Content-Type", "")
 
         if method == "getMe":
-            self.send_json(200, {"ok": True, "result": {"id": 999, "is_bot": True, "username": "OpryGramUnifiedBot"}})
+            self.send_json(200, {"ok": True, "result": {"id": 999, "is_bot": True, "username": "FocusGramUnifiedBot"}})
             return
         if method == "deleteWebhook":
             self.send_json(200, {"ok": True, "result": True})
@@ -279,7 +279,7 @@ VNUM=$(echo "$S" | jq -r '.messages[-1].text' | grep -oE '\+1[0-9]{6,12}' | head
 [ -n "$VNUM" ] || fail "did not receive virtual number from bot"
 
 REQ_RESP=$(curl -fsS -H 'Content-Type: application/json' -d "{\"virtualNumber\":\"$VNUM\",\"purpose\":\"REGISTER\"}" "$BASE/api/auth/request-code")
-echo "$REQ_RESP" | jq -e '.message | contains("@OpryGramUnifiedBot")' >/dev/null || fail "expected @OpryGramUnifiedBot in request-code response: $REQ_RESP"
+echo "$REQ_RESP" | jq -e '.message | contains("@FocusGramUnifiedBot")' >/dev/null || fail "expected @FocusGramUnifiedBot in request-code response: $REQ_RESP"
 S=$(wait_state '(.messages | length) >= 4')
 OTP=$(echo "$S" | jq -r '.messages[-1].text' | grep -oE '<code>[0-9]{6}</code>' | tr -cd '0-9')
 [ "${#OTP}" -eq 6 ] || fail "did not receive 6-digit OTP from bot"
@@ -294,7 +294,7 @@ S=$(wait_state '(.messages | length) >= 5')
 echo "$S" | jq -e ".messages[-1].text | contains(\"$TUSER\") and contains(\"1000 STARS\")" >/dev/null || fail "/status mismatch"
 
 REC_RESP=$(curl -fsS -H 'Content-Type: application/json' -d "{\"login\":\"$TUSER\"}" "$BASE/api/auth/recover/telegram/request")
-echo "$REC_RESP" | jq -e '.message | contains("@OpryGramUnifiedBot")' >/dev/null || fail "expected @OpryGramUnifiedBot in recover response"
+echo "$REC_RESP" | jq -e '.message | contains("@FocusGramUnifiedBot")' >/dev/null || fail "expected @FocusGramUnifiedBot in recover response"
 S=$(wait_state '(.messages | length) >= 6')
 ROTP=$(echo "$S" | jq -r '.messages[-1].text' | grep -oE '<code>[0-9]{6}</code>' | tr -cd '0-9')
 [ "${#ROTP}" -eq 6 ] || fail "did not receive 6-digit reset OTP"

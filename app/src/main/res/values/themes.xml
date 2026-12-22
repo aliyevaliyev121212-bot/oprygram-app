@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.OpryGram" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.FocusGram" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg_black</item>
         <item name="android:statusBarColor">@color/bg_black</item>
         <item name="android:navigationBarColor">@color/bg_black</item>

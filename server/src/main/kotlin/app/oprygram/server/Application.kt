@@ -80,12 +80,12 @@ fun Application.module(cfg: AppConfig) {
         authBot = sharedAuth
     } else {
         apkBot = cfg.botToken?.let { BotService(cfg, TelegramApi(it, cfg.botApiUrl), releases, log) }
-        if (apkBot != null) apkBot.start(botScope) else log.warn("BOT_TOKEN не задан: OPRYGRAM APK BOT отключён")
+        if (apkBot != null) apkBot.start(botScope) else log.warn("BOT_TOKEN не задан: FocusGram APK BOT отключён")
 
         authBot = cfg.authBotToken?.let {
             AuthBotService(cfg, TelegramApi(it, cfg.botApiUrl), log) { name -> resolvedAuthBotUsername.set(name) }
         }
-        if (authBot != null) authBot.start(botScope) else log.warn("AUTH_BOT_TOKEN не задан: OPRYGRAM AUTH BOT отключён")
+        if (authBot != null) authBot.start(botScope) else log.warn("AUTH_BOT_TOKEN не задан: FocusGram AUTH BOT отключён")
     }
 
     if (cfg.ciToken == null) log.warn("CI_UPLOAD_TOKEN не задан или короче 24 символов: /api/ci/releases отключён")

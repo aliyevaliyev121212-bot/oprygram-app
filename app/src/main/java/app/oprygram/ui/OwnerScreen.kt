@@ -2,7 +2,11 @@ package app.oprygram.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,9 +24,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -63,36 +67,173 @@ import app.oprygram.net.userMessage
 import app.oprygram.ui.theme.CrimsonErr
 import kotlinx.coroutines.launch
 
-private val OWNER_SECTIONS = listOf("Экономика", "Каталог", "Регионы", "Пользователи", "Маркет", "Боты", "APK", "Журнал", "ADMIN")
+internal const val OWNER_SECTION_ASSISTANT = 0
+internal const val OWNER_SECTION_ECONOMY = 1
+internal const val OWNER_SECTION_CATALOG = 2
+internal const val OWNER_SECTION_REGIONS = 3
+internal const val OWNER_SECTION_USERS = 4
+internal const val OWNER_SECTION_MARKET = 5
+internal const val OWNER_SECTION_BOTS = 6
+internal const val OWNER_SECTION_APK = 7
+internal const val OWNER_SECTION_AUDIT = 8
+internal const val OWNER_SECTION_ADMIN = 9
+
+private val OWNER_SECTIONS = listOf(
+    "Помощник", "Экономика", "Каталог", "Регионы", "Пользователи",
+    "Маркет", "Боты", "APK", "Журнал", "ADMIN",
+)
+private val OWNER_SECTION_MARKS = listOf("✦", "★", "◇", "◎", "♙", "▣", "◉", "⬇", "≡", "⚙")
+private val OWNER_SECTION_SUBTITLES = listOf(
+    "Спросите своими словами — помогу и заполню форму",
+    "Балансы, Premium, подарки и настройки сети",
+    "Коллекции, модели подарков и тиражи",
+    "Цены и правила номеров по странам",
+    "Поиск, блокировка и управление аккаунтами",
+    "Жалобы на лоты Marketplace",
+    "Каталог и активность ботов",
+    "Публикация сборок FocusGram APK",
+    "Журнал безопасности и действий OWNER",
+    "Роли ADMIN и матрица разрешений",
+)
 
 /** Экран 20: OWNER-панель (полное управление платформой; права проверяются сервером). */
 @Composable
 fun OwnerScreen() {
-    var section by rememberSaveable { mutableIntStateOf(0) }
-    Column(Modifier.fillMaxSize()) {
-        ScrollableTabRow(selectedTabIndex = section, edgePadding = 8.dp) {
-            OWNER_SECTIONS.forEachIndexed { i, title ->
-                Tab(selected = section == i, onClick = { section = i }, text = { Text(title) })
+    var section by rememberSaveable { mutableIntStateOf(OWNER_SECTION_ASSISTANT) }
+    var draft by remember { mutableStateOf(OwnerDraft()) }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 14.dp),
+    ) {
+        Column(
+            Modifier
+                .background(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.primaryContainer,
+                            MaterialTheme.colorScheme.surfaceVariant,
+                        ),
+                    ),
+                    shape = RoundedCornerShape(24.dp),
+                )
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    "FocusGram  /  OWNER",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                )
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                ) {
+                    Text(
+                        "● LIVE",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Панель владельца", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    "Экономика, каталог, доступ и помощь в одном месте",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OWNER_SECTIONS.forEachIndexed { i, title ->
+                    OwnerSectionButton(i, title, section == i) { section = i }
+                }
             }
         }
         Column(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(top = 12.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                ) {
+                    Text(
+                        OWNER_SECTION_MARKS[section],
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(OWNER_SECTIONS[section], style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(OWNER_SECTION_SUBTITLES[section], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             when (section) {
-                0 -> EconomyAndGrantsSection()
-                1 -> CatalogSection()
-                2 -> RegionsSection()
-                3 -> UsersSection()
-                4 -> MarketModerationSection()
-                5 -> BotsAdminSection()
-                6 -> ApkAdminSection()
-                7 -> AuditSection()
+                OWNER_SECTION_ASSISTANT -> OwnerAssistantSection { reply ->
+                    reply.draft?.let { draft = it.copy(version = draft.version + 1) }
+                    reply.targetSection?.let { section = it }
+                }
+                OWNER_SECTION_ECONOMY -> EconomyAndGrantsSection(draft)
+                OWNER_SECTION_CATALOG -> CatalogSection(draft)
+                OWNER_SECTION_REGIONS -> RegionsSection()
+                OWNER_SECTION_USERS -> UsersSection()
+                OWNER_SECTION_MARKET -> MarketModerationSection()
+                OWNER_SECTION_BOTS -> BotsAdminSection()
+                OWNER_SECTION_APK -> ApkAdminSection()
+                OWNER_SECTION_AUDIT -> AuditSection()
                 else -> AdminRolesSection()
             }
+        }
+    }
+}
+
+@Composable
+private fun OwnerSectionButton(index: Int, title: String, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+        border = BorderStroke(
+            if (selected) 1.5.dp else 1.dp,
+            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.55f),
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                OWNER_SECTION_MARKS[index],
+                style = MaterialTheme.typography.titleSmall,
+                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                title,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            )
         }
     }
 }
@@ -131,7 +272,7 @@ private fun UploadButton(label: String, uploadedName: String?, onUploaded: (Stri
 }
 
 @Composable
-private fun EconomyAndGrantsSection() {
+private fun EconomyAndGrantsSection(draft: OwnerDraft) {
     val scope = rememberCoroutineScope()
     var username by rememberSaveable { mutableStateOf("") }
     var amount by rememberSaveable { mutableStateOf("") }
@@ -144,6 +285,12 @@ private fun EconomyAndGrantsSection() {
     var premDays by remember { mutableStateOf("30") }
     var feePct by remember { mutableStateOf("5") }
 
+    var allStarsAmount by rememberSaveable { mutableStateOf("") }
+    var allStarsReason by rememberSaveable { mutableStateOf("") }
+    var allGiftMsg by rememberSaveable { mutableStateOf("") }
+    var allIncludeBanned by rememberSaveable { mutableStateOf(false) }
+    var confirmAllAction by remember { mutableStateOf<String?>(null) }
+
     var status by remember { mutableStateOf<String?>(null) }
     var isError by remember { mutableStateOf(false) }
 
@@ -155,6 +302,19 @@ private fun EconomyAndGrantsSection() {
             premDays = s.premiumDurationDays.toString()
             feePct = s.marketFeePercent.toString()
         }
+    }
+
+    LaunchedEffect(draft.version) {
+        if (draft.version == 0L) return@LaunchedEffect
+        if (draft.note == "Массовая выдача") {
+            allStarsAmount = draft.stars?.filter(Char::isDigit) ?: allStarsAmount
+        } else {
+            draft.username?.let { username = it }
+            draft.stars?.let { amount = it }
+            draft.days?.let { days = it }
+        }
+        status = "Помощник заполнил поля — проверьте и нажмите нужную кнопку"
+        isError = false
     }
 
     fun report(r: Result<String>) {
@@ -222,16 +382,10 @@ private fun EconomyAndGrantsSection() {
         ) { Text("Выдать подарок") }
     }
 
-    var allStarsAmount by rememberSaveable { mutableStateOf("") }
-    var allStarsReason by rememberSaveable { mutableStateOf("") }
-    var allGiftMsg by rememberSaveable { mutableStateOf("") }
-    var allIncludeBanned by rememberSaveable { mutableStateOf(false) }
-    var confirmAllAction by remember { mutableStateOf<String?>(null) }
-
     SectionCard {
         Text("Массовая выдача всем пользователям", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(
-            "Начисление Stars или выпуск NFT-подарка сразу на все аккаунты сети OPRYGRAM.",
+            "Начисление Stars или выпуск NFT-подарка сразу на все аккаунты сети FocusGram.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -301,7 +455,7 @@ private fun EconomyAndGrantsSection() {
 }
 
 @Composable
-private fun CatalogSection() {
+private fun CatalogSection(draft: OwnerDraft) {
     val scope = rememberCoroutineScope()
     var collections by remember { mutableStateOf<List<CollectionDto>>(emptyList()) }
     var models by remember { mutableStateOf<List<GiftModelDto>>(emptyList()) }
@@ -332,10 +486,18 @@ private fun CatalogSection() {
 
     LaunchedEffect(Unit) { reload() }
 
+    LaunchedEffect(draft.version) {
+        if (draft.version == 0L) return@LaunchedEffect
+        draft.supply?.let { supply = it }
+        draft.price?.let { price = it }
+        status = "Помощник подставил тираж и цену — выберите коллекцию, название и изображение"
+        isError = false
+    }
+
     SectionCard {
-        Text("Импорт каталога OpryGram", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("Импорт каталога FocusGram", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(
-            "Загружает 64 подарка из локального каталога. Это внутренние цены OpryGram, не официальные цены Telegram.",
+            "Загружает 64 подарка из локального каталога. Это внутренние цены FocusGram, не официальные цены Telegram.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -532,7 +694,7 @@ private fun UsersSection() {
                 if (u.role != "OWNER") {
                     OutlinedButton(onClick = {
                         scope.launch {
-                            ApiClient.ownerBanUser(u.username, !u.isBanned, if (!u.isBanned) "Нарушение правил OPRYGRAM" else null).fold(
+                            ApiClient.ownerBanUser(u.username, !u.isBanned, if (!u.isBanned) "Нарушение правил FocusGram" else null).fold(
                                 onSuccess = { isError = false; status = it; search() },
                                 onFailure = { isError = true; status = it.userMessage() },
                             )
@@ -693,7 +855,7 @@ private fun ApkAdminSection() {
     }
 
     SectionCard {
-        Text("Публикация APK (OPRYGRAM APK BOT)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("Публикация APK (FocusGram APK BOT)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Field("versionName (например 1.0.1)", versionName) { versionName = it }
         Field("versionCode (целое > последнего)", versionCode, number = true) { versionCode = it.filter(Char::isDigit) }
         Field("Описание изменений", notes) { notes = it }

@@ -1,4 +1,4 @@
-# Полностью бесплатное развёртывание OpryGram (0 ₽ / \$0)
+# Полностью бесплатное развёртывание FocusGram (0 ₽ / \$0)
 
 Этот стек **не требует** платных VPS, платных доменов, подписок и привязки банковской карты.
 
@@ -18,14 +18,14 @@
 1. Зарегистрируйтесь на https://neon.tech (через GitHub, карта не нужна).
 2. Создайте проект `oprygram`.
 3. Скопируйте строку подключения **Connection string** (вида `postgresql://user:pass@ep-xxxx.neon.tech/neondb?sslmode=require`).
-4. Сервер OpryGram автоматически преобразует `DATABASE_URL` в JDBC (`jdbc:postgresql://...?sslmode=require`) — отдельные `DB_USER`/`DB_PASSWORD` не обязательны.
+4. Сервер FocusGram автоматически преобразует `DATABASE_URL` в JDBC (`jdbc:postgresql://...?sslmode=require`) — отдельные `DB_USER`/`DB_PASSWORD` не обязательны.
 5. Миграции Flyway (`V1`–`V7`), создание `OWNER` и импорт 64 подарков (`CatalogSeeder`) выполнятся автоматически при первом запуске.
 
 *(Альтернатива: **Supabase** — 500 МБ, засыпает после 7 дней простоя; **Aiven** — 1 ГБ, выключается при долгом простое.)*
 
 ## Шаг 2. Создание единого бесплатного Telegram-бота
 В Telegram откройте `@BotFather`:
-1. `/newbot` → задайте имя и username (например, `OpryGramBot`).
+1. `/newbot` → задайте имя и username (например, `FocusGramBot`).
 2. Скопируйте токен в переменную `BOT_TOKEN` (только в Render Dashboard — **не в git**!), а `BOT_USERNAME` задайте без `@`.
 3. Поле `AUTH_BOT_TOKEN` оставьте пустым — сервер автоматически обслуживает в одном боте и выдачу APK (`/latest`, `/versions`, `/verify`, `/subscribe`, `/stop`), и авторизацию (`/number`, `/code`, `/reset`, `/status`), и сам регистрирует команды через `setMyCommands`.
 4. *(Опционально)* Создайте канал релизов, добавьте бота администратором и укажите `@channel` (или `-100...`) в `BOT_CHANNEL`.
@@ -66,7 +66,7 @@
    - переменную `SERVER_URL`
 2. Сохраните **офлайн-копию** keystore и паролей в менеджере паролей.
 3. Убедитесь, что `CI_UPLOAD_TOKEN` в Render совпадает с секретом в GitHub.
-4. Запустите workflow **Android APK → Telegram** (`workflow_dispatch`): соберётся подписанный `app-release.apk`, проверится `apksigner`, загрузится на сервер (`POST /api/ci/releases`), опубликуется в канале (если задан `BOT_CHANNEL`) и уйдёт подписчикам единого бота OpryGram.
+4. Запустите workflow **Android APK → Telegram** (`workflow_dispatch`): соберётся подписанный `app-release.apk`, проверится `apksigner`, загрузится на сервер (`POST /api/ci/releases`), опубликуется в канале (если задан `BOT_CHANNEL`) и уйдёт подписчикам единого бота FocusGram.
 
 ## Шаг 5. Резервная копия БД (бесплатно)
 ```bash

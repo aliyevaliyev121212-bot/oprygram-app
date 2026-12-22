@@ -83,7 +83,7 @@ jobs:
 
       # Загрузка на ваш сервер. Сервер сам проверит APK, сравнит подпись с прошлым релизом,
       # опубликует файл в канале и уведомит подписчиков бота.
-      - name: Upload release to OpryGram server
+      - name: Upload release to FocusGram server
         if: steps.key.outputs.signed == 'true' && vars.SERVER_URL != ''
         env:
           TOKEN: ${{ secrets.CI_UPLOAD_TOKEN }}
@@ -109,6 +109,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && env.APK != ''
         with:
-          name: oprygram-apk
+          name: focusgram-apk
           path: ${{ env.APK }}
           retention-days: 3

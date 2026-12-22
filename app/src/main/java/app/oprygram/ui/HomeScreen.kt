@@ -50,7 +50,7 @@ import app.oprygram.net.UserDto
 import app.oprygram.session.SessionViewModel
 import app.oprygram.ui.theme.StarGold
 
-/** Экран 5: Главная — центр экосистемы OPRYGRAM. */
+/** Экран 5: Главная — центр экосистемы FocusGram. */
 @Composable
 fun HomeScreen(
     vm: SessionViewModel,
@@ -117,7 +117,7 @@ fun HomeScreen(
         SectionCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text("OPRYGRAM STARS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("FocusGram STARS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("${user.stars} ★", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = StarGold)
                     Text(
                         if (user.premiumUntil != null) "Premium активен до ${user.premiumUntil.take(10)}" else "Стандартный аккаунт",

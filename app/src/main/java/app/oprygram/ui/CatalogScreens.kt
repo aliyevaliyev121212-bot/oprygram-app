@@ -49,7 +49,7 @@ import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-/** Экран 12: Каталог подарков OPRYGRAM — покупка себе или отправка другому пользователю. */
+/** Экран 12: Каталог подарков FocusGram — покупка себе или отправка другому пользователю. */
 @Composable
 fun GiftsScreen(vm: SessionViewModel, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -71,7 +71,7 @@ fun GiftsScreen(vm: SessionViewModel, onBack: () -> Unit) {
 
     LaunchedEffect(selectedRarity) { load() }
 
-    Scaffold(topBar = { OpryGramTopBar("Подарки OPRYGRAM", onBack = onBack) }) { padding ->
+    Scaffold(topBar = { OpryGramTopBar("Подарки FocusGram", onBack = onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -183,7 +183,7 @@ fun GiftsScreen(vm: SessionViewModel, onBack: () -> Unit) {
     }
 }
 
-/** Экран 13: Коллекции подарков OPRYGRAM. */
+/** Экран 13: Коллекции подарков FocusGram. */
 @Composable
 fun CollectionsScreen(onBack: () -> Unit) {
     var collections by remember { mutableStateOf<List<CollectionDto>>(emptyList()) }

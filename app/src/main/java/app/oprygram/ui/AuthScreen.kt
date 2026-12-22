@@ -43,9 +43,9 @@ import app.oprygram.ui.theme.StarGold
 import kotlinx.coroutines.launch
 
 /**
- * Экран регистрации, авторизации и восстановления доступа OPRYGRAM:
+ * Экран регистрации, авторизации и восстановления доступа FocusGram:
  * - Классический вход / регистрация с бесплатным виртуальным номером (+1, +52, +222)
- * - Авторизация через OPRYGRAM AUTH BOT (виртуальный номер + одноразовый код)
+ * - Авторизация через FocusGram AUTH BOT (виртуальный номер + одноразовый код)
  * - Восстановление доступа по резервному recovery-ключу или через привязанный Telegram ID.
  */
 @Composable
@@ -89,7 +89,7 @@ fun AuthScreen(vm: SessionViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Spacer(Modifier.height(12.dp))
-        Text("OPRYGRAM", style = MaterialTheme.typography.headlineLarge, color = primary)
+        Text("FocusGram", style = MaterialTheme.typography.headlineLarge, color = primary)
         Text(
             "Независимый мессенджер · собственные аккаунты и виртуальные номера",
             style = MaterialTheme.typography.bodyMedium,
@@ -163,7 +163,7 @@ fun AuthScreen(vm: SessionViewModel) {
             } else {
                 SectionCard {
                     Text(
-                        "Если к аккаунту привязан Telegram ID (через OPRYGRAM AUTH BOT), запросите 6-значный код сброса пароля.",
+                        "Если к аккаунту привязан Telegram ID (через FocusGram AUTH BOT), запросите 6-значный код сброса пароля.",
                         style = MaterialTheme.typography.bodySmall,
                         color = muted,
                     )
@@ -224,7 +224,7 @@ fun AuthScreen(vm: SessionViewModel) {
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = !useAuthBot, onClick = { useAuthBot = false; error = null }, label = { Text("Логин и пароль") })
-                FilterChip(selected = useAuthBot, onClick = { useAuthBot = true; error = null }, label = { Text("OPRYGRAM AUTH BOT") })
+                FilterChip(selected = useAuthBot, onClick = { useAuthBot = true; error = null }, label = { Text("FocusGram AUTH BOT") })
             }
 
             if (modeTab == 1) {
@@ -281,8 +281,8 @@ fun AuthScreen(vm: SessionViewModel) {
             } else {
                 SectionCard {
                     Text(
-                        if (modeTab == 1) "1. Получите виртуальный номер в OPRYGRAM AUTH BOT\n2. Введите его ниже и запросите код\n3. Введите код из AUTH BOT — аккаунт создастся с бонусом 1000 STARS"
-                        else "Введите привязанный виртуальный номер OPRYGRAM и получите одноразовый код в AUTH BOT.",
+                        if (modeTab == 1) "1. Получите виртуальный номер в FocusGram AUTH BOT\n2. Введите его ниже и запросите код\n3. Введите код из AUTH BOT — аккаунт создастся с бонусом 1000 STARS"
+                        else "Введите привязанный виртуальный номер FocusGram и получите одноразовый код в AUTH BOT.",
                         style = MaterialTheme.typography.bodySmall,
                         color = muted,
                     )
@@ -316,7 +316,7 @@ fun AuthScreen(vm: SessionViewModel) {
                     onValueChange = { otpCode = it.filter(Char::isDigit).take(6) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Одноразовый 6-значный код OPRYGRAM") },
+                    label = { Text("Одноразовый 6-значный код FocusGram") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
                 if (modeTab == 1) {

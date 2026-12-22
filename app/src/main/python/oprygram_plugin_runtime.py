@@ -27,7 +27,7 @@ def inspect_plugin(path: str) -> str:
             "name": str(meta.get("name") or os.path.basename(path)),
             "version": str(meta.get("version") or "1.0"),
             "author": str(meta.get("author") or "Community"),
-            "description": str(meta.get("description") or "Python-плагин OpryGram"),
+            "description": str(meta.get("description") or "Python-плагин FocusGram"),
             "hasOutgoingHook": callable(getattr(mod, "on_outgoing_message", None)),
             "hasIncomingHook": callable(getattr(mod, "on_incoming_message", None)),
             "error": None,
@@ -50,7 +50,7 @@ def test_plugin(path: str, sample_text: str = "/shrug Привет") -> str:
     try:
         with redirect_stdout(buf), redirect_stderr(buf):
             mod = _load_module(path)
-            ctx = {"app": "OpryGram", "chat": "Sandbox"}
+            ctx = {"app": "FocusGram", "chat": "Sandbox"}
             if callable(getattr(mod, "on_load", None)):
                 mod.on_load(ctx)
             transformed = sample_text

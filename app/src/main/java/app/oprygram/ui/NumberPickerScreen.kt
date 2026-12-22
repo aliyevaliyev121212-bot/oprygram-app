@@ -36,7 +36,7 @@ import app.oprygram.ui.theme.StarGold
 import kotlinx.coroutines.launch
 
 /**
- * Экран 4: Выбор виртуального номера OPRYGRAM.
+ * Экран 4: Выбор виртуального номера FocusGram.
  * Бесплатные регионы (+1, +52, +222) выдаются автоматически из пула;
  * платный регион (+888) позволяет выбрать собственный номер разной длины с проверкой доступности и атомарным списанием Stars.
  */
@@ -63,7 +63,7 @@ fun NumberPickerScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) 
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SectionCard {
-                Text("Внутренние номера OPRYGRAM", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("Внутренние номера FocusGram", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(
                     "Это внутренние идентификаторы платформы для входа и поиска. Приём обычных SMS и телефонных звонков не поддерживается.",
                     style = MaterialTheme.typography.bodySmall,

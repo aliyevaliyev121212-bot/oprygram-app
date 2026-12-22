@@ -42,7 +42,7 @@ private val NFT_FILES = listOf(
 
 /**
  * Анимация «солнечной системы» вокруг аватара.
- * Используются оригинальные SVG-значки OpryGram из app/src/main/assets/nft/.
+ * Используются оригинальные SVG-значки FocusGram из app/src/main/assets/nft/.
  * Количество спутников равно числу предметов в коллекции пользователя (не больше 9).
  */
 @Composable
