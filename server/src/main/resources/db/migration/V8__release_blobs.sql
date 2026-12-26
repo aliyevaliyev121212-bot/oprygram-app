@@ -1,0 +1,1 @@
+ALTER TABLE app_releases ADD COLUMN IF NOT EXISTS apk_bytes BYTEA;

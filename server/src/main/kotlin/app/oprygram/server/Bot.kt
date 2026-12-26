@@ -327,6 +327,10 @@ class BotService(
             val ids = dbQuery {
                 BotSubscribers.selectAll().where { BotSubscribers.subscribed eq true }.map { it[BotSubscribers.chatId] }
             }
+            if (channel == null && r.tgFileId == null && ids.isNotEmpty() && r.sizeBytes <= cfg.botMaxSendBytes) {
+                runCatching { sendRelease(ids.first(), r) }
+                    .onFailure { log.warn("Не удалось предварительно кэшировать tgFileId: ${it.message}") }
+            }
             val markup = api.inlineKeyboard(listOf(listOf("⬇️ Скачать" to "dl:${r.id}")))
             val text = "🆕 Вышла версия <b>${Fmt.escapeHtml(r.versionName)}</b> (${Fmt.size(r.sizeBytes)})" +
                 if (r.notes.isNotBlank()) "\n\n" + Fmt.escapeHtml(r.notes.take(400)) else ""

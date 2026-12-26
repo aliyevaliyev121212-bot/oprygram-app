@@ -5,6 +5,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import org.jetbrains.exposed.sql.ResultRow
 import org.jetbrains.exposed.sql.SortOrder
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.neq
 import org.jetbrains.exposed.sql.Table
 import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.javatime.timestamp
@@ -30,6 +31,7 @@ object AppReleases : Table("app_releases") {
     val tgFileId = text("tg_file_id").nullable()
     val announcedAt = timestamp("announced_at").nullable()
     val uploadedBy = long("uploaded_by").nullable()
+    val apkBytes = binary("apk_bytes").nullable()
     val createdAt = timestamp("created_at").clientDefault { Instant.now() }
     override val primaryKey = PrimaryKey(id)
 }
@@ -125,10 +127,19 @@ class ReleaseService(private val cfg: AppConfig) {
         Unit
     }
 
-    /** Файл на диске должен совпадать с размером и SHA-256, записанными при загрузке. */
-    suspend fun verify(r: ReleaseInfo): Boolean = withContext(Dispatchers.IO) {
+    /** Файл на диске должен совпадать с размером и SHA-256, записанными при загрузке. При рестарте контейнера восстанавливается из БД. */
+    suspend fun verify(r: ReleaseInfo): Boolean {
         val f = fileOf(r)
-        f.isFile && f.length() == r.sizeBytes && sha256(f) == r.sha256
+        val existsLocally = withContext(Dispatchers.IO) { f.isFile && f.length() == r.sizeBytes && sha256(f) == r.sha256 }
+        if (existsLocally) return true
+        val bytes = dbQuery {
+            AppReleases.selectAll().where { AppReleases.id eq r.id }.singleOrNull()?.get(AppReleases.apkBytes)
+        } ?: return false
+        return withContext(Dispatchers.IO) {
+            f.parentFile?.mkdirs()
+            f.writeBytes(bytes)
+            f.isFile && f.length() == r.sizeBytes && sha256(f) == r.sha256
+        }
     }
 
     /** Проверяет загруженный APK, сверяет подпись и версию, переносит файл в хранилище релизов и записывает в БД. */
@@ -161,6 +172,7 @@ class ReleaseService(private val cfg: AppConfig) {
         } catch (e: FileAlreadyExistsException) {
             conflict("Файл этого релиза уже существует")
         }
+        val bytes = withContext(Dispatchers.IO) { target.readBytes() }
         try {
             val id = dbQuery {
                 val newId = AppReleases.insert {
@@ -172,7 +184,9 @@ class ReleaseService(private val cfg: AppConfig) {
                     it[AppReleases.certSha256] = certSha256
                     it[AppReleases.notes] = notes.trim()
                     it[AppReleases.uploadedBy] = uploadedBy
+                    it[AppReleases.apkBytes] = bytes
                 }[AppReleases.id]
+                AppReleases.update({ AppReleases.id neq newId }) { it[AppReleases.apkBytes] = null }
                 audit(uploadedBy, "release_upload", "id=$newId version=$versionName code=$versionCode sha256=$hash size=$size")
                 newId
             }
