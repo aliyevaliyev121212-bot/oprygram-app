@@ -3,235 +3,403 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>DamonGram — Панель владельца</title>
+<title>DamonGram — Admin Dashboard</title>
 <link rel="icon" type="image/png" href="damongram.png">
 <style>
   :root{
-    --bg:#080203; --surface:#160509; --elev:#240910; --line:#4f1420;
-    --primary:#ff2a4b; --primary-soft:#5c1120; --text:#fff1f3; --muted:#d9a8b1;
-    --ok:#4ade80; --gold:#ffcc66; --err:#ff6b7a;
+    --bg:#0b0d12; --sidebar:#101218; --card:#14171f; --elev:#1a1e29; --line:#232836;
+    --accent:#ff2e4c; --amber:#f59e0b; --blue:#38bdf8; --green:#22c55e; --purple:#a855f7;
+    --text:#f3f4f6; --muted:#9ca3af; --err:#fb7185;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{
-    margin:0;
-    background:
-      radial-gradient(circle at 90% -10%, rgba(255,42,75,.25), transparent 36%),
-      linear-gradient(180deg, #160509 0%, var(--bg) 45%, #050102 100%);
-    color:var(--text);
+    margin:0;background:var(--bg);color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
-    min-height:100dvh;
-    padding:0 0 88px;
+    min-height:100dvh;display:flex;
   }
-  .app{max-width:500px;margin:0 auto;padding:14px}
-  .hero{
-    border-radius:22px;padding:16px;
-    background:linear-gradient(135deg,#330a13 0%,#1a050a 65%,#100306 100%);
-    border:1px solid rgba(255,42,75,.32);
-    box-shadow:0 14px 34px rgba(0,0,0,.5);
-  }
-  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .brand{display:flex;align-items:center;gap:10px}
-  .brand img{width:38px;height:38px;border-radius:11px;object-fit:cover;border:1px solid rgba(255,42,75,.4)}
-  .kicker{font-size:10px;letter-spacing:.14em;font-weight:800;color:#ff94a4;text-transform:uppercase}
-  h1{font-family:Georgia,"Times New Roman",serif;font-size:21px;margin:2px 0 0;line-height:1.15}
-  .live{font-size:11px;font-weight:800;color:#ffd6dc;background:rgba(255,42,75,.2);border:1px solid rgba(255,42,75,.4);border-radius:999px;padding:4px 10px;white-space:nowrap}
-  .bal-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,42,75,.18)}
-  .bal-val{font-size:22px;font-weight:900;color:var(--gold)}
-  .bal-sub{font-size:12px;color:var(--muted)}
-  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
-  .tab{
-    border:1px solid var(--line);background:rgba(22,5,9,.85);color:var(--muted);
-    border-radius:13px;padding:9px 4px;font-size:12px;font-weight:700;cursor:pointer;text-align:center;
-  }
-  .tab.on{background:linear-gradient(135deg,#8f152a,#4a0b16);color:#fff;border-color:var(--primary)}
-  .card{
-    background:rgba(22,5,9,.9);border:1px solid var(--line);border-radius:18px;
-    padding:15px;margin-top:12px;box-shadow:0 8px 20px rgba(0,0,0,.35);
-  }
-  .card h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .hint{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.45}
-  label{display:block;font-size:11px;color:var(--muted);margin:8px 0 4px}
-  input,select{
-    width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);
-    border-radius:12px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;
-  }
-  input:focus,select:focus{border-color:var(--primary)}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .btn{
-    border:0;border-radius:12px;padding:10px 13px;font-size:13px;font-weight:700;cursor:pointer;
-    background:linear-gradient(135deg,#ff2a4b,#991026);color:#fff;width:100%;
-  }
-  .btn:active{transform:scale(.98)}
-  .btn:disabled{opacity:.55;cursor:default}
-  .btn.sm{width:auto;padding:8px 11px;font-size:12px;border-radius:10px}
-  .btn.ghost{background:rgba(255,42,75,.12);color:#ffb3bf;border:1px solid rgba(255,42,75,.35)}
-  .btn.gold{background:linear-gradient(135deg,#ffcc66,#d97706);color:#1a0d00}
-  .btn.ok{background:rgba(74,222,128,.14);color:var(--ok);border:1px solid rgba(74,222,128,.35)}
-  .btn.err{background:rgba(255,107,122,.14);color:var(--err);border:1px solid rgba(255,107,122,.35)}
-  .item{background:rgba(10,3,5,.75);border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-top:8px;font-size:13px}
-  .pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(255,204,102,.15);color:var(--gold)}
-  .pill.ok{background:rgba(74,222,128,.15);color:var(--ok)}
-  .pill.err{background:rgba(255,107,122,.15);color:var(--err)}
-  .check{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);cursor:pointer}
-  .check input{width:16px;height:16px;margin:0;accent-color:var(--primary)}
   .hidden{display:none!important}
   .toast{
-    position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;max-width:92vw;
-    background:#280810;border:1px solid var(--primary);border-radius:12px;padding:10px 14px;
-    font-size:13px;box-shadow:0 10px 28px rgba(0,0,0,.55);
+    position:fixed;top:16px;right:16px;z-index:100;max-width:340px;
+    background:#191218;border:1px solid var(--accent);border-radius:12px;
+    padding:11px 15px;font-size:13px;box-shadow:0 12px 32px rgba(0,0,0,.6);
   }
-  .toast.err{border-color:var(--err);color:#ffc7ce}
-  .bottom{
-    position:fixed;left:0;right:0;bottom:0;background:rgba(14,4,7,.95);
-    backdrop-filter:blur(12px);border-top:1px solid var(--line);
-    padding:7px 8px calc(7px + env(safe-area-inset-bottom));z-index:20;
+  .toast.err{border-color:var(--err);color:#fecdd3}
+
+  /* Login screen */
+  .login-wrap{
+    width:100%;min-height:100dvh;display:grid;place-items:center;padding:18px;
+    background:radial-gradient(circle at 80% 10%, rgba(255,46,76,.14), transparent 40%), var(--bg);
   }
-  .bottom-inner{max-width:500px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-  .nav-btn{
-    border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;
-    padding:5px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;
+  .login-card{
+    width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);
+    border-radius:20px;padding:26px;box-shadow:0 20px 50px rgba(0,0,0,.5);
   }
-  .nav-btn span{font-size:18px;line-height:1}
-  .nav-btn.on{color:var(--primary)}
+  .brand-row{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .brand-row img{width:42px;height:42px;border-radius:11px;object-fit:cover;border:1px solid rgba(255,46,76,.4)}
+  .pro-badge{
+    margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.08em;
+    padding:3px 8px;border-radius:999px;background:rgba(255,46,76,.16);color:#ff7a8f;border:1px solid rgba(255,46,76,.35);
+  }
+
+  /* App Shell */
+  .shell{display:flex;width:100%;min-height:100dvh}
+  .sidebar{
+    width:246px;flex:0 0 246px;background:var(--sidebar);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;padding:16px 12px;position:sticky;top:0;height:100dvh;
+  }
+  .nav-group{font-size:10px;font-weight:700;letter-spacing:.1em;color:#6b7280;padding:12px 10px 6px;text-transform:uppercase}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;
+    color:var(--muted);padding:10px 12px;border-radius:11px;font-size:13px;font-weight:600;
+    cursor:pointer;text-align:left;transition:.12s;margin-bottom:2px;
+  }
+  .nav-item:hover{background:rgba(255,255,255,.04);color:var(--text)}
+  .nav-item.on{
+    background:linear-gradient(135deg,#ff2e4c,#b91c36);color:#fff;
+    box-shadow:0 6px 18px rgba(255,46,76,.26);
+  }
+  .nav-item span.ico{font-size:15px;width:18px;text-align:center}
+  .sidebar-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+  .status-mini{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+    font-size:12px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px;box-shadow:0 0 8px var(--green)}
+
+  .main{flex:1;min-width:0;padding:20px 24px 40px;max-width:1280px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+  .topbar-left{display:flex;align-items:center;gap:12px}
+  .menu-btn{display:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 11px;font-size:16px;cursor:pointer}
+  .page-title{font-size:22px;font-weight:800;margin:0}
+  .page-sub{font-size:12px;color:var(--muted);margin:2px 0 0}
+  .top-pills{display:flex;align-items:center;gap:8px}
+  .pill-btn{
+    border:1px solid var(--line);background:var(--card);color:var(--text);
+    border-radius:999px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  }
+  .pill-btn.online{border-color:rgba(34,197,94,.3);color:#86efac;background:rgba(34,197,94,.08);cursor:default}
+
+  /* Grid & Cards */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .kpi-lbl{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .kpi-val{font-size:28px;font-weight:800;line-height:1.1}
+  .kpi-sub{font-size:12px;color:var(--green);margin-top:8px;font-weight:600}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .card-head h3{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+
+  /* Quick Action Tiles */
+  .qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .qa-tile{
+    border-radius:14px;padding:18px 14px;border:1px solid var(--line);cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    font-size:13px;font-weight:700;color:var(--text);transition:.14s;text-align:center;
+  }
+  .qa-tile:hover{transform:translateY(-2px)}
+  .qa-tile.red{background:rgba(255,46,76,.1);border-color:rgba(255,46,76,.3)}
+  .qa-tile.amber{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3)}
+  .qa-tile.purple{background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.3)}
+  .qa-tile.green{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.3)}
+  .qa-tile span.ico{font-size:22px}
+
+  /* Activity / Lists */
+  .act-row{
+    display:flex;align-items:flex-start;gap:10px;padding:10px 0;
+    border-bottom:1px solid rgba(255,255,255,.05);font-size:13px;
+  }
+  .act-row:last-child{border-bottom:0}
+  .act-ico{
+    width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:0 0 30px;
+    background:rgba(255,46,76,.14);color:#ff7a8f;font-size:13px;
+  }
+  .row-box{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--elev);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:8px;
+  }
+
+  /* Form controls */
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+  input,select{
+    width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);
+    border-radius:11px;padding:10px 12px;font-size:13px;outline:none;font-family:inherit;
+  }
+  input:focus,select:focus{border-color:var(--accent)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .btn{
+    border:0;border-radius:11px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;
+    background:linear-gradient(135deg,#ff2e4c,#b91c36);color:#fff;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.sm{padding:8px 12px;font-size:12px}
+  .btn.ghost{background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--line)}
+  .btn.gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#140d00}
+  .btn.ok{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+  .btn.err{background:rgba(251,113,133,.16);color:#fda4af;border:1px solid rgba(251,113,133,.35)}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(56,189,248,.14);color:#7dd3fc}
+  .pill.err{background:rgba(251,113,133,.15);color:#fda4af}
+  .check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;margin:0}
+  .check input{width:15px;height:15px;accent-color:var(--accent)}
+
+  .chart-svg{width:100%;height:170px;display:block}
+  .backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:35}
+
+  @media (max-width:960px){
+    .kpi-grid{grid-template-columns:1fr 1fr}
+    .grid-2{grid-template-columns:1fr}
+  }
+  @media (max-width:760px){
+    .sidebar{
+      position:fixed;left:-260px;top:0;bottom:0;z-index:40;transition:.2s;height:100dvh;
+    }
+    .sidebar.open{left:0}
+    .backdrop.open{display:block}
+    .menu-btn{display:inline-flex}
+    .main{padding:14px}
+  }
 </style>
 </head>
 <body>
 <div id="toast" class="toast hidden"></div>
+<div id="backdrop" class="backdrop" onclick="toggleMenu(false)"></div>
 
-<div class="app">
-  <div class="hero">
-    <div class="hero-top">
-      <div class="brand">
-        <img src="damongram.png" alt="DamonGram">
-        <div>
-          <div class="kicker">The Vampire Diaries · Control</div>
-          <h1>DamonGram Owner</h1>
-        </div>
-      </div>
-      <span class="live" id="rolePill">● Вход</span>
-    </div>
-    <div class="bal-row hidden" id="headerStats">
+<!-- LOGIN -->
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="brand-row">
+      <img src="damongram.png" alt="DamonGram">
       <div>
-        <div class="bal-sub" id="ownerWho">—</div>
-        <div class="bal-val" id="ownerStars">0 ★</div>
+        <div style="font-weight:800;font-size:17px">DamonGram</div>
+        <div style="font-size:11px;color:var(--muted)">The Vampire Diaries · Owner</div>
       </div>
-      <span class="pill ok" id="ownerStatus">Online</span>
+      <span class="pro-badge">PRO</span>
     </div>
-    <div class="tabs hidden" id="topTabs">
-      <button class="tab on" data-tab="users">⚡ Игроки</button>
-      <button class="tab" data-tab="gifts">🎁 Подарки</button>
-      <button class="tab" data-tab="admins">🛡️ Админы</button>
-      <button class="tab" data-tab="server">⚙️ Сервер</button>
-    </div>
+    <label>Логин владельца (OWNER_USERNAME)</label>
+    <input id="loginUser" placeholder="owner" autocomplete="username">
+    <label>Пароль (OWNER_PASSWORD)</label>
+    <input id="loginPass" type="password" placeholder="••••••••••••" autocomplete="current-password">
+    <div class="row"><button class="btn" style="width:100%" id="btnLogin">Войти в Dashboard</button></div>
+    <div id="loginErr" class="row-box hidden" style="color:var(--err);border-color:var(--err);font-size:12px"></div>
   </div>
+</div>
 
-  <!-- ВХОД -->
-  <section id="loginView">
-    <div class="card">
-      <h2>🩸 Вход для владельца</h2>
-      <p class="hint">Введите логин и пароль из настроек Render (OWNER_USERNAME / OWNER_PASSWORD).</p>
-      <label>Логин владельца</label>
-      <input id="loginUser" placeholder="owner" autocomplete="username">
-      <label>Пароль</label>
-      <input id="loginPass" type="password" placeholder="Пароль" autocomplete="current-password">
-      <div class="row"><button class="btn" id="btnLogin">Войти в панель</button></div>
-      <div id="loginErr" class="item hidden" style="color:var(--err);border-color:var(--err)"></div>
+<!-- SHELL -->
+<div id="appView" class="shell hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-row" style="padding:4px 6px 12px;margin-bottom:4px;border-bottom:1px solid var(--line)">
+      <img src="damongram.png" alt="DamonGram" style="width:34px;height:34px">
+      <div>
+        <div style="font-weight:800;font-size:15px">DamonGram</div>
+        <div style="font-size:11px;color:var(--muted)">v2.0 Vampire</div>
+      </div>
+      <span class="pro-badge">PRO</span>
     </div>
-  </section>
 
-  <!-- ОСНОВНАЯ ПАНЕЛЬ -->
-  <div id="appView" class="hidden">
+    <div class="nav-group">Bot & Overview</div>
+    <button class="nav-item on" data-tab="dashboard"><span class="ico">⊞</span>Dashboard</button>
+    <button class="nav-item" data-tab="users"><span class="ico">👥</span>Users & Grant</button>
 
-    <!-- 1. ИГРОКИ -->
-    <section id="tab-users">
-      <div class="card">
-        <h2>🔍 Выбрать игрока</h2>
-        <p class="hint">Напишите @username или номер — можно сразу выдать Stars, Premium, подарок или бан.</p>
-        <div class="row" style="margin-top:0;flex-wrap:nowrap">
-          <input id="userQuery" placeholder="@username или +1...">
-          <button class="btn sm" id="btnSearchUser" style="flex:0 0 auto">Найти</button>
+    <div class="nav-group">Management</div>
+    <button class="nav-item" data-tab="admins"><span class="ico">🛡️</span>Admins</button>
+    <button class="nav-item" data-tab="gifts"><span class="ico">🎁</span>Gifts & Drops</button>
+
+    <div class="nav-group">Tools & System</div>
+    <button class="nav-item" data-tab="releases"><span class="ico">📦</span>APK Releases</button>
+    <button class="nav-item" data-tab="settings"><span class="ico">⚙️</span>Settings</button>
+
+    <div class="sidebar-foot">
+      <div class="status-mini">
+        <span><span class="dot"></span>Bot Online</span>
+        <span style="color:var(--muted);font-size:11px" id="sideVersion">v1.0</span>
+      </div>
+      <div class="status-mini" style="margin-bottom:0">
+        <div>
+          <div style="font-weight:700" id="sideUser">@owner</div>
+          <div style="font-size:11px;color:var(--muted)" id="sideStars">0 ★</div>
         </div>
-        <div id="userResults"></div>
+        <button class="btn sm ghost" id="btnLogout" title="Выйти">⎋</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="toggleMenu(true)">☰</button>
+        <div>
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          <p class="page-sub" id="pageSub">Welcome back, DamonGram Owner</p>
+        </div>
+      </div>
+      <div class="top-pills">
+        <span class="pill-btn online"><span class="dot"></span>Bot Online</span>
+        <button class="pill-btn" id="btnRefreshAll">↻ Refresh</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD TAB -->
+    <section id="tab-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-lbl">Total Users</div>
+          <div class="kpi-val" id="kpiUsers">—</div>
+          <div class="kpi-sub">↑ Зарегистрировано</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Gifts Catalog</div>
+          <div class="kpi-val" id="kpiGifts">—</div>
+          <div class="kpi-sub">↑ Доступно в сети</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Active Admins</div>
+          <div class="kpi-val" id="kpiAdmins">—</div>
+          <div class="kpi-sub">🛡️ Управляют сервером</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Latest APK</div>
+          <div class="kpi-val" id="kpiApk">—</div>
+          <div class="kpi-sub" id="kpiApkSub">Синхронизирован с ботом</div>
+        </div>
       </div>
 
-      <div class="card">
-        <h2>⚡ Быстрые действия</h2>
-        <label>Кому (@username)</label>
-        <input id="targetUser" placeholder="@username">
-
-        <label>Выдать Stars</label>
-        <div class="row" style="margin-top:4px">
-          <button class="btn sm gold" onclick="quickStars(100)">+100 ★</button>
-          <button class="btn sm gold" onclick="quickStars(1000)">+1 000 ★</button>
-          <button class="btn sm gold" onclick="quickStars(5000)">+5 000 ★</button>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>👥 Member Growth & Activity</h3><span class="pill">Live</span></div>
+          <svg class="chart-svg" viewBox="0 0 420 150" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,120 C70,115 140,95 210,82 C280,70 350,48 420,38 L420,150 L0,150 Z" fill="url(#gBlue)"/>
+            <path d="M0,120 C70,115 140,95 210,82 C280,70 350,48 420,38" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+          </svg>
         </div>
-        <div class="row" style="flex-wrap:nowrap">
-          <input id="customStars" type="number" min="1" placeholder="Своё число ★">
-          <button class="btn sm" id="btnGiveStars" style="flex:0 0 auto">Выдать ★</button>
+        <div class="card">
+          <div class="card-head"><h3>🩸 Vampire Pulse (Stars & Drops)</h3><span class="pill" style="background:rgba(255,46,76,.16);color:#ff7a8f">Neon DB</span></div>
+          <svg class="chart-svg" viewBox="0 0 420 150" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ff2e4c" stop-opacity="0.38"/>
+                <stop offset="100%" stop-color="#ff2e4c" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,110 C60,85 110,118 175,78 C240,42 300,88 360,52 C385,38 405,30 420,24 L420,150 L0,150 Z" fill="url(#gRed)"/>
+            <path d="M0,110 C60,85 110,118 175,78 C240,42 300,88 360,52 C385,38 405,30 420,24" fill="none" stroke="#ff2e4c" stroke-width="2.5"/>
+          </svg>
         </div>
+      </div>
 
-        <label>Выдать Vampire Premium</label>
-        <div class="row" style="margin-top:4px">
-          <button class="btn sm ghost" onclick="quickPremium(30)">30 дн.</button>
-          <button class="btn sm ghost" onclick="quickPremium(90)">90 дн.</button>
-          <button class="btn sm ghost" onclick="quickPremium(365)">1 год</button>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>🕒 Recent Activity</h3></div>
+          <div id="recentAudit"><div class="act-row">Загрузка событий…</div></div>
         </div>
-
-        <label>Подарить подарок из каталога</label>
-        <div class="row" style="margin-top:4px;flex-wrap:nowrap">
-          <select id="giftSelect"><option value="">Загрузка подарков…</option></select>
-          <button class="btn sm ghost" id="btnGiveGift" style="flex:0 0 auto">Подарить</button>
-        </div>
-
-        <label>Блокировка</label>
-        <div class="row" style="margin-top:4px">
-          <button class="btn sm err" id="btnBan">🚫 Забанить</button>
-          <button class="btn sm ok" id="btnUnban">✅ Разбанить</button>
+        <div class="card">
+          <div class="card-head"><h3>⚡ Quick Actions</h3></div>
+          <div class="qa-grid">
+            <button class="qa-tile red" onclick="switchTab('users')"><span class="ico">⭐</span>Выдать Stars / VIP</button>
+            <button class="qa-tile amber" onclick="switchTab('admins')"><span class="ico">🛡️</span>Добавить Админа</button>
+            <button class="qa-tile purple" onclick="switchTab('gifts')"><span class="ico">🎁</span>Настроить Подарки</button>
+            <button class="qa-tile green" onclick="switchTab('settings')"><span class="ico">⚙️</span>Настройки Сервера</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. ПОДАРКИ -->
-    <section id="tab-gifts" class="hidden">
-      <div class="card">
-        <h2>🎁 Каталог подарков <span class="pill" id="giftsCount">0</span></h2>
-        <p class="hint">Нажмите кнопку ниже, чтобы загрузить или обновить стандартные подарки на сервере.</p>
-        <div class="row" style="margin-top:0">
-          <button class="btn ok sm" id="btnSeedGifts">🌱 Импортировать каталог</button>
-          <button class="btn ghost sm" id="btnReloadGifts">↻ Обновить</button>
+    <!-- USERS TAB -->
+    <section id="tab-users" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>🔍 Поиск пользователей</h3></div>
+          <div class="row" style="margin-top:0;flex-wrap:nowrap">
+            <input id="userQuery" placeholder="@username или виртуальный номер">
+            <button class="btn sm" id="btnSearchUser" style="flex:0 0 auto">Найти</button>
+          </div>
+          <div id="userResults" style="max-height:420px;overflow:auto;margin-top:8px"></div>
         </div>
-        <input id="giftFilter" placeholder="Фильтр по названию..." style="margin-top:10px" oninput="renderGifts()">
-        <div id="giftsList" style="max-height:420px;overflow:auto"></div>
+
+        <div class="card">
+          <div class="card-head"><h3>⚡ Управление выбранным юзером</h3></div>
+          <label>Target @username</label>
+          <input id="targetUser" placeholder="@username">
+          <label>Начислить Stars</label>
+          <div class="row">
+            <button class="btn sm gold" onclick="quickStars(100)">+100 ★</button>
+            <button class="btn sm gold" onclick="quickStars(1000)">+1 000 ★</button>
+            <button class="btn sm gold" onclick="quickStars(5000)">+5 000 ★</button>
+          </div>
+          <div class="row" style="flex-wrap:nowrap">
+            <input id="customStars" type="number" min="1" placeholder="Своя сумма ★">
+            <button class="btn sm" id="btnGiveStars" style="flex:0 0 auto">Выдать ★</button>
+          </div>
+          <label>Vampire Premium</label>
+          <div class="row">
+            <button class="btn sm ghost" onclick="quickPremium(30)">30 дн.</button>
+            <button class="btn sm ghost" onclick="quickPremium(90)">90 дн.</button>
+            <button class="btn sm ghost" onclick="quickPremium(365)">1 год</button>
+          </div>
+          <label>Подарить подарок из каталога</label>
+          <div class="row" style="flex-wrap:nowrap">
+            <select id="giftSelect"><option value="">Загрузка…</option></select>
+            <button class="btn sm ghost" id="btnGiveGift" style="flex:0 0 auto">Отправить</button>
+          </div>
+          <label>Модерация</label>
+          <div class="row">
+            <button class="btn sm err" id="btnBan">🚫 Бан</button>
+            <button class="btn sm ok" id="btnUnban">✅ Разбан</button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 3. АДМИНЫ -->
+    <!-- ADMINS TAB -->
     <section id="tab-admins" class="hidden">
       <div class="card">
-        <h2>🛡️ Назначить администратора</h2>
-        <p class="hint">Админ сможет выдавать Stars, подарки и банить по заданным правам.</p>
+        <div class="card-head"><h3>🛡️ Добавить администратора</h3></div>
         <div class="row" style="margin-top:0;flex-wrap:nowrap">
           <input id="adminTarget" placeholder="@username">
-          <button class="btn sm gold" id="btnMakeAdmin" style="flex:0 0 auto">Назначить</button>
+          <button class="btn sm gold" id="btnMakeAdmin" style="flex:0 0 auto">Назначить ADMIN</button>
         </div>
       </div>
       <div class="card">
-        <h2>Список админов <span class="pill" id="adminsCount">0</span></h2>
+        <div class="card-head"><h3>Активные админы</h3></div>
         <div id="adminsList"></div>
       </div>
     </section>
 
-    <!-- 4. СЕРВЕР -->
-    <section id="tab-server" class="hidden">
+    <!-- GIFTS TAB -->
+    <section id="tab-gifts" class="hidden">
       <div class="card">
-        <h2>📡 Статус сервера и бота</h2>
-        <div id="serverStatusBox" class="item">Загрузка…</div>
+        <div class="card-head">
+          <h3>🎁 Каталог подарков</h3>
+          <div class="row" style="margin-top:0">
+            <button class="btn sm ok" id="btnSeedGifts">🌱 Импорт каталога</button>
+            <button class="btn sm ghost" onclick="loadGifts()">↻</button>
+          </div>
+        </div>
+        <input id="giftFilter" placeholder="Поиск по названию подарка…" oninput="renderGifts()">
+        <div id="giftsList" style="max-height:480px;overflow:auto;margin-top:8px"></div>
       </div>
+    </section>
+
+    <!-- RELEASES TAB -->
+    <section id="tab-releases" class="hidden">
       <div class="card">
-        <h2>💎 Настройки экономики</h2>
-        <div class="grid2">
-          <div><label>Бонус при старте (★)</label><input id="setBonus" type="number" min="0"></div>
+        <div class="card-head"><h3>📦 Релизы Android APK (DamonGram)</h3></div>
+        <div id="releasesBox">Загрузка…</div>
+      </div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <div class="card-head"><h3>⚙️ Экономика и сервер</h3></div>
+        <div class="grid-2">
+          <div><label>Приветственный бонус (★)</label><input id="setBonus" type="number" min="0"></div>
           <div><label>Цена Premium (★)</label><input id="setPremPrice" type="number" min="1"></div>
           <div><label>Срок Premium (дней)</label><input id="setPremDays" type="number" min="1"></div>
           <div><label>Комиссия маркета (%)</label><input id="setFee" type="number" min="0" max="50"></div>
@@ -239,31 +407,17 @@
         <div class="row"><button class="btn" id="btnSaveSettings">Сохранить настройки</button></div>
       </div>
       <div class="card">
-        <h2>📜 Последние действия</h2>
-        <div id="auditList"></div>
-      </div>
-      <div class="card">
-        <button class="btn ghost" id="btnLogout">Выйти из аккаунта</button>
+        <div class="card-head"><h3>🤖 Состояние сервисов</h3></div>
+        <div id="systemBox">—</div>
       </div>
     </section>
-
-  </div>
+  </main>
 </div>
-
-<nav class="bottom hidden" id="bottomNav">
-  <div class="bottom-inner">
-    <button class="nav-btn on" data-tab="users"><span>⚡</span>Игроки</button>
-    <button class="nav-btn" data-tab="gifts"><span>🎁</span>Подарки</button>
-    <button class="nav-btn" data-tab="admins"><span>🛡️</span>Админы</button>
-    <button class="nav-btn" data-tab="server"><span>⚙️</span>Сервер</button>
-  </div>
-</nav>
 
 <script>
 const $ = id => document.getElementById(id);
 const TOKEN_KEY = 'damongram-owner-token';
-let allGifts = [];
-let toastTimer = null;
+let allGifts = [], toastTimer = null;
 
 function toast(msg, isErr) {
   const t = $('toast');
@@ -272,23 +426,17 @@ function toast(msg, isErr) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
 }
-
-function getToken() {
-  try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
-}
-function setToken(v) {
-  try { v ? sessionStorage.setItem(TOKEN_KEY, v) : sessionStorage.removeItem(TOKEN_KEY); } catch {}
-}
+function getToken() { try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } }
+function setToken(v) { try { v ? sessionStorage.setItem(TOKEN_KEY, v) : sessionStorage.removeItem(TOKEN_KEY); } catch {} }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function cleanUser(v) { return String(v || '').trim().replace(/^@/, ''); }
 
 async function req(url, body, method) {
   const headers = { 'Accept': 'application/json' };
   const token = getToken();
   if (token) headers.Authorization = 'Bearer ' + token;
   const opts = { method: method || (body !== undefined ? 'POST' : 'GET'), headers };
-  if (body !== undefined) {
-    headers['Content-Type'] = 'application/json';
-    opts.body = JSON.stringify(body);
-  }
+  if (body !== undefined) { headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
   const res = await fetch(url, opts);
   const txt = await res.text();
   let data = {};
@@ -300,131 +448,150 @@ async function req(url, body, method) {
   return data;
 }
 
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+function toggleMenu(open) {
+  $('sidebar').classList.toggle('open', open);
+  $('backdrop').classList.toggle('open', open);
 }
 
-function cleanUser(v) {
-  return String(v || '').trim().replace(/^@/, '');
-}
+const TITLES = {
+  dashboard: ['Dashboard', 'Welcome back, DamonGram Owner'],
+  users: ['Users & Grant', 'Поиск игроков, выдача Stars, Premium и бан'],
+  admins: ['Admins', 'Управление администраторами и правами'],
+  gifts: ['Gifts & Drops', 'Каталог подарков и управление витриной'],
+  releases: ['APK Releases', 'Актуальные сборки Android-приложения'],
+  settings: ['Settings', 'Экономика, комиссии и статус бота'],
+};
 
 function switchTab(name) {
-  ['users','gifts','admins','server'].forEach(t => {
-    $('tab-' + t).classList.toggle('hidden', t !== name);
-  });
-  document.querySelectorAll('[data-tab]').forEach(el => {
-    el.classList.toggle('on', el.dataset.tab === name);
-  });
-  if (name === 'gifts') loadGifts();
+  Object.keys(TITLES).forEach(k => $('tab-' + k).classList.toggle('hidden', k !== name));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  $('pageTitle').textContent = TITLES[name][0];
+  $('pageSub').textContent = TITLES[name][1];
+  toggleMenu(false);
+  if (name === 'users') searchUsers($('userQuery').value.trim());
   if (name === 'admins') loadAdmins();
-  if (name === 'server') loadServerTab();
+  if (name === 'gifts') loadGifts();
+  if (name === 'releases') loadReleases();
+  if (name === 'settings') loadSettings();
 }
-document.querySelectorAll('[data-tab]').forEach(el => {
-  el.onclick = () => switchTab(el.dataset.tab);
-});
+document.querySelectorAll('.nav-item').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
+
+async function refreshDashboard() {
+  const [users, gifts, admins, sys, rel, audit] = await Promise.all([
+    req('/api/owner/users?query=').catch(() => []),
+    req('/api/catalog/gifts').catch(() => []),
+    req('/api/owner/admins').catch(() => []),
+    req('/api/system/status').catch(() => ({})),
+    req('/api/releases/latest').catch(() => null),
+    req('/api/owner/audit').catch(() => []),
+  ]);
+  allGifts = gifts;
+  $('kpiUsers').textContent = Array.isArray(users) ? users.length.toLocaleString('ru-RU') : '0';
+  $('kpiGifts').textContent = Array.isArray(gifts) ? gifts.length.toLocaleString('ru-RU') : '0';
+  $('kpiAdmins').textContent = Array.isArray(admins) ? admins.length : '0';
+  $('kpiApk').textContent = rel ? ('v' + rel.versionName) : '—';
+  $('kpiApkSub').textContent = rel ? ('Сборка #' + rel.versionCode + ' · ' + Math.round(rel.sizeBytes / 1048576) + ' МБ') : 'Нет сборок';
+  $('sideVersion').textContent = 'v' + (sys.version || '1.0');
+
+  $('giftSelect').innerHTML = gifts.length
+    ? gifts.map(g => `<option value="${g.id}">${esc(g.name)} (${g.priceStars ?? 0} ★)</option>`).join('')
+    : '<option value="">Каталог пуст</option>';
+
+  const logs = Array.isArray(audit) ? audit.slice(0, 6) : [];
+  $('recentAudit').innerHTML = logs.length ? logs.map(a => `
+    <div class="act-row">
+      <div class="act-ico">🩸</div>
+      <div>
+        <div><b>${esc(a.action || 'event')}</b> ${a.actor ? ('· @' + esc(a.actor)) : ''}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${esc(a.details || '')}</div>
+      </div>
+    </div>
+  `).join('') : '<div class="act-row">Событий пока нет</div>';
+}
 
 async function enterApp() {
   const me = await req('/api/me');
-  if (String(me.role).toUpperCase() !== 'OWNER') {
-    throw new Error('Этот аккаунт не является OWNER (роль: ' + me.role + ')');
-  }
+  if (String(me.role).toUpperCase() !== 'OWNER') throw new Error('Доступ только для OWNER');
   $('loginView').classList.add('hidden');
   $('appView').classList.remove('hidden');
-  $('headerStats').classList.remove('hidden');
-  $('topTabs').classList.remove('hidden');
-  $('bottomNav').classList.remove('hidden');
-  $('rolePill').textContent = '● OWNER';
-  $('ownerWho').textContent = '@' + me.username;
-  $('ownerStars').textContent = Number(me.stars || 0).toLocaleString('ru-RU') + ' ★';
-  loadGifts();
-  searchUsers('');
+  $('sideUser').textContent = '@' + me.username;
+  $('sideStars').textContent = Number(me.stars || 0).toLocaleString('ru-RU') + ' ★';
+  await refreshDashboard();
 }
 
 $('btnLogin').onclick = async () => {
-  const errBox = $('loginErr');
-  errBox.classList.add('hidden');
+  const err = $('loginErr');
+  err.classList.add('hidden');
   try {
     const username = $('loginUser').value.trim();
     const password = $('loginPass').value;
     if (!username || !password) throw new Error('Введите логин и пароль');
-    const auth = await req('/api/auth/login', { username, password, deviceInfo: 'DamonGram Owner Web' });
+    const auth = await req('/api/auth/login', { username, password, deviceInfo: 'DamonGram Admin Dashboard' });
     setToken(auth.token);
     await enterApp();
-    toast('Добро пожаловать в DamonGram Owner');
+    toast('Вход выполнен');
   } catch (e) {
-    errBox.textContent = e.message;
-    errBox.classList.remove('hidden');
+    err.textContent = e.message;
+    err.classList.remove('hidden');
   }
+};
+
+$('btnRefreshAll').onclick = async () => {
+  try { await refreshDashboard(); toast('Данные обновлены'); } catch (e) { toast(e.message, true); }
 };
 
 async function searchUsers(q) {
   try {
     const list = await req('/api/owner/users?query=' + encodeURIComponent(q || ''));
-    const box = $('userResults');
-    if (!list.length) {
-      box.innerHTML = '<div class="item">Никого не найдено</div>';
-      return;
-    }
-    box.innerHTML = list.slice(0, 12).map(u => `
-      <div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer" onclick="pickUser('${esc(u.username)}')">
+    $('userResults').innerHTML = list.length ? list.slice(0, 20).map(u => `
+      <div class="row-box" style="cursor:pointer" onclick="pickUser('${esc(u.username)}')">
         <div>
           <b>@${esc(u.username)}</b> <span class="pill">${esc(u.role)}</span>
           ${u.isBanned ? '<span class="pill err">БАН</span>' : ''}
           <div style="font-size:11px;color:var(--muted);margin-top:2px">${esc(u.displayName || '')} · ${(u.numbers || []).join(', ') || 'без номера'}</div>
         </div>
-        <div style="font-weight:800;color:var(--gold);white-space:nowrap">${Number(u.stars || 0).toLocaleString('ru-RU')} ★</div>
+        <div style="font-weight:800;color:var(--amber);white-space:nowrap">${Number(u.stars || 0).toLocaleString('ru-RU')} ★</div>
       </div>
-    `).join('');
-  } catch (e) {
-    toast(e.message, true);
-  }
+    `).join('') : '<div class="row-box">Никого не найдено</div>';
+  } catch (e) { toast(e.message, true); }
 }
-
-function pickUser(username) {
-  $('targetUser').value = '@' + username;
-  toast('Выбран @' + username);
-}
-
+function pickUser(u) { $('targetUser').value = '@' + u; toast('Выбран @' + u); }
 $('btnSearchUser').onclick = () => searchUsers($('userQuery').value.trim());
 
 async function quickStars(amount) {
   const username = cleanUser($('targetUser').value);
-  if (!username) return toast('Сначала укажите @username', true);
+  if (!username) return toast('Укажите @username', true);
   try {
     const r = await req('/api/owner/grant/stars', { username, amount });
     toast(r.message || ('Выдано +' + amount + ' ★'));
     searchUsers($('userQuery').value.trim());
   } catch (e) { toast(e.message, true); }
 }
-
 $('btnGiveStars').onclick = () => {
   const v = Number($('customStars').value || 0);
-  if (v <= 0) return toast('Введите число больше 0', true);
+  if (v <= 0) return toast('Введите сумму > 0', true);
   quickStars(v);
 };
-
 async function quickPremium(days) {
   const username = cleanUser($('targetUser').value);
-  if (!username) return toast('Сначала укажите @username', true);
+  if (!username) return toast('Укажите @username', true);
   try {
     const r = await req('/api/owner/grant/premium', { username, days });
     toast(r.message || ('Выдан Premium на ' + days + ' дн.'));
   } catch (e) { toast(e.message, true); }
 }
-
 $('btnGiveGift').onclick = async () => {
   const username = cleanUser($('targetUser').value);
   const modelId = Number($('giftSelect').value || 0);
-  if (!username || !modelId) return toast('Выберите @username и подарок', true);
+  if (!username || !modelId) return toast('Укажите @username и подарок', true);
   try {
     const r = await req('/api/owner/grant/gift', { username, modelId });
     toast(r.message || 'Подарок отправлен');
   } catch (e) { toast(e.message, true); }
 };
-
 async function setBan(banned) {
   const username = cleanUser($('targetUser').value);
-  if (!username) return toast('Сначала укажите @username', true);
+  if (!username) return toast('Укажите @username', true);
   try {
     const r = await req('/api/owner/users/ban', { username, banned });
     toast(r.message || (banned ? 'Забанен' : 'Разбанен'));
@@ -437,30 +604,22 @@ $('btnUnban').onclick = () => setBan(false);
 async function loadGifts() {
   try {
     allGifts = await req('/api/catalog/gifts');
-    $('giftsCount').textContent = allGifts.length;
-    $('giftSelect').innerHTML = allGifts.length
-      ? allGifts.map(g => `<option value="${g.id}">${esc(g.name)} (${g.priceStars ?? 0} ★)</option>`).join('')
-      : '<option value="">Каталог пуст</option>';
     renderGifts();
   } catch (e) { toast(e.message, true); }
 }
-
 function renderGifts() {
   const q = ($('giftFilter').value || '').trim().toLowerCase();
   const rows = allGifts.filter(g => !q || String(g.name || '').toLowerCase().includes(q));
   $('giftsList').innerHTML = rows.length ? rows.map(g => `
-    <div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+    <div class="row-box">
       <div>
         <b>${esc(g.name)}</b> <span class="pill">${esc(g.rarity)}</span>
-        <div style="font-size:11px;color:var(--muted);margin-top:2px">
-          ${g.priceStars != null ? g.priceStars + ' ★' : 'Без цены'} · ${g.supplyLimit != null ? ('Тираж ' + g.minted + '/' + g.supplyLimit) : 'Безлимит'}
-        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${g.priceStars ?? '—'} ★ · ${g.supplyLimit != null ? (g.minted + '/' + g.supplyLimit) : '∞'}</div>
       </div>
       <button class="btn sm ${g.isActive ? 'err' : 'ok'}" onclick="toggleGift(${g.id}, ${!g.isActive})">${g.isActive ? 'Скрыть' : 'Включить'}</button>
     </div>
-  `).join('') : '<div class="item">Подарков нет</div>';
+  `).join('') : '<div class="row-box">Пусто</div>';
 }
-
 async function toggleGift(id, isActive) {
   try {
     await req('/api/owner/gift-models/' + id, { isActive }, 'PATCH');
@@ -468,98 +627,78 @@ async function toggleGift(id, isActive) {
     loadGifts();
   } catch (e) { toast(e.message, true); }
 }
-
 $('btnSeedGifts').onclick = async () => {
-  try {
-    const r = await req('/api/owner/catalog/seed', {});
-    toast(r.message || 'Каталог импортирован');
-    loadGifts();
-  } catch (e) { toast(e.message, true); }
+  try { const r = await req('/api/owner/catalog/seed', {}); toast(r.message || 'Каталог импортирован'); loadGifts(); }
+  catch (e) { toast(e.message, true); }
 };
-$('btnReloadGifts').onclick = loadGifts;
 
 async function loadAdmins() {
   try {
     const list = await req('/api/owner/admins');
-    $('adminsCount').textContent = list.length;
     $('adminsList').innerHTML = list.length ? list.map(a => `
-      <div class="item">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div class="row-box" style="flex-direction:column;align-items:stretch">
+        <div style="display:flex;justify-content:space-between;align-items:center">
           <b>@${esc(a.username)}</b>
           <button class="btn sm err" onclick="setRole('${esc(a.username)}','USER')">Снять</button>
         </div>
-        <div class="row" style="margin-top:8px;gap:12px">
-          <label class="check"><input type="checkbox" ${a.canBan ? 'checked' : ''} onchange="savePerm('${esc(a.username)}',this.closest('.item'))"> Бан</label>
-          <label class="check"><input type="checkbox" ${a.canUnban ? 'checked' : ''} onchange="savePerm('${esc(a.username)}',this.closest('.item'))"> Разбан</label>
-          <label class="check"><input type="checkbox" ${a.canGrantStars ? 'checked' : ''} onchange="savePerm('${esc(a.username)}',this.closest('.item'))"> Выдача ★</label>
-          <label class="check"><input type="checkbox" ${a.canGrantGift ? 'checked' : ''} onchange="savePerm('${esc(a.username)}',this.closest('.item'))"> Подарки</label>
+        <div class="row" style="gap:14px">
+          <label class="check"><input type="checkbox" ${a.canBan ? 'checked' : ''} onchange="savePerm('${esc(a.username)}',this.closest('.row-box'))"> Бан</label>
+          <label class="check"><input type="checkbox" ${a.canUnban ? 'checked' : ''} onchange="savePerm('${esc(a.username)}',this.closest('.row-box'))"> Разбан</label>
+          <label class="check"><input type="checkbox" ${a.canGrantStars ? 'checked' : ''} onchange="savePerm('${esc(a.username)}',this.closest('.row-box'))"> Выдача ★</label>
+          <label class="check"><input type="checkbox" ${a.canGrantGift ? 'checked' : ''} onchange="savePerm('${esc(a.username)}',this.closest('.row-box'))"> Подарки</label>
         </div>
       </div>
-    `).join('') : '<div class="item">Администраторов пока нет</div>';
+    `).join('') : '<div class="row-box">Администраторов нет</div>';
   } catch (e) { toast(e.message, true); }
 }
-
 async function setRole(username, role) {
-  try {
-    const r = await req('/api/owner/users/role', { username: cleanUser(username), role });
-    toast(r.message || 'Роль обновлена');
-    loadAdmins();
-  } catch (e) { toast(e.message, true); }
+  try { const r = await req('/api/owner/users/role', { username: cleanUser(username), role }); toast(r.message || 'Готово'); loadAdmins(); }
+  catch (e) { toast(e.message, true); }
 }
 $('btnMakeAdmin').onclick = () => {
   const u = cleanUser($('adminTarget').value);
   if (!u) return toast('Укажите @username', true);
   setRole(u, 'ADMIN');
 };
-
-async function savePerm(username, card) {
-  const boxes = card.querySelectorAll('input[type="checkbox"]');
+async function savePerm(username, box) {
+  const c = box.querySelectorAll('input[type="checkbox"]');
   try {
     const r = await req('/api/owner/admins/permissions', {
-      username,
-      canBan: boxes[0].checked,
-      canUnban: boxes[1].checked,
-      canGrantStars: boxes[2].checked,
-      canGrantGift: boxes[3].checked,
+      username, canBan: c[0].checked, canUnban: c[1].checked, canGrantStars: c[2].checked, canGrantGift: c[3].checked
     });
-    toast(r.message || 'Права сохранены');
+    toast(r.message || 'Права обновлены');
   } catch (e) { toast(e.message, true); }
 }
 
-async function loadServerTab() {
+async function loadReleases() {
   try {
-    const [st, cfg, audit, rel] = await Promise.all([
-      req('/api/system/status'),
-      req('/api/owner/settings'),
-      req('/api/owner/audit').catch(() => []),
-      req('/api/releases/latest').catch(() => null),
-    ]);
-    $('serverStatusBox').innerHTML = `
-      <div>Статус: <span class="pill ok">${esc(st.status)} v${esc(st.version)}</span></div>
-      <div style="margin-top:6px;font-size:12px;color:var(--muted)">
-        APK-бот: <b>${st.apkBotEnabled ? 'ON' : 'OFF'}</b> ·
-        AUTH-бот: <b>${st.authBotEnabled ? 'ON' : 'OFF'}</b> ·
-        CI-загрузка: <b>${st.ciUploadEnabled ? 'ON' : 'OFF'}</b>
+    const list = await req('/api/releases');
+    $('releasesBox').innerHTML = Array.isArray(list) && list.length ? list.map(r => `
+      <div class="row-box">
+        <div>
+          <b>DamonGram v${esc(r.versionName)}</b> <span class="pill">#${r.versionCode}</span>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">${Math.round(r.sizeBytes / 1048576)} МБ · SHA-256: ${esc(r.sha256.slice(0, 18))}…</div>
+          <div style="font-size:12px;margin-top:3px">${esc(r.notes || '')}</div>
+        </div>
       </div>
-      <div style="margin-top:4px;font-size:12px;color:var(--muted)">
-        Последний APK: <b>${rel ? ('v' + esc(rel.versionName) + ' (сборка ' + rel.versionCode + ')') : 'нет'}</b>
-      </div>
-    `;
+    `).join('') : '<div class="row-box">Релизов пока нет</div>';
+  } catch (e) { toast(e.message, true); }
+}
+
+async function loadSettings() {
+  try {
+    const [cfg, sys] = await Promise.all([req('/api/owner/settings'), req('/api/system/status')]);
     $('setBonus').value = cfg.welcomeBonusStars ?? 1000;
     $('setPremPrice').value = cfg.premiumPriceStars ?? 300;
     $('setPremDays').value = cfg.premiumDurationDays ?? 30;
     $('setFee').value = cfg.marketFeePercent ?? 5;
-
-    const logs = Array.isArray(audit) ? audit.slice(0, 15) : [];
-    $('auditList').innerHTML = logs.length ? logs.map(a => `
-      <div class="item">
-        <b>${esc(a.action || 'action')}</b> · <span style="color:var(--muted)">${esc(a.actor || '')}</span>
-        <div style="font-size:11px;color:var(--muted);margin-top:2px">${esc(a.details || '')}</div>
-      </div>
-    `).join('') : '<div class="item">Записей пока нет</div>';
+    $('systemBox').innerHTML = `
+      <div class="row-box">
+        <div>APK Bot: <b>${sys.apkBotEnabled ? 'ON' : 'OFF'}</b> · AUTH Bot: <b>${sys.authBotEnabled ? 'ON' : 'OFF'}</b> · CI Upload: <b>${sys.ciUploadEnabled ? 'ON' : 'OFF'}</b></div>
+        <span class="pill">${esc(sys.status)}</span>
+      </div>`;
   } catch (e) { toast(e.message, true); }
 }
-
 $('btnSaveSettings').onclick = async () => {
   try {
     await req('/api/owner/settings', {
@@ -578,9 +717,7 @@ $('btnLogout').onclick = async () => {
   location.reload();
 };
 
-if (getToken()) {
-  enterApp().catch(() => setToken(''));
-}
+if (getToken()) enterApp().catch(() => setToken(''));
 </script>
 </body>
 </html>
