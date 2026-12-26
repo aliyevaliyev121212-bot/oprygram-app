@@ -3,1133 +3,584 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>DamonGram — OWNER Studio</title>
+<title>DamonGram — Панель владельца</title>
 <link rel="icon" type="image/png" href="damongram.png">
 <style>
   :root{
-    --bg:#12080c; --surface:#1a1014; --elev:#241318; --line:#3a1d27;
-    --primary:#e35d6a; --primary-soft:#4a1822; --text:#f7f1f2; --muted:#c7aeb4;
-    --ok:#5ad08a; --gold:#ffcc66; --err:#ff6b7a; --purple:#c79bff;
-    --blood:#8f1d2c; --blood2:#c43a4a;
+    --bg:#080203; --surface:#160509; --elev:#240910; --line:#4f1420;
+    --primary:#ff2a4b; --primary-soft:#5c1120; --text:#fff1f3; --muted:#d9a8b1;
+    --ok:#4ade80; --gold:#ffcc66; --err:#ff6b7a;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:
-    radial-gradient(circle at 85% -10%,rgba(196,58,74,.28) 0%,transparent 35%),
-    radial-gradient(circle at 10% 10%,rgba(120,20,40,.25) 0%,transparent 30%),
-    linear-gradient(180deg,#1a090d 0%,var(--bg) 45%,#0a0507 100%);
-    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;min-height:100dvh;padding:0 0 96px}
-  .app{max-width:520px;margin:0 auto;padding:14px}
-  .hero{border-radius:24px;padding:16px;background:linear-gradient(135deg,#3a121a 0%,#201016 55%,#150c10 100%);border:1px solid rgba(227,93,106,.28);box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);position:relative;overflow:hidden}
-  .hero:before{content:"";position:absolute;right:-20px;top:-20px;width:140px;height:140px;background:radial-gradient(circle,rgba(227,93,106,.35),transparent 65%);pointer-events:none}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 90% -10%, rgba(255,42,75,.25), transparent 36%),
+      linear-gradient(180deg, #160509 0%, var(--bg) 45%, #050102 100%);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+    min-height:100dvh;
+    padding:0 0 88px;
+  }
+  .app{max-width:500px;margin:0 auto;padding:14px}
+  .hero{
+    border-radius:22px;padding:16px;
+    background:linear-gradient(135deg,#330a13 0%,#1a050a 65%,#100306 100%);
+    border:1px solid rgba(255,42,75,.32);
+    box-shadow:0 14px 34px rgba(0,0,0,.5);
+  }
   .hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .brand-ico{width:34px;height:34px;border-radius:10px;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.45);vertical-align:middle;margin-right:8px}
-  .brand-row{display:flex;align-items:center;gap:10px}
-  .kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:#f0a3ab}
-  .live{font-size:10px;font-weight:800;color:#ffd6da;background:rgba(196,58,74,.22);border:1px solid rgba(227,93,106,.35);border-radius:999px;padding:4px 10px}
-  h1{font-family:Georgia,"Times New Roman",serif;font-size:25px;margin:10px 0 2px;letter-spacing:-.02em;text-shadow:0 2px 18px rgba(196,58,74,.25)}
-  .sub{font-size:12px;color:var(--muted);margin:0 0 14px}
-  .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-  .chips::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;display:flex;align-items:center;gap:6px;border-radius:16px;padding:9px 12px;background:rgba(28,11,18,.82);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--text);cursor:pointer;transition:.15s}
-  .chip .m{color:var(--muted);font-size:14px}
-  .chip.on{background:linear-gradient(135deg,rgba(143,29,44,.55),rgba(74,24,34,.85));border-color:var(--primary);box-shadow:0 4px 18px rgba(227,93,106,.25)}
-  .chip.on .m{color:var(--primary)}
-  .sec-title{display:flex;align-items:center;gap:12px;margin:18px 2px 12px}
-  .sec-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#4a1822,#240c12);border:1px solid rgba(227,93,106,.28);color:var(--primary);font-size:20px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-  .sec-title h2{font-size:19px;margin:0;line-height:1.2}
-  .sec-title p{font-size:12px;margin:2px 0 0;color:var(--muted)}
-  .card{background:rgba(26,12,17,.84);border:1px solid rgba(88,32,46,.72);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.03)}
-  .card h3{font-size:15px;margin:0 0 6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand img{width:38px;height:38px;border-radius:11px;object-fit:cover;border:1px solid rgba(255,42,75,.4)}
+  .kicker{font-size:10px;letter-spacing:.14em;font-weight:800;color:#ff94a4;text-transform:uppercase}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:21px;margin:2px 0 0;line-height:1.15}
+  .live{font-size:11px;font-weight:800;color:#ffd6dc;background:rgba(255,42,75,.2);border:1px solid rgba(255,42,75,.4);border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .bal-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,42,75,.18)}
+  .bal-val{font-size:22px;font-weight:900;color:var(--gold)}
+  .bal-sub{font-size:12px;color:var(--muted)}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+  .tab{
+    border:1px solid var(--line);background:rgba(22,5,9,.85);color:var(--muted);
+    border-radius:13px;padding:9px 4px;font-size:12px;font-weight:700;cursor:pointer;text-align:center;
+  }
+  .tab.on{background:linear-gradient(135deg,#8f152a,#4a0b16);color:#fff;border-color:var(--primary)}
+  .card{
+    background:rgba(22,5,9,.9);border:1px solid var(--line);border-radius:18px;
+    padding:15px;margin-top:12px;box-shadow:0 8px 20px rgba(0,0,0,.35);
+  }
+  .card h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;justify-content:space-between;gap:8px}
   .hint{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.45}
-  label{display:block;font-size:11px;color:var(--muted);margin:0 0 5px}
-  input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:14px;font-family:inherit;outline:none}
-  input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(227,93,106,.2)}
-  textarea{resize:vertical}
-  .field{margin-bottom:10px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label{display:block;font-size:11px;color:var(--muted);margin:8px 0 4px}
+  input,select{
+    width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);
+    border-radius:12px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;
+  }
+  input:focus,select:focus{border-color:var(--primary)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .btn{border:0;border-radius:14px;padding:11px 14px;font-size:13px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#dc143c,#8f1d2c);color:#fff5f6;box-shadow:0 6px 18px rgba(220,20,60,.25);transition:.12s;width:100%}
+  .btn{
+    border:0;border-radius:12px;padding:10px 13px;font-size:13px;font-weight:700;cursor:pointer;
+    background:linear-gradient(135deg,#ff2a4b,#991026);color:#fff;width:100%;
+  }
   .btn:active{transform:scale(.98)}
   .btn:disabled{opacity:.55;cursor:default}
-  .btn.gold{background:linear-gradient(135deg,#ffcf5c,#d97706);color:#1d1400;box-shadow:0 6px 18px rgba(217,119,6,.2)}
-  .btn.ghost{background:rgba(227,93,106,.12);color:#fda4af;border:1px solid rgba(227,93,106,.35);box-shadow:none}
-  .btn.purple{background:rgba(167,139,250,.18);color:#c4b5fd;border:1px solid rgba(167,139,250,.35)}
-  .btn.ok{background:rgba(52,199,89,.14);color:var(--ok);border:1px solid rgba(52,199,89,.35)}
-  .btn.sm{width:auto;padding:8px 12px;font-size:12px;border-radius:11px}
-  .banner{background:rgba(52,199,89,.12);color:var(--ok);border-radius:12px;padding:9px 12px;font-size:12px;margin-bottom:12px}
-  .banner.err{background:rgba(255,89,90,.12);color:var(--err)}
-  .bot-head{display:flex;align-items:center;gap:12px}
-  .bot-ico{width:44px;height:44px;border-radius:14px;background:var(--primary-soft);display:grid;place-items:center;font-size:22px}
-  .examples{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
-  .examples::-webkit-scrollbar{display:none}
-  .ex{flex:0 0 auto;border-radius:999px;padding:8px 12px;background:rgba(28,11,18,.9);border:1px solid var(--line);color:var(--text);font-size:12px;cursor:pointer}
-  .ex:hover{border-color:var(--primary)}
-  .chat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
-  .bubble{max-width:94%;border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.5}
-  .bubble.a{background:var(--surface);border:1px solid var(--line);align-self:flex-start}
-  .bubble.u{background:var(--primary-soft);align-self:flex-end;font-weight:600}
-  .steps{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
-  .steps li{font-size:12px;color:var(--muted);display:flex;gap:7px;align-items:flex-start}
-  .steps li b{color:var(--ok);font-size:11px;margin-top:2px}
-  .bubble .row{margin-top:10px}
-  .composer{display:flex;gap:8px;align-items:flex-end}
-  .composer textarea{min-height:44px;max-height:110px}
-  .send{width:46px;height:46px;flex:0 0 46px;border:0;border-radius:15px;background:linear-gradient(135deg,#dc143c,#8f1d2c);color:#fff5f6;font-size:18px;font-weight:800;cursor:pointer}
-  .filled{border-color:var(--ok)!important;box-shadow:0 0 0 2px rgba(90,208,138,.18)}
-  .check{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--muted);margin:8px 0;cursor:pointer}
-  .check input{width:16px;height:16px;flex:0 0 16px;margin:1px 0 0;accent-color:var(--primary)}
-  .item{border-radius:14px;background:rgba(20,8,12,.78);border:1px solid var(--line);padding:10px 12px;margin-bottom:8px;font-size:12px}
-  .item b{color:var(--text)}
-  .tag{display:inline-block;background:rgba(255,204,102,.14);color:var(--gold);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}
-  .tag.ok{background:rgba(90,208,138,.14);color:var(--ok)}
-  .muted{color:var(--muted)}
+  .btn.sm{width:auto;padding:8px 11px;font-size:12px;border-radius:10px}
+  .btn.ghost{background:rgba(255,42,75,.12);color:#ffb3bf;border:1px solid rgba(255,42,75,.35)}
+  .btn.gold{background:linear-gradient(135deg,#ffcc66,#d97706);color:#1a0d00}
+  .btn.ok{background:rgba(74,222,128,.14);color:var(--ok);border:1px solid rgba(74,222,128,.35)}
+  .btn.err{background:rgba(255,107,122,.14);color:var(--err);border:1px solid rgba(255,107,122,.35)}
+  .item{background:rgba(10,3,5,.75);border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-top:8px;font-size:13px}
+  .pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(255,204,102,.15);color:var(--gold)}
+  .pill.ok{background:rgba(74,222,128,.15);color:var(--ok)}
+  .pill.err{background:rgba(255,107,122,.15);color:var(--err)}
+  .check{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);cursor:pointer}
+  .check input{width:16px;height:16px;margin:0;accent-color:var(--primary)}
   .hidden{display:none!important}
-  .bottom{position:fixed;left:0;right:0;bottom:0;background:rgba(16,7,10,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:20}
-  .bottom-inner{max-width:520px;margin:0 auto;display:flex;justify-content:space-around;gap:4px}
-  .nav-btn{border:0;background:transparent;color:var(--muted);font-size:10px;font-weight:600;padding:6px 4px;min-width:58px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
-  .nav-btn span{font-size:19px;line-height:1}
+  .toast{
+    position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;max-width:92vw;
+    background:#280810;border:1px solid var(--primary);border-radius:12px;padding:10px 14px;
+    font-size:13px;box-shadow:0 10px 28px rgba(0,0,0,.55);
+  }
+  .toast.err{border-color:var(--err);color:#ffc7ce}
+  .bottom{
+    position:fixed;left:0;right:0;bottom:0;background:rgba(14,4,7,.95);
+    backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    padding:7px 8px calc(7px + env(safe-area-inset-bottom));z-index:20;
+  }
+  .bottom-inner{max-width:500px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .nav-btn{
+    border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;
+    padding:5px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;
+  }
+  .nav-btn span{font-size:18px;line-height:1}
   .nav-btn.on{color:var(--primary)}
-  .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;max-width:90vw;background:#2a1118;border:1px solid var(--primary);border-radius:14px;padding:10px 14px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-  .toast.err{border-color:var(--err);color:#ffc7c8}
-  .linkbox{word-break:break-all;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:9px;font-size:11px;color:var(--primary);margin-top:8px}
-  .level{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:14px;background:rgba(20,8,12,.78);border:1px solid var(--line);padding:10px 12px;margin-bottom:8px;cursor:pointer}
-  .level.on{border-color:var(--gold);background:rgba(255,204,102,.1)}
-  .stock-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-  .stock-item{display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(20,8,12,.78);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px}
-  .stock-item .price{color:var(--gold);font-weight:800;white-space:nowrap}
-  .balance-bar{position:sticky;top:8px;z-index:15;margin:10px 0 0;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(74,24,34,.96),rgba(28,14,18,.96));border:1px solid rgba(227,93,106,.35);box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 0 1px rgba(255,204,102,.06) inset;backdrop-filter:blur(10px)}
-  .bal-left{display:flex;flex-direction:column;gap:2px;min-width:0}
-  .bal-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#e8b7be;font-weight:800}
-  .bal-value{font-size:24px;line-height:1;font-weight:900;color:var(--gold);text-shadow:0 2px 18px rgba(255,204,102,.18);white-space:nowrap}
-  .bal-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .bal-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-  .vamp-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;background:rgba(143,29,44,.28);border:1px solid rgba(227,93,106,.35);color:#ffd7dc;font-size:11px;font-weight:700}
-  .premium-card{background:
-    radial-gradient(circle at 90% 10%,rgba(255,204,102,.18),transparent 35%),
-    linear-gradient(135deg,#2a0f16 0%,#3a121a 40%,#1a0d12 100%);
-    border:1px solid rgba(255,204,102,.28);box-shadow:0 14px 30px rgba(0,0,0,.35)}
-  .premium-card h3{color:#ffe3a3}
-  .premium-price{font-size:28px;font-weight:900;color:var(--gold);margin:6px 0 2px}
-  .premium-perks{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-  .premium-perks li{font-size:12px;color:#f2dfe2;display:flex;gap:8px}
-  .premium-perks li b{color:#ff9aa6}
-  .btn.blood{background:linear-gradient(135deg,#d94a5a,#8f1d2c);color:#fff;border:1px solid rgba(255,140,150,.25);box-shadow:0 8px 20px rgba(143,29,44,.35)}
-  .login-error{background:rgba(255,107,122,.12);color:#ffb8c1;border:1px solid rgba(255,107,122,.35);border-radius:12px;padding:10px 12px;font-size:12px;margin:10px 0 0;display:none}
-  .login-error.show{display:block}
-  .muted-link{color:#f0a3ab}
 </style>
 </head>
 <body>
 <div id="toast" class="toast hidden"></div>
+
 <div class="app">
   <div class="hero">
-    <div class="hero-top"><span class="kicker"><img class="brand-ico" src="damongram.png" alt="DamonGram">DAMONGRAM / OWNER STUDIO</span><span class="live" id="rolePill">● LIVE</span></div>
-    <h1>Панель владельца DamonGram</h1>
-    <p class="sub">🩸 Вампирский контроль: помощник, дропы, админки и ZIP-паки Telegram</p>
-    <div class="field" style="margin-bottom:8px">
-      <label>👤 Юзер / номер, с которым работаем</label>
-      <div class="row" style="margin:0;flex-wrap:nowrap">
-        <input id="globalTarget" placeholder="@username, +7999… или User ID" style="flex:1">
-        <button class="btn sm ghost" id="btnFind" style="flex:0 0 auto">Найти</button>
+    <div class="hero-top">
+      <div class="brand">
+        <img src="damongram.png" alt="DamonGram">
+        <div>
+          <div class="kicker">The Vampire Diaries · Control</div>
+          <h1>DamonGram Owner</h1>
+        </div>
       </div>
+      <span class="live" id="rolePill">● Вход</span>
     </div>
-    <div id="foundUser" class="item hidden" style="margin:0 0 10px"></div>
-    <div class="chips" id="chips"></div>
-  </div>
-  <div class="balance-bar" id="balanceBar">
-    <div class="bal-left">
-      <div class="bal-label">Баланс владельца</div>
-      <div class="bal-value" id="balanceValue">— ★</div>
-      <div class="bal-sub" id="balanceSub">Войдите, чтобы увидеть баланс и статус</div>
+    <div class="bal-row hidden" id="headerStats">
+      <div>
+        <div class="bal-sub" id="ownerWho">—</div>
+        <div class="bal-val" id="ownerStars">0 ★</div>
+      </div>
+      <span class="pill ok" id="ownerStatus">Online</span>
     </div>
-    <div class="bal-actions">
-      <span class="vamp-pill" id="premiumPill">🩸 Premium: —</span>
+    <div class="tabs hidden" id="topTabs">
+      <button class="tab on" data-tab="users">⚡ Игроки</button>
+      <button class="tab" data-tab="gifts">🎁 Подарки</button>
+      <button class="tab" data-tab="admins">🛡️ Админы</button>
+      <button class="tab" data-tab="server">⚙️ Сервер</button>
     </div>
   </div>
 
-  <!-- LOGIN -->
-  <section id="loginView" style="margin-top:14px">
+  <!-- ВХОД -->
+  <section id="loginView">
     <div class="card">
-      <h3>👑 Вход в OWNER Studio</h3>
-      <p class="hint">Панель работает на том же HTTPS-адресе, что API, статика и WebSocket.</p>
-      <label>Имя владельца (OWNER_USERNAME)</label>
+      <h2>🩸 Вход для владельца</h2>
+      <p class="hint">Введите логин и пароль из настроек Render (OWNER_USERNAME / OWNER_PASSWORD).</p>
+      <label>Логин владельца</label>
       <input id="loginUser" placeholder="owner" autocomplete="username">
-      <label>Пароль владельца (OWNER_PASSWORD)</label>
-      <input id="loginPass" type="password" placeholder="Введите пароль OWNER" autocomplete="current-password">
-      <div class="row"><button class="btn blood" id="btnLogin">Войти как Owner</button></div>
-      <div id="loginError" class="login-error"></div>
-      <p class="hint" style="margin:12px 0 0">Или вставьте персональный токен админа L1–L4:</p>
-      <input id="loginToken" placeholder="Токен админки">
-      <div class="row"><button class="btn ghost sm" id="btnLoginToken">Войти по токену</button></div>
-      <p class="hint" style="margin:12px 0 0">Если вход не проходит: проверьте <span class="muted-link">OWNER_USERNAME / OWNER_PASSWORD</span> на сервере и откройте панель по HTTPS-адресу туннеля.</p>
+      <label>Пароль</label>
+      <input id="loginPass" type="password" placeholder="Пароль" autocomplete="current-password">
+      <div class="row"><button class="btn" id="btnLogin">Войти в панель</button></div>
+      <div id="loginErr" class="item hidden" style="color:var(--err);border-color:var(--err)"></div>
     </div>
   </section>
 
+  <!-- ОСНОВНАЯ ПАНЕЛЬ -->
   <div id="appView" class="hidden">
-    <div class="sec-title">
-      <div class="sec-mark" id="secMark">✦</div>
-      <div><h2 id="secTitle">Помощник</h2><p id="secSub">Спросите своими словами — помогу и заполню форму</p></div>
-    </div>
 
-    <!-- ASSISTANT -->
-    <section id="view-assistant">
+    <!-- 1. ИГРОКИ -->
+    <section id="tab-users">
       <div class="card">
-        <div class="bot-head">
-          <div class="bot-ico">🤖</div>
-          <div><h3>OWNER-помощник</h3><p class="hint" style="margin:2px 0 0">Понимает задачи своими словами и готовит формы</p></div>
+        <h2>🔍 Выбрать игрока</h2>
+        <p class="hint">Напишите @username или номер — можно сразу выдать Stars, Premium, подарок или бан.</p>
+        <div class="row" style="margin-top:0;flex-wrap:nowrap">
+          <input id="userQuery" placeholder="@username или +1...">
+          <button class="btn sm" id="btnSearchUser" style="flex:0 0 auto">Найти</button>
         </div>
-        <p class="hint" style="margin:10px 0 0">Работает офлайн: подсказывает шаги и подставляет поля, но ничего не публикует без вашей кнопки.</p>
+        <div id="userResults"></div>
       </div>
+
       <div class="card">
-        <h3>Попробуйте спросить</h3>
-        <div class="examples" id="examples"></div>
-      </div>
-      <div class="card">
-        <div class="chat" id="chat"></div>
-        <div class="composer">
-          <textarea id="chatInput" rows="1" placeholder="Например: выпустить 100 штук за 1000 звёзд"></textarea>
-          <button class="send" id="btnSend">➤</button>
+        <h2>⚡ Быстрые действия</h2>
+        <label>Кому (@username)</label>
+        <input id="targetUser" placeholder="@username">
+
+        <label>Выдать Stars</label>
+        <div class="row" style="margin-top:4px">
+          <button class="btn sm gold" onclick="quickStars(100)">+100 ★</button>
+          <button class="btn sm gold" onclick="quickStars(1000)">+1 000 ★</button>
+          <button class="btn sm gold" onclick="quickStars(5000)">+5 000 ★</button>
+        </div>
+        <div class="row" style="flex-wrap:nowrap">
+          <input id="customStars" type="number" min="1" placeholder="Своё число ★">
+          <button class="btn sm" id="btnGiveStars" style="flex:0 0 auto">Выдать ★</button>
+        </div>
+
+        <label>Выдать Vampire Premium</label>
+        <div class="row" style="margin-top:4px">
+          <button class="btn sm ghost" onclick="quickPremium(30)">30 дн.</button>
+          <button class="btn sm ghost" onclick="quickPremium(90)">90 дн.</button>
+          <button class="btn sm ghost" onclick="quickPremium(365)">1 год</button>
+        </div>
+
+        <label>Подарить подарок из каталога</label>
+        <div class="row" style="margin-top:4px;flex-wrap:nowrap">
+          <select id="giftSelect"><option value="">Загрузка подарков…</option></select>
+          <button class="btn sm ghost" id="btnGiveGift" style="flex:0 0 auto">Подарить</button>
+        </div>
+
+        <label>Блокировка</label>
+        <div class="row" style="margin-top:4px">
+          <button class="btn sm err" id="btnBan">🚫 Забанить</button>
+          <button class="btn sm ok" id="btnUnban">✅ Разбанить</button>
         </div>
       </div>
     </section>
 
-    <!-- DROPS -->
-    <section id="view-drops" class="hidden">
+    <!-- 2. ПОДАРКИ -->
+    <section id="tab-gifts" class="hidden">
       <div class="card">
-        <h3>🧸 Стоковые подарки — «Купить / Подарить»</h3>
-        <p class="hint">Только настоящие подарки Telegram с их оригинальными ценами и анимациями (не заготовленные шаблоны): Мишка 15★, Сердце 15★, Подарок 25★, Роза 25★, Ракета 200★ и другие. Их можно купить и подарить друзьям в приложении.</p>
-        <div class="stock-grid" id="stockGrid"></div>
-        <div class="row">
-          <button class="btn ok" id="btnEnableStockTop">✓ Включить стоковые подарки</button>
-          <button class="btn gold" id="btnResetStockTop">🧹 Удали все и оставь настоящие стоковые</button>
+        <h2>🎁 Каталог подарков <span class="pill" id="giftsCount">0</span></h2>
+        <p class="hint">Нажмите кнопку ниже, чтобы загрузить или обновить стандартные подарки на сервере.</p>
+        <div class="row" style="margin-top:0">
+          <button class="btn ok sm" id="btnSeedGifts">🌱 Импортировать каталог</button>
+          <button class="btn ghost sm" id="btnReloadGifts">↻ Обновить</button>
         </div>
-      </div>
-      <div class="card">
-        <div class="banner hidden" id="dropBanner"></div>
-        <h3>🎁 Создать свой дроп с тиражом</h3>
-        <p class="hint">Например: 100 штук по 1000 ★. Помощник уже умеет заполнять эту форму.</p>
-        <div class="field"><label>Название (например: Black Plush Pepe)</label><input id="dropTitle" placeholder="Название подарка"></div>
-        <div class="grid2">
-          <div class="field"><label>Цена в Stars</label><input id="dropStars" type="number" min="1" value="100"></div>
-          <div class="field"><label>Конверт в Stars</label><input id="dropConvert" type="number" min="1" value="80"></div>
-        </div>
-        <div class="grid2">
-          <div class="field"><label>Тираж (шт., 0 = ∞)</label><input id="dropSupply" type="number" min="0" value="30"></div>
-          <div class="field"><label>Лимит на юзера (0 = ∞)</label><input id="dropPerUser" type="number" min="0" value="0"></div>
-        </div>
-        <div class="field"><label>Скин из базы Telegram (автоподбор по названию)</label>
-          <input id="dropTemplateSearch" placeholder="Plush Pepe, Bear, Durov, Ring…" oninput="filterTemplates()">
-          <select id="dropTemplateSlug" style="margin-top:6px"><option value="">— Загрузка шаблонов Telegram… —</option></select>
-        </div>
-        <label class="check"><input id="dropBlack" type="checkbox" checked> Добавить NFT-улучшение, крафт и Black-модели</label>
-        <label class="check"><input id="dropEnabled" type="checkbox" checked> Сразу опубликовать в каталоге (дроп ON)</label>
-        <button class="btn gold" id="btnCreateDrop">🚀 Выпустить дроп подарка</button>
-      </div>
-      <div class="card">
-        <h3>✨ Каталог подарков <span class="tag" id="giftsCount">—</span></h3>
-        <input id="giftFilter" placeholder="Поиск по каталогу" oninput="renderGifts()">
-        <div id="giftsList" style="margin-top:10px;max-height:360px;overflow:auto"></div>
+        <input id="giftFilter" placeholder="Фильтр по названию..." style="margin-top:10px" oninput="renderGifts()">
+        <div id="giftsList" style="max-height:420px;overflow:auto"></div>
       </div>
     </section>
 
-    <!-- GRANT -->
-    <section id="view-grant" class="hidden">
+    <!-- 3. АДМИНЫ -->
+    <section id="tab-admins" class="hidden">
       <div class="card">
-        <h3>⚡ Выдача пользователю</h3>
-        <p class="hint">Цель берётся из поля «Юзер / номер» сверху — можно писать @username, телефон или ID.</p>
-        <div class="field"><label>Цель</label><input id="grantTarget" placeholder="@username, +7999… или ID"></div>
-        <div class="field"><label>Причина (в аудит)</label><input id="grantReason" placeholder="Например: бонус за активность"></div>
-        <div class="grid2">
-          <div class="field"><label>Количество Stars</label><input id="grantStars" type="number" min="1" placeholder="500"></div>
-          <div class="field"><label>Premium (месяцев)</label><input id="grantMonths" type="number" min="1" placeholder="3"></div>
-        </div>
-        <div class="row">
-          <button class="btn blood" id="btnGrantStars">⭐ Начислить Stars</button>
-          <button class="btn purple" id="btnGrantPremium">💎 Выдать Premium</button>
-        </div>
-
-        <div class="card premium-card" style="margin-top:12px;margin-bottom:0">
-          <h3>🩸 Vampire Premium</h3>
-          <p class="hint">Тёмный апгрейд для панели: статус владельца, быстрые действия и кровавый стиль.</p>
-          <div class="premium-price">299 ★ <span style="font-size:13px;color:#f2d4a6;font-weight:700">/ 30 дней</span></div>
-          <ul class="premium-perks">
-            <li><b>✦</b><span>VIP-статус и вампирская тема панели</span></li>
-            <li><b>✦</b><span>Быстрая выдача Premium/Stars пользователям</span></li>
-            <li><b>✦</b><span>Контроль витрины, дропов и ролей из одного места</span></li>
-          </ul>
-          <div class="row">
-            <button class="btn blood sm" id="btnPremiumPreset">Поставить 30 дней</button>
-            <button class="btn ghost sm" id="btnPremiumSelf">Цель = мой @username</button>
-          </div>
-        </div>
-
-        <div class="row">
-          <button class="btn ok sm" id="btnVerify">✅ Галочка</button>
-          <button class="btn ghost sm" id="btnUnverify">Снять галочку</button>
-          <button class="btn sm" style="background:rgba(255,89,90,.14);color:var(--err);border:1px solid rgba(255,89,90,.35)" id="btnFreeze">❄️ Бан</button>
-          <button class="btn ok sm" id="btnUnfreeze">🔓 Разбан</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ADMINS -->
-    <section id="view-admins" class="hidden">
-      <div class="card">
-        <h3>🛡️ Выдать админку L1–L4 + ссылка на бота</h3>
-        <p class="hint">Введите юзернейм или номер — создадим персональную ссылку на Admin-бота и Web-панель.</p>
-        <div class="field"><label>Кому (@username, телефон или ID)</label><input id="adminTarget" placeholder="@username или +7999…"></div>
-        <div class="field"><label>Уровень</label><div id="levelPicker"></div></div>
-        <div class="grid2">
-          <div class="field"><label>Срок (дней, 0 = бессрочно)</label><input id="adminDays" type="number" min="0" value="0"></div>
-          <div class="field"><label>Заметка</label><input id="adminNote" placeholder="Например: партнёр"></div>
-        </div>
-        <button class="btn gold" id="btnGrantAdmin">➕ Выдать админку и создать ссылку</button>
-        <div id="adminLinks" class="hidden" style="margin-top:12px">
-          <div class="banner">✓ Админка выдана. Отправьте ссылку пользователю:</div>
-          <div class="linkbox" id="botLinkBox"></div>
-          <div class="linkbox" id="webLinkBox"></div>
-          <div class="row"><button class="btn ok sm" id="btnCopyInvite">📋 Скопировать готовое сообщение</button></div>
+        <h2>🛡️ Назначить администратора</h2>
+        <p class="hint">Админ сможет выдавать Stars, подарки и банить по заданным правам.</p>
+        <div class="row" style="margin-top:0;flex-wrap:nowrap">
+          <input id="adminTarget" placeholder="@username">
+          <button class="btn sm gold" id="btnMakeAdmin" style="flex:0 0 auto">Назначить</button>
         </div>
       </div>
       <div class="card">
-        <h3>Активные администраторы <span class="tag" id="adminsCount">—</span></h3>
+        <h2>Список админов <span class="pill" id="adminsCount">0</span></h2>
         <div id="adminsList"></div>
       </div>
     </section>
 
-    <!-- ZIP PACKS -->
-    <section id="view-packs" class="hidden">
+    <!-- 4. СЕРВЕР -->
+    <section id="tab-server" class="hidden">
       <div class="card">
-        <h3>📦 Перенести подарки из Telegram</h3>
-        <p class="hint">Скачайте ZIP с полной базой Telegram-подарков, загрузите со телефона или импортируйте готовый пак — всё попадёт в этот же сервер.</p>
-        <a class="btn gold" style="display:block;text-decoration:none;text-align:center" href="/packs/telegram-full-upgradeable.zip" download>📥 Скачать ZIP: все Telegram-подарки</a>
-        <div class="row">
-          <a class="btn ghost sm" style="text-decoration:none" href="/packs/telegram-stock-11.zip" download>📥 Сток 11 шт. (ZIP)</a>
-          <button class="btn ok sm" id="btnEnableStock">🧸 Включить сток: Мишка, Сердце, Роза, Ракета</button>
+        <h2>📡 Статус сервера и бота</h2>
+        <div id="serverStatusBox" class="item">Загрузка…</div>
+      </div>
+      <div class="card">
+        <h2>💎 Настройки экономики</h2>
+        <div class="grid2">
+          <div><label>Бонус при старте (★)</label><input id="setBonus" type="number" min="0"></div>
+          <div><label>Цена Premium (★)</label><input id="setPremPrice" type="number" min="1"></div>
+          <div><label>Срок Premium (дней)</label><input id="setPremDays" type="number" min="1"></div>
+          <div><label>Комиссия маркета (%)</label><input id="setFee" type="number" min="0" max="50"></div>
         </div>
+        <div class="row"><button class="btn" id="btnSaveSettings">Сохранить настройки</button></div>
       </div>
       <div class="card">
-        <h3>⬆️ Загрузить ZIP и импортировать</h3>
-        <label>Выберите .zip пак подарков с телефона</label>
-        <input id="packZipFile" type="file" accept=".zip,application/zip">
-        <div class="row"><button class="btn" id="btnUploadZip">Загрузить и импортировать ZIP</button></div>
-      </div>
-      <div class="card">
-        <h3>🚀 Готовые паки на сервере</h3>
-        <div id="localPacks"></div>
-        <div class="row"><button class="btn ghost sm" id="btnImportAll">Импортировать все готовые паки</button></div>
-      </div>
-    </section>
-
-    <!-- USERS -->
-    <section id="view-users" class="hidden">
-      <div class="card">
-        <h3>👥 Поиск по юзеру или номеру</h3>
-        <input id="searchQuery" placeholder="@username, +7999… или User ID">
-        <div class="row"><button class="btn sm" id="btnSearchUsers">Найти</button></div>
-        <div id="usersList" style="margin-top:10px"></div>
-      </div>
-    </section>
-
-    <!-- MORE -->
-    <section id="view-more" class="hidden">
-      <div class="card">
-        <h3>📊 Статистика <button class="btn ghost sm" id="btnRefresh">↻</button></h3>
-        <div class="grid2" id="statsBox"><div class="item">Загрузка…</div></div>
-      </div>
-      <div class="card">
-        <h3>🤖 Боты и сервисы</h3>
-        <div id="botsBox" class="muted">—</div>
-        <div class="row"><button class="btn ghost sm" id="btnRestartBots">Перезапустить ботов</button></div>
-      </div>
-      <div class="card">
-        <h3>📜 Последние действия</h3>
+        <h2>📜 Последние действия</h2>
         <div id="auditList"></div>
       </div>
-      <div class="card"><button class="btn ghost" id="btnLogout">Выйти</button></div>
+      <div class="card">
+        <button class="btn ghost" id="btnLogout">Выйти из аккаунта</button>
+      </div>
     </section>
+
   </div>
 </div>
 
-<nav class="bottom hidden" id="bottomNav"><div class="bottom-inner" id="bottomInner"></div></nav>
+<nav class="bottom hidden" id="bottomNav">
+  <div class="bottom-inner">
+    <button class="nav-btn on" data-tab="users"><span>⚡</span>Игроки</button>
+    <button class="nav-btn" data-tab="gifts"><span>🎁</span>Подарки</button>
+    <button class="nav-btn" data-tab="admins"><span>🛡️</span>Админы</button>
+    <button class="nav-btn" data-tab="server"><span>⚙️</span>Сервер</button>
+  </div>
+</nav>
 
 <script>
-const $ = (id) => document.getElementById(id);
-const SECTIONS = [
-  ['Помощник','✦','Спросите своими словами — помогу и заполню форму','assistant'],
-  ['Дропы','🎁','Тираж, цена в Stars и каталог подарков','drops'],
-  ['Выдача','⚡','Stars, Premium, галочка и бан','grant'],
-  ['Админы','🛡️','Роли L1–L4 и ссылки на бота','admins'],
-  ['ZIP-паки','📦','Перенести все подарки из Telegram','packs'],
-  ['Люди','👥','Поиск по юзернейму или номеру','users'],
-  ['Ещё','⚙️','Статистика, боты и аудит','more'],
-];
-const BOTTOM = ['assistant','drops','grant','admins','packs'];
-const BOTTOM_ICON = {assistant:'🤖',drops:'🎁',grant:'⚡',admins:'🛡️',packs:'📦'};
-const EXAMPLES = [
-  'Удали все подарки и добавь в стоковые',
-  'Я хочу фризнуть этого юзернейма',
-  'Включи Мишку, Сердце, Розу, Подарок, Ракету',
-  'Выпусти 30 штук ПП за 2000 звёзд',
-];
-const STOCK_GIFTS = [
-  ['🧸 Мишка (Teddy Bear)', '15 ★'],
-  ['❤️ Сердце (Love Heart)', '15 ★'],
-  ['🎁 Подарок (Gift Box)', '25 ★'],
-  ['🌹 Роза (Red Rose)', '25 ★'],
-  ['🎂 Торт (Birthday Cake)', '50 ★'],
-  ['💐 Букет (Bouquet)', '50 ★'],
-  ['🍾 Шампанское', '50 ★'],
-  ['🧸 Футбольный мишка', '50 ★'],
-  ['💍 Кольцо (Diamond Ring)', '100 ★'],
-  ['💎 Самоцвет (Gem)', '100 ★'],
-  ['🏆 Кубок (Trophy)', '100 ★'],
-  ['🚀 Ракета (Stellar Rocket)', '200 ★'],
-];
-let current = 0, session = null, allGifts = [], templates = [], localPacks = [], selectedLevel = 1, lastInvite = null, toastTimer = null;
+const $ = id => document.getElementById(id);
+const TOKEN_KEY = 'damongram-owner-token';
+let allGifts = [];
+let toastTimer = null;
 
-function toast(msg, isErr){
-  const t=$('toast'); t.textContent=msg; t.className='toast'+(isErr?' err':'');
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.add('hidden'),3600);
+function toast(msg, isErr) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
 }
-function banner(el, msg, isErr){
-  el.textContent=msg; el.className='banner'+(isErr?' err':''); el.classList.remove('hidden');
-}
-function showLoginError(msg){
-  const el=$('loginError'); if(!el) return;
-  el.textContent=msg||''; el.classList.toggle('show', !!msg);
-}
-function fmtStars(v){
-  const n=Number(v||0); return n.toLocaleString('ru-RU')+' ★';
-}
-function renderBalance(user){
-  const value=$('balanceValue'); const sub=$('balanceSub'); const pill=$('premiumPill');
-  if(!user){ value.textContent='— ★'; sub.textContent='Войдите, чтобы увидеть баланс и статус'; pill.textContent='🩸 Premium: —'; return; }
-  value.textContent=fmtStars(user.stars ?? user.starsBalance ?? 0);
-  const who = user.username ? ('@'+user.username) : (user.displayName || 'OWNER');
-  const role = String(user.role||'').toUpperCase();
-  sub.textContent = who + (role ? ' · '+role : '');
-  const until = user.premiumUntil || user.premium_until || user.premiumUntilIso;
-  if(until){
-    const d=new Date(until);
-    const ok=!isNaN(d.getTime()) && d.getTime()>Date.now();
-    pill.textContent = ok ? ('🩸 Premium до '+d.toLocaleDateString('ru-RU')) : '🩸 Premium: нет';
-    pill.style.opacity = ok ? '1' : '.8';
-  } else {
-    pill.textContent = (user.isPremium ? '🩸 Premium активен' : '🩸 Premium: нет');
-  }
-}
-async function api(path, body, method){
-  const tokenKey='focusgram-owner-token';
-  let token='';try{token=sessionStorage.getItem(tokenKey)||'';}catch{}
-  const request=async(url, payload, verb)=>{
-    const headers={'Accept':'application/json'};
-    if(token)headers.Authorization='Bearer '+token;
-    const opts={method:verb||((payload===undefined)?'GET':'POST'),headers};
-    if(payload!==undefined){headers['Content-Type']='application/json';opts.body=JSON.stringify(payload);}
-    let res,text='',data={};
-    try{
-      res=await fetch(url,opts);
-      text=await res.text();
-      try{data=text?JSON.parse(text):{};}catch{data={message:text};}
-    }catch(e){
-      throw new Error('Сервер недоступен. Проверьте HTTPS-туннель и что сервер запущен.');
-    }
-    if(!res.ok){
-      if(res.status===401){try{sessionStorage.removeItem(tokenKey);}catch{}token='';}
-      const msg = data.error || data.message || ('HTTP '+res.status);
-      throw new Error(msg);
-    }
-    return data;
-  };
-  const cleanTarget=v=>String(v||'').trim().replace(/^@/,'');
-  if(path==='/login'){
-    if(body?.token){token=String(body.token).trim();try{sessionStorage.setItem(tokenKey,token);}catch{};return api('/session');}
-    const username = (body?.username||$('loginUser')?.value||'').trim();
-    const password = body?.password||$('loginPass')?.value||'';
-    if(!username || !password) throw new Error('Введите OWNER_USERNAME и пароль');
-    const data=await request('/api/auth/login',{username,password,deviceInfo:'OWNER Studio'});
-    token=data.token;try{sessionStorage.setItem(tokenKey,token);}catch{}
-    return api('/session');
-  }
-  if(path==='/session'){
-    const user=await request('/api/me');
-    return {...user,role:String(user.role||'').toLowerCase(),botsStatus:{api:'ok'}};
-  }
-  if(path==='/me') return request('/api/me');
-  if(path==='/logout')return request('/api/auth/logout',{},'POST');
-  if(path.startsWith('/accounts')){
-    const q=path.split('?')[1]||'';const rows=await request('/api/owner/users?'+q.replace(/^q=/,'query='));
-    return rows.map(u=>({...u,first_name:u.displayName,last_name:'',phone:(u.numbers||[])[0]}));
-  }
-  if(path==='/gifts'){
-    const rows=await request('/api/catalog/gifts');
-    return rows.map(g=>({...g,title:g.name,stars:g.priceStars,availability_total:g.supplyLimit==null?null:Math.max(0,g.supplyLimit-g.minted),enabled:g.isActive}));
-  }
-  if(path==='/telegram-templates')return {templates:[]};
-  if(path==='/gift-packs/local')return {packs:[]};
-  if(path==='/levels')return {levels:{1:{level:1,name:'Старт',daily_stars_limit:2000,price_rub:199},2:{level:2,name:'Бизнес',daily_stars_limit:5000,price_rub:499},3:{level:3,name:'Профи',daily_stars_limit:10000,price_rub:999},4:{level:4,name:'Максимум',daily_stars_limit:25000,price_rub:1999}}};
-  if(path==='/dashboard')return request('/api/system/status');
-  if(path==='/audit')return request('/api/owner/audit');
-  if(path==='/admins' && (!method || method==='GET'))return request('/api/owner/admins');
-  if(path==='/admins' && method==='POST'){
-    return request('/api/owner/users/role',{username:cleanTarget(body?.target),role:'ADMIN'},'POST');
-  }
-  if(path==='/grant-stars')return request('/api/owner/grant/stars',{username:cleanTarget(body?.target),amount:Number(body?.amount||0)},'POST');
-  if(path==='/grant-premium')return request('/api/owner/grant/premium',{username:cleanTarget(body?.target),days:Number(body?.months||0)*30},'POST');
-  if(path==='/set-frozen')return request('/api/owner/users/ban',{username:cleanTarget(body?.target),banned:Boolean(body?.frozen),reason:body?.reason||null},'POST');
-  if(path==='/set-verified')throw new Error('В backend DamonGram нет отдельного поля verified');
-  if(path==='/gift-drop/enable-stock' || path==='/gift-drop/reset-to-stock')return request('/api/owner/catalog/seed',{},'POST');
-  if(path==='/bots/restart')return request('/api/system/status');
-  throw new Error('Операция пока не подключена к API: '+path);
-}
-let lastTarget='';
-try{lastTarget=localStorage.getItem('ownerStudioTarget')||'';}catch{}
-function syncTarget(v){
-  lastTarget=String(v||'').trim();
-  try{localStorage.setItem('ownerStudioTarget',lastTarget);}catch{}
-  $('globalTarget').value=lastTarget;
-  ['grantTarget','adminTarget','searchQuery'].forEach(id=>{if($(id))$(id).value=lastTarget;});
-}
-$('globalTarget').addEventListener('input',e=>syncTarget(e.target.value));
-['grantTarget','adminTarget','searchQuery'].forEach(id=>$(id).addEventListener('input',e=>{
-  if(e.target.value!==$('globalTarget').value) $('globalTarget').value=e.target.value;
-}));
 
-function showSection(i){
-  current=i;
-  [...$('chips').children].forEach((c,k)=>c.classList.toggle('on',k===i));
-  $('secMark').textContent=SECTIONS[i][1];
-  $('secTitle').textContent=SECTIONS[i][0];
-  $('secSub').textContent=SECTIONS[i][2];
-  SECTIONS.forEach((s,k)=>$('view-'+s[3]).classList.toggle('hidden',k!==i));
-  [...$('bottomInner').children].forEach(b=>b.classList.toggle('on',b.dataset.view===SECTIONS[i][3]));
-  if(SECTIONS[i][3]==='drops'&&!allGifts.length) loadGifts();
-  if(SECTIONS[i][3]==='admins'){loadLevels();loadAdmins();}
-  if(SECTIONS[i][3]==='packs'){loadLocalPacks();loadTemplates();}
-  if(SECTIONS[i][3]==='more')loadMore();
+function getToken() {
+  try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
 }
-function goto(name){const i=SECTIONS.findIndex(s=>s[3]===name);if(i>=0)showSection(i);}
+function setToken(v) {
+  try { v ? sessionStorage.setItem(TOKEN_KEY, v) : sessionStorage.removeItem(TOKEN_KEY); } catch {}
+}
 
-SECTIONS.forEach(([title,mark],i)=>{
-  const el=document.createElement('div');el.className='chip'+(i===0?' on':'');
-  el.innerHTML=`<span class="m">${mark}</span><span>${title}</span>`;
-  el.onclick=()=>showSection(i);$('chips').appendChild(el);
-});
-BOTTOM.forEach(name=>{
-  const i=SECTIONS.findIndex(s=>s[3]===name);
-  const b=document.createElement('button');b.className='nav-btn'+(i===0?' on':'');
-  b.dataset.view=name;b.innerHTML=`<span>${BOTTOM_ICON[name]}</span>${SECTIONS[i][0]}`;
-  b.onclick=()=>goto(name);$('bottomInner').appendChild(b);
+async function req(url, body, method) {
+  const headers = { 'Accept': 'application/json' };
+  const token = getToken();
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const opts = { method: method || (body !== undefined ? 'POST' : 'GET'), headers };
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  }
+  const res = await fetch(url, opts);
+  const txt = await res.text();
+  let data = {};
+  try { data = txt ? JSON.parse(txt) : {}; } catch { data = { message: txt }; }
+  if (!res.ok) {
+    if (res.status === 401) setToken('');
+    throw new Error(data.message || data.error || ('HTTP ' + res.status));
+  }
+  return data;
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function cleanUser(v) {
+  return String(v || '').trim().replace(/^@/, '');
+}
+
+function switchTab(name) {
+  ['users','gifts','admins','server'].forEach(t => {
+    $('tab-' + t).classList.toggle('hidden', t !== name);
+  });
+  document.querySelectorAll('[data-tab]').forEach(el => {
+    el.classList.toggle('on', el.dataset.tab === name);
+  });
+  if (name === 'gifts') loadGifts();
+  if (name === 'admins') loadAdmins();
+  if (name === 'server') loadServerTab();
+}
+document.querySelectorAll('[data-tab]').forEach(el => {
+  el.onclick = () => switchTab(el.dataset.tab);
 });
 
-/* ---------- Auth ---------- */
-async function checkSession(){
-  try{
-    session=await api('/session');
-    if(session.role){enterApp();return;}
-  }catch(e){
-    // no active session: show login without scary toast
-    renderBalance(null);
+async function enterApp() {
+  const me = await req('/api/me');
+  if (String(me.role).toUpperCase() !== 'OWNER') {
+    throw new Error('Этот аккаунт не является OWNER (роль: ' + me.role + ')');
   }
-  $('loginView').classList.remove('hidden');$('appView').classList.add('hidden');$('bottomNav').classList.add('hidden');
+  $('loginView').classList.add('hidden');
+  $('appView').classList.remove('hidden');
+  $('headerStats').classList.remove('hidden');
+  $('topTabs').classList.remove('hidden');
+  $('bottomNav').classList.remove('hidden');
+  $('rolePill').textContent = '● OWNER';
+  $('ownerWho').textContent = '@' + me.username;
+  $('ownerStars').textContent = Number(me.stars || 0).toLocaleString('ru-RU') + ' ★';
+  loadGifts();
+  searchUsers('');
 }
-async function login(body){
-  const btn = body?.token ? $('btnLoginToken') : $('btnLogin');
-  const oldText = btn ? btn.textContent : '';
-  try{
-    if(btn){btn.disabled=true; btn.textContent='Входим…';}
-    showLoginError('');
-    session=await api('/login',body);
-    renderBalance(session);
-    toast('Добро пожаловать 👑');
-    enterApp();
-  }catch(e){
-    const msg = e?.message || 'Ошибка входа';
-    showLoginError(msg);
-    toast(msg,true);
-  }finally{
-    if(btn){btn.disabled=false; btn.textContent=oldText;}
-  }
-}
-function enterApp(){
-  $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('bottomNav').classList.remove('hidden');
-  $('rolePill').textContent=session.role==='owner'?'● OWNER LIVE':'● '+(session.level_badge||'ADMIN');
-  renderBalance(session);
-  showSection(0);loadGifts();loadTemplates();loadLocalPacks();refreshBalance();
-}
-async function refreshBalance(){
-  try{
-    const me = await api('/me');
-    session = {...(session||{}), ...me, role:String(me.role||session?.role||'').toLowerCase()};
-    renderBalance(session);
-  }catch(e){
-    // keep existing view; if token died, next action will handle it
-  }
-}
-$('btnLogin').onclick=()=>login({username:$('loginUser').value,password:$('loginPass').value});
-$('btnLoginToken').onclick=()=>login({token:$('loginToken').value});
-$('btnLogout').onclick=async()=>{try{await api('/logout',{});}catch{} session=null;renderBalance(null);checkSession();};
 
-/* ---------- Global user / number search ---------- */
-$('btnFind').onclick=async()=>{
-  const q=$('globalTarget').value.trim();if(!q)return toast('Введите @username, телефон или ID');
-  try{
-    const r=await api('/accounts?q='+encodeURIComponent(q));
-    const list=Array.isArray(r)?r:(r.accounts||r.users||r.items||[]);
-    if(!list.length)return toast('Никого не найдено',true);
-    const u=list[0];
-    const name=[u.first_name,u.last_name].filter(Boolean).join(' ')||u.username||('ID '+u.id);
-    $('foundUser').innerHTML=`<b>✓ ${escapeHtml(name)}</b> · @${escapeHtml(u.username||'—')} · ID ${u.id||'—'}${u.phone?' · '+escapeHtml(u.phone):''}`;
-    $('foundUser').classList.remove('hidden');
-    toast('Пользователь найден');
-    syncTarget(u.username?'@'+u.username:String(u.id));
-  }catch{}
+$('btnLogin').onclick = async () => {
+  const errBox = $('loginErr');
+  errBox.classList.add('hidden');
+  try {
+    const username = $('loginUser').value.trim();
+    const password = $('loginPass').value;
+    if (!username || !password) throw new Error('Введите логин и пароль');
+    const auth = await req('/api/auth/login', { username, password, deviceInfo: 'DamonGram Owner Web' });
+    setToken(auth.token);
+    await enterApp();
+    toast('Добро пожаловать в DamonGram Owner');
+  } catch (e) {
+    errBox.textContent = e.message;
+    errBox.classList.remove('hidden');
+  }
 };
 
-/* ---------- Assistant ---------- */
-const GREETING = {
-  text:'Привет! Я OWNER-помощник. Говорите как удобно — я пойму и сразу сделаю. Могу очистить витрину и оставить настоящие стоковые подарки Telegram, заморозить юзера, начислить звёзды, выдать админку или выпустить дроп.',
-  steps:['«Удали все подарки и добавь в стоковые» — уберу все самодельные ценники и оставлю оригинальные','«Я хочу фризнуть этого юзернейма» — заморожу сразу','«Выпусти 30 штук ПП за 2000 звёзд» — дроп запущу сразу'],
-};
-function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function resolveTarget(text){
-  const m=text.match(/@([a-z0-9_]{3,64})/i);
-  if(m)return '@'+m[1];
-  const phone=text.match(/\+?[0-9]{10,15}/);
-  if(phone)return phone[0];
-  const idm=text.match(/(?:user\s*id|айди|id|№)\s*[:#]?\s*(\d{2,15})/i);
-  if(idm)return idm[1];
-  const top=String($('globalTarget').value||'').trim();
-  if(top)return top;
-  if(lastTarget)return lastTarget;
-  return '';
-}
-function displayTarget(t){return escapeHtml(t||'—');}
-function reasonText(){return 'OWNER Studio · помощник';}
-function numberNear(text,keywords){
-  for(const kw of keywords){
-    let m=text.match(new RegExp('([0-9][0-9\\s.,]*)\\s*(?:[^a-zа-я0-9]{0,3}\\s*)?'+kw));
-    if(m){const n=Number(m[1].replace(/\D/g,''));if(n>0)return n;}
-    m=text.match(new RegExp(kw+'[^0-9]{0,20}([0-9][0-9\\s.,]*)'));
-    if(m){const n=Number(m[1].replace(/\D/g,''));if(n>0)return n;}
-  }
-  return null;
-}
-const WORD_NUMBERS = {
-  'одну':1,'один':1,'одна':1,'две':2,'два':2,'три':3,'трех':3,'третью':3,
-  'четыре':4,'пять':5,'десять':10,'пятнадцать':15,'двадцать':20,
-  'тридцать':30,'пятьдесят':50,'сто':100,'двести':200,'тысячу':1000,'тысяча':1000,
-};
-function wordNumber(text){
-  for(const [w,n] of Object.entries(WORD_NUMBERS)){
-    if(new RegExp('(^|[^а-яa-z])'+w+'([^а-яa-z]|$)').test(text))return n;
-  }
-  return null;
-}
-const SKIN_ALIASES = {
-  'пп':'plush_pepe','плюш пепе':'plush_pepe','plush pepe':'plush_pepe',
-  'мишка':'teddybear','мишку':'teddybear','медведь':'teddybear','teddy bear':'teddybear',
-  'роза':'redrose','розу':'redrose','red rose':'redrose','eternal rose':'eternalrose',
-  'дуров':'durovscap','дурова':'durovscap','durov cap':'durovscap',
-  'кольцо':'diamondring','diamond ring':'diamondring','снежный шар':'snowglobe',
-};
-function resolveSkin(text){
-  const low=text.toLowerCase().replace(/ё/g,'е');
-  let slug='';
-  for(const [alias,s] of Object.entries(SKIN_ALIASES)){
-    if(new RegExp('(^|[^a-zа-я])'+alias.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-zа-я]|$)').test(low)){slug=s;break;}
-  }
-  if(!slug)return {slug:'',title:''};
-  let title='';
-  const tpl=templates.find(t=>String(t.slug||t.template_slug||'').toLowerCase()===slug||String(t.title||t.name||'').toLowerCase().includes(slug.replace(/_/g,' ')));
-  if(tpl){title=tpl.title||tpl.name||slug.replace(/_/g,' ');slug=tpl.slug||tpl.template_slug||slug;}
-  else if(slug)title=slug.replace(/_/g,' ');
-  return {slug,title};
-}
-function saveForm(){
-  try{localStorage.setItem('ownerStudioDropForm',JSON.stringify({
-    title:$('dropTitle').value,stars:$('dropStars').value,convert:$('dropConvert').value,
-    supply:$('dropSupply').value,perUser:$('dropPerUser').value,template:$('dropTemplateSlug').value,
-    black:$('dropBlack').checked,enabled:$('dropEnabled').checked,
-  }));}catch{}
-}
-function restoreForm(){
-  try{
-    const f=JSON.parse(localStorage.getItem('ownerStudioDropForm')||'null');
-    if(!f)return;
-    if(f.title)$('dropTitle').value=f.title;
-    if(f.stars)$('dropStars').value=f.stars;
-    if(f.convert)$('dropConvert').value=f.convert;
-    if(f.supply)$('dropSupply').value=f.supply;
-    if(f.perUser)$('dropPerUser').value=f.perUser;
-    if(f.template)$('dropTemplateSlug').value=f.template;
-    if(typeof f.black==='boolean')$('dropBlack').checked=f.black;
-    if(typeof f.enabled==='boolean')$('dropEnabled').checked=f.enabled;
-  }catch{}
-}
-function understand(input){
-  const text=input.toLowerCase().replace(/ё/g,'е').replace(/стокв[ыи]/g,'стоков').trim();
-  const target=resolveTarget(text);
-  let supply=numberNear(text,['штук','шт','тираж','лимит','количеств']);
-  const wQty=wordNumber(text);
-  if(wQty!==null && !new RegExp('[0-9][0-9\\s.,]*\\s*(?:[^a-zа-я0-9]{0,3}\\s*)?(штук|шт|тираж|лимит)').test(text)) supply=wQty;
-  const price=numberNear(text,['звезд','stars','★','цен']);
-  const stars=numberNear(text,['звезд','stars','★']);
-  const months=numberNear(text,['месяц','мес','month']);
-  const days=numberNear(text,['дне','дня','дней','day']);
-  const hasAction=/выпуст|запуст|мороз|фриз|бан|начисли|выдай|выдать|сделай|включ|открой|найди|поменяй|смени|сброс|отозв|забери|удали/i.test(text);
-  const isRelease=['выпуст','тираж','дроп','сери','модел','нфт','коллекц'].some(k=>text.includes(k));
-  const mentionsStars=/звезд|stars|★/.test(text);
-
-  if(!hasAction && /^(привет|здравствуй|добрый|хай|hello|hi|ку|здаров|йо|сдаров)/.test(text) && text.length<40)
-    return {intent:'greeting',text:'Привет! 👑 Готов выполнить приказ. Кого или что сделать?',steps:['Например: «Я хочу фризнуть этого юзернейма»','Или: «Выпусти 30 штук ПП за 2000 звёзд»','Цель возьму из поля «Юзер / номер» сверху, если не напишете её в сообщении']};
-
-  if(!hasAction && (text.includes('что умеешь')||text.includes('помощь')||text.includes('команды')||text.includes('кто ты')))
-    return {intent:'help',text:'Я выполняю приказы владельца прямо на сервере:',steps:['«Удали все подарки и добавь в стоковые» — только настоящие Telegram','«Фризнуть @username» / «забанить этого человека» / «разморозить»','«Начислить 500 звёзд @username» · «Премиум на 3 месяца»','«Выдать админку L2 @username» · «забрать админку»','«Выпусти 30 штук ПП за 2000 звёзд» · «Скачать ZIP подарков»']};
-
-  // «Удали все подарки и добавь в стоковые» — полная зачистка витрины + только настоящие сток Telegram
-  const wipeAll=/удали|убери|убрать|очисти|зачисти|снеси|выкинь|стереть|сбросить\s+все/.test(text);
-  const stockOnly=/стоков|сток\b|настоящ|оригинал|нативн|телеграм/.test(text);
-  const aboutCatalog=/подарк|витрин|каталог/.test(text);
-  if(aboutCatalog && (stockOnly&&(wipeAll||/добавь|поставь|оставь|верни|загрузи/.test(text)) || /удали\s+все\s+подарк|убери\s+все\s+подарк|очисти\s+(весь\s+)?каталог/.test(text)))
-    return {intent:'reset_stock',text:'Удаляю все подарки и ставлю ТОЛЬКО настоящие стоковые Telegram с оригинальными ценами…',
-      steps:['Отключаю все самодельные и заготовленные позиции из «Купить / Подарить»','Импортирую оригинальные стоковые подарки из официального ZIP Telegram','Включаю Мишку, Сердце, Розу, Подарок, Ракету и др. по настоящим ценам 15/25/50/100/200 ★']};
-
-  // Заморозка / разморозка / бан
-  if(/фриз|мороз|забан|блокиров|заблокир|банить|\bban\b/.test(text)){
-    const unfreeze=/размороз|разбан|снять\s+бал|снять\s+блок|сними\s+блок|анбан|unfreeze|разфриз/.test(text);
-    return {intent:unfreeze?'unfreeze':'freeze',target,needTarget:!target,
-      text:unfreeze?`Размораживаю ${displayTarget(target)}…`:`Замораживаю ${displayTarget(target)}…`,
-      steps:[unfreeze?'Снимаю ограничения с аккаунта':'Замораживаю аккаунт на сервере','Результат подтвержу здесь же']};
-  }
-  if(/снять\s+галоч|сними\s+галоч|убрать\s+галоч|убери\s+галоч|снять\s+верифик|убрать\s+верифик|разверифик/.test(text))
-    return {intent:'unverify',target,needTarget:!target,text:`Снимаю галочку у ${displayTarget(target)}…`,steps:['Обновляю статус верификации']};
-  if(/галоч|верифик|verified|проверен/.test(text))
-    return {intent:'verify',target,needTarget:!target,text:`Выдаю галочку ${displayTarget(target)}…`,steps:['Подтверждаю аккаунт на сервере']};
-
-  if(/сесси|выкинуть\s+из\s+аккаунт|сбросить\s+вход|разлогин/.test(text))
-    return {intent:'revoke_sessions',target,needTarget:!target,text:`Сбрасываю сессии ${displayTarget(target)}…`,steps:['Завершаю все активные входы']};
-
-  const phoneMatch=text.match(/\+?[0-9]{10,15}/);
-  if((text.includes('номер')||text.includes('телефон'))&&(text.includes('поменяй')||text.includes('смени')||text.includes('поставь')||text.includes('измени'))&&phoneMatch)
-    return {intent:'set_phone',target,phone:phoneMatch[0],needTarget:!target,text:`Меняю номер ${displayTarget(target)} на ${phoneMatch[0]}…`,steps:['Обновляю телефон в аккаунте']};
-
-  const unameSet=text.match(/ юзернейм\s*(?:на\s*)?@?([a-z0-9_]{3,32})/i);
-  if((text.includes('юзернейм')||text.includes('username'))&&unameSet&&(text.includes('поменяй')||text.includes('смени')||text.includes('поставь')))
-    return {intent:'set_username',target,username:unameSet[1],needTarget:!target,text:`Меняю юзернейм ${displayTarget(target)} на @${unameSet[1]}…`,steps:['Обновляю имя пользователя']};
-
-  // Отзыв админки
-  if((text.includes('админ')||text.includes('админк'))&&/забери|отозв|удали|сними|лиши|деградир|отключ|заблокир/.test(text))
-    return {intent:'admin_revoke',target,needTarget:!target,text:`Отзываю админку у ${displayTarget(target)}…`,steps:['Ищу запись среди администраторов','Удаляю доступ']};
-
-  // Выдача админки L1-L4
-  if(text.includes('админ')||text.includes('админк')||text.includes('admin')||/\bl[1-4]\b/.test(text)){
-    const level=text.includes('l4')||text.includes('4 уров')?4:text.includes('l3')||text.includes('3 уров')?3:text.includes('l2')||text.includes('2 уров')?2:1;
-    return {intent:'admin_grant',target,level,days,needTarget:!target,
-      text:`Выдаю админку L${level}${target?' для '+displayTarget(target):''}…`,steps:['Создаю роль и персональную ссылку на Admin-бота','Ссылку покажу сразу в ответе']};
-  }
-
-  // Стоковые подарки (Мишка, Сердце, Роза, Подарок, Ракета)
-  const stockWords=['стоков','мишк','сердц','роз','подарок','подарк','ракет','купить','подарить'];
-  if(stockWords.some(k=>text.includes(k)) && (text.includes('включ')||text.includes('опубликуй')||text.includes('запуст')||text.includes('сперва')||text.includes('давай')||text.includes('чтобы')||text.includes('надо')) && !(isRelease&&(supply!==null||price!==null)))
-    return {intent:'stock',text:'Включаю стоковые подарки Telegram: Мишка 15★, Сердце 15★, Подарок 25★, Роза 25★, Ракета 200★ и другие…',steps:['Импортируем базу Telegram и включаем сток','Они появятся в «Купить / Подарить»']};
-
-  // Выпуск дропа
-  if(isRelease&&(supply!==null||price!==null||text.includes('выпуст'))){
-    const skin=resolveSkin(text);
-    const title=skin.title||$('dropTitle').value.trim()||'DamonGram Drop';
-    const effSupply=supply??($('dropSupply').value||'0');
-    const effPrice=price??($('dropStars').value||'100');
-    return {intent:'release',section:'drops',supply:effSupply,price:effPrice,title,template:skin.slug,
-      text:`✓ Запускаю дроп: ${effSupply} шт.${skin.title?' («'+skin.title+'»)':''} по ${effPrice} ★ за штуку.`,
-      steps:[skin.title?`Скин и файл подобраны: ${skin.title}`:`Скин: ${$('dropTemplateSlug').value||'из анкеты'}`,
-        `Анкета заполнена и запомнена: тираж ${effSupply}, цена ${effPrice} ★`,'Публикую в каталог']};
-  }
-
-  // Подарить конкретный подарок юзеру
-  if((/подари|выдай\s+подарок|отправь\s+подарок/.test(text))&&!text.includes('подарить друзьям')&&target)
-    return {intent:'give_gift',target,giftTitle:text.replace(/.*?(подари|выдай|отправь)\s*/,'').replace(/@[a-z0-9_]+/gi,'').trim(),
-      text:`Выбираю подарок и отправляю ${displayTarget(target)}…`,steps:['Ищу подарок в каталоге','Отправляю получателю']};
-
-  if((text.includes('премиум')||text.includes('premium'))&&!/массов|всем/.test(text))
-    return {intent:'premium',target,months:months??3,needTarget:!target,
-      text:`Выдаю Premium на ${months??3} мес.${target?' для '+displayTarget(target):''}…`,steps:['Активирую подписку на сервере']};
-
-  if(mentionsStars&&(stars!==null||text.includes('начисли')||text.includes('выдай'))&&!/массов|всем/.test(text))
-    return {intent:'stars',target,amount:stars??Number($('grantStars').value||0),needTarget:!target,
-      text:`Начисляю ${stars??'…'} ★ ${target?'для '+displayTarget(target):''}…`,steps:['Зачисляю Stars на баланс']};
-
-  if(text.includes('zip')||text.includes('скачать')||(text.includes('телеграм')&&text.includes('перенес')))
-    return {intent:'zip',text:'Открываю перенос подарков из Telegram.',steps:['Скачать ZIP: все Telegram-подарки (5.2 МБ)','Загрузить свой .zip с телефона','Импортировать готовые паки']};
-
-  if(text.includes('импорт')&&text.includes('пак'))
-    return {intent:'import_packs',text:'Импортирую все готовые паки на сервере…',steps:['Загружаю и импортирую паки Telegram']};
-
-  if(/найди|поищи|проверь\s+юзер|кто\s+это/.test(text))
-    return {intent:'find_user',query:text.replace(/.*?(найди|поищи|проверь|кто\s+это)\s*/,'').trim()||target,needTarget:!target&&!text.replace(/.*?(найди|поищи|проверь|кто\s+это)\s*/,'').trim(),
-      text:'Ищу пользователя на сервере…',steps:['Проверяю аккаунт по юзернейму / номеру / ID']};
-
-  if(/статистик|сколько\s+юзер|аудит|последние\s+действ/.test(text))
-    return {intent:'stats',text:'Собираю статистику сервера…',steps:['Запрашиваю показатели и журнал действий']};
-
-  return {intent:'unknown',target,text:'Не совсем понял приказ — уточните действие или юзернейм.',steps:['«Фризнуть @username» · «разморозить этого человека»','«Начислить 500 звёзд @username» · «выдать админку L2 @username»','«Включи стоковые подарки» · «выпусти 30 штук ПП за 2000 звёзд»']};
-}
-function addBubble(text,who,reply,done,extraText){
-  const b=document.createElement('div');b.className='bubble '+who;b.textContent=text;
-  if(reply&&Array.isArray(reply.steps)&&reply.steps.length){
-    const ul=document.createElement('ul');ul.className='steps';
-    reply.steps.forEach(s=>{const li=document.createElement('li');li.innerHTML='<b>✓</b><span></span>';li.querySelector('span').textContent=s;ul.appendChild(li)});
-    b.appendChild(ul);
-  }
-  if(done===true){const tag=document.createElement('span');tag.className='tag ok';tag.textContent='✓ Приказ выполнен';tag.style.marginTop='8px';b.appendChild(tag);}
-  if(done==='need'){const tag=document.createElement('span');tag.className='tag';tag.textContent='Нужно уточнить';tag.style.marginTop='8px';b.appendChild(tag);}
-  if(extraText){const box=document.createElement('div');box.className='linkbox';box.textContent=extraText;b.appendChild(box);}
-  $('chat').appendChild(b);$('chat').scrollTop=$('chat').scrollHeight;
-  return b;
-}
-function fillDropForm(r){
-  if(r.title)$('dropTitle').value=r.title;
-  if(r.template){filterTemplates();$('dropTemplateSlug').value=r.template;}
-  if(r.supply!==null&&r.supply!==undefined){$('dropSupply').value=r.supply;$('dropSupply').classList.add('filled');}
-  if(r.price!==null&&r.price!==undefined){$('dropStars').value=r.price;$('dropConvert').value=Math.floor(r.price*0.8);$('dropStars').classList.add('filled');}
-  saveForm();
-  banner($('dropBanner'),'✦ Анкета заполнена: '+($('dropTitle').value||'дроп')+' · '+$('dropSupply').value+' шт. по '+$('dropStars').value+' ★');
-}
-async function doAction(path,body,fallback,method){
-  try{
-    const out=await api(path,body,method);
-    return {ok:true,message:out.message||fallback||'Готово ✓',out};
-  }catch(e){return {ok:false,message:e.message||'Ошибка выполнения приказа'};}
-}
-async function executeIntent(r){
-  const reason=reasonText();
-  if(r.needTarget) return {ok:false,message:'Не вижу цель. Напишите @username, телефон или ID в сообщении — либо вставьте его в поле «Юзер / номер» сверху.'};
-  if(r.target){syncTarget(r.target);$('foundUser').classList.add('hidden');}
-  switch(r.intent){
-    case 'freeze': return doAction('/set-frozen',{target:r.target,frozen:true,reason},'✓ '+r.target+' заморожен');
-    case 'unfreeze': return doAction('/set-frozen',{target:r.target,frozen:false,reason},'✓ '+r.target+' разморожен');
-    case 'verify': return doAction('/set-verified',{target:r.target,verified:true,reason},'✓ Галочка выдана '+r.target);
-    case 'unverify': return doAction('/set-verified',{target:r.target,verified:false,reason},'✓ Галочка снята у '+r.target);
-    case 'revoke_sessions': return doAction('/revoke-sessions',{target:r.target,reason},'✓ Сессии сброшены у '+r.target);
-    case 'set_phone': return doAction('/set-phone',{target:r.target,phone:r.phone,reason},'✓ Номер обновлён');
-    case 'set_username': return doAction('/set-username',{target:r.target,username:r.username,reason},'✓ Юзернейм обновлён');
-    case 'admin_grant':{
-      const res=await doAction('/admins',{target:r.target,level:r.level,days:r.days||0,reason});
-      if(res.ok&&res.out?.links){
-        lastInvite=res.out.links;
-        $('adminLinks').classList.remove('hidden');
-        $('botLinkBox').textContent='🤖 Bot: '+(lastInvite.bot_link||'—');
-        $('webLinkBox').textContent='🌐 Web: '+(lastInvite.web_link||'—');
-        res.extra='🤖 '+(lastInvite.bot_link||'')+'\n🌐 '+(lastInvite.web_link||'');
-        res.message='✓ Админка L'+r.level+' выдана'+(r.target?' для '+r.target:'')+'. Ссылки ниже 👇';
-        loadAdmins();
-      }
-      return res;
+async function searchUsers(q) {
+  try {
+    const list = await req('/api/owner/users?query=' + encodeURIComponent(q || ''));
+    const box = $('userResults');
+    if (!list.length) {
+      box.innerHTML = '<div class="item">Никого не найдено</div>';
+      return;
     }
-    case 'admin_revoke':{
-      try{
-        const data=await api('/admins');
-        const clean=String(r.target||'').replace(/^@/,'').toLowerCase();
-        const adm=(data.admins||[]).find(a=>String(a.username||'').toLowerCase()===clean||String(a.user_id)===clean||String(a.display_name||'').toLowerCase()===clean);
-        if(!adm)return {ok:false,message:'Админ '+r.target+' не найден в списке'};
-        return await doAction('/admins/'+encodeURIComponent(adm.id),undefined,'✓ Админка отозвана у '+r.target,'DELETE');
-      }catch(e){return {ok:false,message:e.message};}
-    }
-    case 'reset_stock':{
-      goto('drops');
-      const res=await doAction('/gift-drop/reset-to-stock',{reason},'✓ Витрина очищена, оставлены настоящие стоковые Telegram');
-      if(res.ok){
-        const o=res.out||{};
-        res.message='✓ Удалено '+o.disabled+' подарков · оставлены настоящие стоковые Telegram: '+(o.gifts?.map(g=>g.title+' '+(g.stars||'')+'★').join(', ')||(o.titles||[]).join(', ')||'готово')+' — обновите «Подарки» в приложении';
-        loadGifts();
-      }
-      return res;
-    }
-    case 'stock':{
-      goto('drops');
-      const res=await doAction('/gift-drop/enable-stock',{reason},'✓ Стоковые подарки включены');
-      if(res.ok){res.message='✓ Стоковые подарки включены'+(res.out?.enabledCount?' ('+res.out.enabledCount+' шт.)':'')+' — Мишка, Сердце, Роза, Подарок, Ракета и другие теперь в «Купить / Подарить»';loadGifts();}
-      return res;
-    }
-    case 'release':{
-      fillDropForm(r);
-      goto('drops');
-      const body={
-        title:$('dropTitle').value.trim()||($('dropTemplateSlug').value||'DamonGram Drop'),
-        stars:Number($('dropStars').value||100),
-        convert_stars:Number($('dropConvert').value||80),
-        supply:Number($('dropSupply').value||0),
-        per_user_limit:Number($('dropPerUser').value||0),
-        template_slug:$('dropTemplateSlug').value||'',
-        add_black_models:$('dropBlack').checked,
-        enabled:$('dropEnabled').checked,
-      };
-      const res=await doAction('/gift-drop/create',body,'✓ Дроп выпущен и опубликован');
-      if(res.ok){res.message='✓ Дроп «'+body.title+'» выпущен: '+body.supply+' шт. по '+body.stars+' ★';loadGifts();}
-      return res;
-    }
-    case 'give_gift':{
-      if(!allGifts.length)await loadGifts();
-      const q=String(r.giftTitle||'').toLowerCase().replace(/[^a-zа-я0-9 ]/gi,'').trim();
-      const g=allGifts.find(x=>q&&String(x.title||x.name||'').toLowerCase().includes(q))||allGifts.find(x=>x.enabled!==false);
-      if(!g)return {ok:false,message:'В каталоге нет подарков — сначала включите стоковые'};
-      const res=await doAction('/give-gift',{target:r.target,gift_id:g.id||g.gift_id||g.GiftID,reason},'✓ Подарок «'+(g.title||g.name)+'» отправлен '+r.target);
-      return res;
-    }
-    case 'premium': return doAction('/grant-premium',{target:r.target,months:r.months,reason},'✓ Premium на '+r.months+' мес. выдан '+r.target);
-    case 'stars': return doAction('/grant-stars',{target:r.target,amount:r.amount,reason},'✓ '+r.amount+' ★ начислено '+r.target);
-    case 'zip': goto('packs'); return {ok:false,info:true,message:'Открыл «ZIP-паки»: нажмите «📥 Скачать ZIP: все Telegram-подарки» или «🚀 Импортировать все готовые паки».'};
-    case 'import_packs':{
-      if(!localPacks.length)await loadLocalPacks();
-      let done=0;
-      for(const p of localPacks){try{await importPack(p.file_name||p.pack_name);done++;}catch{}}
-      return {ok:done>0,message:done?'✓ Импортировано паков: '+done:'Паки не найдены'};
-    }
-    case 'find_user':{
-      try{
-        const data=await api('/accounts?q='+encodeURIComponent(r.query));
-        const list=Array.isArray(data)?data:(data.accounts||data.users||data.items||[]);
-        if(!list.length)return {ok:false,message:'Пользователь «'+r.query+'» не найден'};
-        const u=list[0];
-        const name=[u.first_name,u.last_name].filter(Boolean).join(' ')||u.username||('ID '+u.id);
-        syncTarget(u.username?'@'+u.username:String(u.id));
-        $('foundUser').innerHTML='<b>✓ '+escapeHtml(name)+'</b> · @'+escapeHtml(u.username||'—')+' · ID '+escapeHtml(String(u.id||'—'))+(u.phone?' · '+escapeHtml(u.phone):'');
-        $('foundUser').classList.remove('hidden');
-        return {ok:true,message:'✓ Найден: '+name+' · @'+(u.username||'—')+' · ID '+(u.id||'—')+'. Цель подставлена в поле сверху.'};
-      }catch(e){return {ok:false,message:e.message};}
-    }
-    case 'stats':{
-      try{
-        const r1=await api('/dashboard');
-        const pairs=Object.entries(r1||{}).slice(0,5).map(([k,v])=>k+': '+v).join(' · ');
-        return {ok:false,info:true,message:'📊 '+pairs};
-      }catch(e){return {ok:false,message:e.message};}
-    }
-    default: return {ok:false,message:r.text};
+    box.innerHTML = list.slice(0, 12).map(u => `
+      <div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer" onclick="pickUser('${esc(u.username)}')">
+        <div>
+          <b>@${esc(u.username)}</b> <span class="pill">${esc(u.role)}</span>
+          ${u.isBanned ? '<span class="pill err">БАН</span>' : ''}
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">${esc(u.displayName || '')} · ${(u.numbers || []).join(', ') || 'без номера'}</div>
+        </div>
+        <div style="font-weight:800;color:var(--gold);white-space:nowrap">${Number(u.stars || 0).toLocaleString('ru-RU')} ★</div>
+      </div>
+    `).join('');
+  } catch (e) {
+    toast(e.message, true);
   }
 }
-async function sendChat(text){
-  const clean=(text||$('chatInput').value).trim();if(!clean)return;
-  const r=understand(clean);
-  addBubble(clean,'u');
-  const b=addBubble('🤔 Думаю…','a');
-  $('chatInput').value='';
-  if(['greeting','help','unknown'].includes(r.intent)){
-    b.textContent=r.text;
-    if(r.steps&&r.steps.length){const ul=document.createElement('ul');ul.className='steps';r.steps.forEach(s=>{const li=document.createElement('li');li.innerHTML='<b>✓</b><span></span>';li.querySelector('span').textContent=s;ul.appendChild(li)});b.appendChild(ul);}
-    $('chat').scrollTop=$('chat').scrollHeight;
-    return;
-  }
-  const out=await executeIntent(r);
-  b.textContent=out.message;
-  if(r.steps&&r.steps.length){const ul=document.createElement('ul');ul.className='steps';r.steps.forEach(s=>{const li=document.createElement('li');li.innerHTML='<b>✓</b><span></span>';li.querySelector('span').textContent=s;ul.appendChild(li)});b.appendChild(ul);}
-  if(out.ok||out.info){const tag=document.createElement('span');tag.className='tag ok';tag.textContent=out.info?'✓ Готово':'✓ Приказ выполнен';tag.style.marginTop='8px';b.appendChild(tag);}
-  else{const tag=document.createElement('span');tag.className='tag';tag.textContent='Нужно уточнить';tag.style.marginTop='8px';b.appendChild(tag);}
-  if(out.extra){const box=document.createElement('div');box.className='linkbox';box.textContent=out.extra;b.appendChild(box);}
-  $('chat').scrollTop=$('chat').scrollHeight;
-}
-EXAMPLES.forEach(s=>{const b=document.createElement('button');b.className='ex';b.textContent=s;b.onclick=()=>sendChat(s);$('examples').appendChild(b);});
-addBubble(GREETING.text,'a',GREETING,false);
-$('btnSend').onclick=()=>sendChat();
-$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}});
 
-/* ---------- Drops ---------- */
-function filterTemplates(){
-  const q=$('dropTemplateSearch').value.trim().toLowerCase();
-  const opts=templates.filter(t=>!q||String(t.title||t.slug||t.name||'').toLowerCase().includes(q)).slice(0,120);
-  $('dropTemplateSlug').innerHTML='<option value="">— Выберите скин —</option>'+opts.map(t=>{
-    const slug=t.slug||t.template_slug||'';const title=t.title||t.name||slug;
-    return `<option value="${escapeHtml(slug)}">${escapeHtml(title)}</option>`;
-  }).join('');
+function pickUser(username) {
+  $('targetUser').value = '@' + username;
+  toast('Выбран @' + username);
 }
-async function loadTemplates(){
-  try{
-    const r=await api('/telegram-templates');templates=r.templates||[];
-    filterTemplates();
-  }catch{}
-}
-async function loadGifts(){
-  try{
-    const r=await api('/gifts');allGifts=Array.isArray(r)?r:(r.gifts||r.items||[]);
-    $('giftsCount').textContent=allGifts.length;renderGifts();
-  }catch{}
-}
-function renderGifts(){
-  const q=$('giftFilter').value.trim().toLowerCase();
-  const list=allGifts.filter(g=>!q||String(g.title||g.name||'').toLowerCase().includes(q)).slice(0,60);
-  $('giftsList').innerHTML=list.length?list.map(g=>`<div class="item"><b>${escapeHtml(g.title||g.name||'#'+g.id)}</b> · ${g.stars??g.price_stars??'—'} ★ · ${g.availability_total??g.supply??'∞'} шт. <span class="tag ${g.enabled?'ok':''}">${g.enabled?'ON':'OFF'}</span></div>`).join(''):'<div class="muted">Подарков пока нет — импортируйте ZIP-пак.</div>';
-}
-async function createDrop(){
-  saveForm();
-  const title=$('dropTitle').value.trim()||($('dropTemplateSlug').value||'DamonGram Drop');
-  const stars=Number($('dropStars').value||100);
-  const body={
-    title, stars,
-    convert_stars:Number($('dropConvert').value||Math.floor(stars*0.8)),
-    supply:Number($('dropSupply').value||0),
-    per_user_limit:Number($('dropPerUser').value||0),
-    template_slug:$('dropTemplateSlug').value||'',
-    add_black_models:$('dropBlack').checked,
-    enabled:$('dropEnabled').checked,
-  };
-  try{
-    toast('Выпускаем дроп…');
-    const r=await api('/gift-drop/create',body);
-    banner($('dropBanner'),'✓ Дроп «'+title+'» выпущен! '+(r.message||''));
-    toast('Дроп выпущен 🎁');loadGifts();
-  }catch(e){banner($('dropBanner'),e.message,true);}
-}
-$('btnCreateDrop').onclick=createDrop;
 
-/* ---------- Grant ---------- */
-async function grant(kind){
-  const target=$('globalTarget').value.trim()||$('grantTarget').value.trim();
-  if(!target)return toast('Впишите @username, телефон или ID сверху',true);
-  const reason=$('grantReason').value.trim();
-  try{
-    let body={target,reason};
-    if(kind==='stars')body.amount=Number($('grantStars').value||0);
-    if(kind==='premium')body.months=Number($('grantMonths').value||0);
-    if(kind==='verify'||kind==='unverify')body.verified=kind==='verify';
-    if(kind==='freeze'||kind==='unfreeze')body.frozen=kind==='freeze';
-    const r=await api('/'+({stars:'grant-stars',premium:'grant-premium',verify:'set-verified',unverify:'set-verified',freeze:'set-frozen',unfreeze:'set-frozen'}[kind]),body);
-    toast(r.message||'Готово ✓');
-    if(kind==='stars' || kind==='premium') refreshBalance();
-  }catch(e){ toast(e.message||'Ошибка',true); }
+$('btnSearchUser').onclick = () => searchUsers($('userQuery').value.trim());
+
+async function quickStars(amount) {
+  const username = cleanUser($('targetUser').value);
+  if (!username) return toast('Сначала укажите @username', true);
+  try {
+    const r = await req('/api/owner/grant/stars', { username, amount });
+    toast(r.message || ('Выдано +' + amount + ' ★'));
+    searchUsers($('userQuery').value.trim());
+  } catch (e) { toast(e.message, true); }
 }
-$('btnGrantStars').onclick=()=>grant('stars');
-$('btnGrantPremium').onclick=()=>grant('premium');
-$('btnVerify').onclick=()=>grant('verify');
-$('btnUnverify').onclick=()=>grant('unverify');
-$('btnFreeze').onclick=()=>grant('freeze');
-$('btnUnfreeze').onclick=()=>grant('unfreeze');
-$('btnPremiumPreset').onclick=()=>{ $('grantMonths').value = 1; toast('Поставил 1 месяц (30 дней) — нажмите «Выдать Premium»'); };
-$('btnPremiumSelf').onclick=()=>{
-  const me = session?.username ? '@'+session.username : '';
-  if(!me) return toast('Сначала войдите, чтобы определить ваш @username',true);
-  syncTarget(me);
-  $('grantTarget').value = me;
-  toast('Цель установлена: '+me);
+
+$('btnGiveStars').onclick = () => {
+  const v = Number($('customStars').value || 0);
+  if (v <= 0) return toast('Введите число больше 0', true);
+  quickStars(v);
 };
 
-/* ---------- Admins ---------- */
-async function loadLevels(){
-  try{
-    const r=await api('/levels');const levels=r.levels||r||{};
-    const arr=Object.values(levels).filter(x=>x&&x.level).sort((a,b)=>a.level-b.level);
-    if(!arr.length)return;
-    $('levelPicker').innerHTML=arr.map(l=>`<div class="level ${Number(l.level)===selectedLevel?'on':''}" data-l="${l.level}">
-      <div><b>L${l.level}</b> · ${escapeHtml(l.name||l.title||'Уровень')}<div class="muted">${l.daily_stars_limit||l.dailyLimit||'—'} ★/день</div></div>
-      <span class="tag">${l.price_rub||l.price||'—'} ₽</span></div>`).join('');
-    $('levelPicker').querySelectorAll('.level').forEach(el=>el.onclick=()=>selectLevel(Number(el.dataset.l)));
-  }catch{}
-}
-function selectLevel(n){selectedLevel=n;$('levelPicker').querySelectorAll('.level').forEach(el=>el.classList.toggle('on',Number(el.dataset.l)===n));}
-async function grantAdmin(){
-  const target=$('globalTarget').value.trim()||$('adminTarget').value.trim();
-  if(!target)return toast('Впишите юзернейм или номер',true);
-  try{
-    const r=await api('/admins',{target,level:selectedLevel,days:Number($('adminDays').value||0),note:$('adminNote').value.trim()});
-    lastInvite=r.links||r.admin?.links||{};
-    $('adminLinks').classList.remove('hidden');
-    $('botLinkBox').textContent='🤖 Bot: '+(lastInvite.bot_link||'—');
-    $('webLinkBox').textContent='🌐 Web: '+(lastInvite.web_link||'—');
-    toast('Админка L'+selectedLevel+' выдана 🛡️');loadAdmins();
-  }catch{}
-}
-$('btnGrantAdmin').onclick=grantAdmin;
-$('btnCopyInvite').onclick=()=>{
-  const msg='🎁 Ваша админка DamonGram L'+selectedLevel+' готова!\nBot: '+(lastInvite.bot_link||'')+'\nПанель: '+(lastInvite.web_link||'');
-  if(navigator.clipboard)navigator.clipboard.writeText(msg).then(()=>toast('Скопировано 📋'));
-  else toast(msg);
-};
-async function loadAdmins(){
-  try{
-    const r=await api('/admins');const list=Array.isArray(r)?r:(r.admins||[]);
-    $('adminsCount').textContent=list.length;
-    $('adminsList').innerHTML=list.length?list.map(a=>`<div class="item"><b>${escapeHtml(a.display_name||('@'+(a.username||'?')))}</b> <span class="tag">L${a.level}</span>${a.active===false?' <span class="tag">OFF</span>':''}<div class="muted">${escapeHtml(a.username?'@'+a.username:'ID '+a.user_id)} · ${a.expires_at?String(a.expires_at).slice(0,10):'бессрочно'}</div></div>`).join(''):'<div class="muted">Админов пока нет</div>';
-  }catch{}
+async function quickPremium(days) {
+  const username = cleanUser($('targetUser').value);
+  if (!username) return toast('Сначала укажите @username', true);
+  try {
+    const r = await req('/api/owner/grant/premium', { username, days });
+    toast(r.message || ('Выдан Premium на ' + days + ' дн.'));
+  } catch (e) { toast(e.message, true); }
 }
 
-/* ---------- ZIP packs ---------- */
-async function loadLocalPacks(){
-  try{
-    const r=await api('/gift-packs/local');localPacks=r.packs||[];
-    $('localPacks').innerHTML=localPacks.length?localPacks.map(p=>`<div class="item"><b>📦 ${escapeHtml(p.pack_name||p.file_name||'Пак')}</b>${p.giftsCount?' · '+p.giftsCount+' подарков':''}<div class="row" style="margin-top:6px"><button class="btn sm ghost" data-pack="${escapeHtml(p.file_name||p.pack_name)}">Импортировать</button></div></div>`).join(''):'<div class="muted">Локальных паков нет</div>';
-    $('localPacks').querySelectorAll('button[data-pack]').forEach(b=>b.onclick=()=>importPack(b.dataset.pack));
-  }catch{}
-}
-async function importPack(fileName){
-  try{toast('Импортируем '+fileName+'…');const r=await api('/gift-packs/upload-local',{fileName,autoImport:true});toast(r.message||'Пак импортирован ✓');loadGifts();}catch{}
-}
-$('btnImportAll').onclick=async()=>{
-  for(const p of localPacks){try{await importPack(p.file_name||p.pack_name);}catch{}}
+$('btnGiveGift').onclick = async () => {
+  const username = cleanUser($('targetUser').value);
+  const modelId = Number($('giftSelect').value || 0);
+  if (!username || !modelId) return toast('Выберите @username и подарок', true);
+  try {
+    const r = await req('/api/owner/grant/gift', { username, modelId });
+    toast(r.message || 'Подарок отправлен');
+  } catch (e) { toast(e.message, true); }
 };
-async function enableStock(){
-  try{
-    toast('Импортируем и включаем сток (Мишка, Сердце, Роза, Подарок, Ракета)…');
-    const r=await api('/gift-drop/enable-stock',{});
-    toast('Стоковые подарки включены ✓ '+(r.enabledCount?'('+r.enabledCount+' шт.)':''));
+
+async function setBan(banned) {
+  const username = cleanUser($('targetUser').value);
+  if (!username) return toast('Сначала укажите @username', true);
+  try {
+    const r = await req('/api/owner/users/ban', { username, banned });
+    toast(r.message || (banned ? 'Забанен' : 'Разбанен'));
+    searchUsers($('userQuery').value.trim());
+  } catch (e) { toast(e.message, true); }
+}
+$('btnBan').onclick = () => setBan(true);
+$('btnUnban').onclick = () => setBan(false);
+
+async function loadGifts() {
+  try {
+    allGifts = await req('/api/catalog/gifts');
+    $('giftsCount').textContent = allGifts.length;
+    $('giftSelect').innerHTML = allGifts.length
+      ? allGifts.map(g => `<option value="${g.id}">${esc(g.name)} (${g.priceStars ?? 0} ★)</option>`).join('')
+      : '<option value="">Каталог пуст</option>';
+    renderGifts();
+  } catch (e) { toast(e.message, true); }
+}
+
+function renderGifts() {
+  const q = ($('giftFilter').value || '').trim().toLowerCase();
+  const rows = allGifts.filter(g => !q || String(g.name || '').toLowerCase().includes(q));
+  $('giftsList').innerHTML = rows.length ? rows.map(g => `
+    <div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div>
+        <b>${esc(g.name)}</b> <span class="pill">${esc(g.rarity)}</span>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">
+          ${g.priceStars != null ? g.priceStars + ' ★' : 'Без цены'} · ${g.supplyLimit != null ? ('Тираж ' + g.minted + '/' + g.supplyLimit) : 'Безлимит'}
+        </div>
+      </div>
+      <button class="btn sm ${g.isActive ? 'err' : 'ok'}" onclick="toggleGift(${g.id}, ${!g.isActive})">${g.isActive ? 'Скрыть' : 'Включить'}</button>
+    </div>
+  `).join('') : '<div class="item">Подарков нет</div>';
+}
+
+async function toggleGift(id, isActive) {
+  try {
+    await req('/api/owner/gift-models/' + id, { isActive }, 'PATCH');
+    toast(isActive ? 'Подарок включён' : 'Подарок скрыт');
     loadGifts();
-    return r;
-  }catch(e){return null;}
+  } catch (e) { toast(e.message, true); }
 }
-async function resetToStock(){
-  try{
-    toast('Удаляю все подарки и ставлю настоящие стоковые Telegram…');
-    const r=await api('/gift-drop/reset-to-stock',{});
-    toast('Готово ✓ убрано '+(r.disabled||0)+', стоковых: '+(r.enabledCount||0));
+
+$('btnSeedGifts').onclick = async () => {
+  try {
+    const r = await req('/api/owner/catalog/seed', {});
+    toast(r.message || 'Каталог импортирован');
     loadGifts();
-    return r;
-  }catch(e){return null;}
+  } catch (e) { toast(e.message, true); }
+};
+$('btnReloadGifts').onclick = loadGifts;
+
+async function loadAdmins() {
+  try {
+    const list = await req('/api/owner/admins');
+    $('adminsCount').textContent = list.length;
+    $('adminsList').innerHTML = list.length ? list.map(a => `
+      <div class="item">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <b>@${esc(a.username)}</b>
+          <button class="btn sm err" onclick="setRole('${esc(a.username)}','USER')">Снять</button>
+        </div>
+        <div class="row" style="margin-top:8px;gap:12px">
+          <label class="check"><input type="checkbox" ${a.canBan ? 'checked' : ''} onchange="savePerm('${esc(a.username)}',this.closest('.item'))"> Бан</label>
+          <label class="check"><input type="checkbox" ${a.canUnban ? 'checked' : ''} onchange="savePerm('${esc(a.username)}',this.closest('.item'))"> Разбан</label>
+          <label class="check"><input type="checkbox" ${a.canGrantStars ? 'checked' : ''} onchange="savePerm('${esc(a.username)}',this.closest('.item'))"> Выдача ★</label>
+          <label class="check"><input type="checkbox" ${a.canGrantGift ? 'checked' : ''} onchange="savePerm('${esc(a.username)}',this.closest('.item'))"> Подарки</label>
+        </div>
+      </div>
+    `).join('') : '<div class="item">Администраторов пока нет</div>';
+  } catch (e) { toast(e.message, true); }
 }
-$('btnEnableStock').onclick=enableStock;
-$('btnEnableStockTop').onclick=enableStock;
-$('btnResetStockTop').onclick=resetToStock;
-$('stockGrid').innerHTML=STOCK_GIFTS.map(([name,price])=>`<div class="stock-item"><span>${name}</span><span class="price">${price}</span></div>`).join('');
-$('btnUploadZip').onclick=async()=>{
-  const f=$('packZipFile').files[0];if(!f)return toast('Выберите .zip файл',true);
-  try{
-    toast('Читаем ZIP…');
-    const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(f);});
-    const r=await api('/gift-packs/upload',{fileName:f.name,fileBase64:b64,reason:'Import from OWNER Studio'});
-    toast(r.message||'ZIP загружен и импортирован ✓');loadGifts();loadLocalPacks();$('packZipFile').value='';
-  }catch(e){toast(e.message||'Ошибка загрузки ZIP',true);}
+
+async function setRole(username, role) {
+  try {
+    const r = await req('/api/owner/users/role', { username: cleanUser(username), role });
+    toast(r.message || 'Роль обновлена');
+    loadAdmins();
+  } catch (e) { toast(e.message, true); }
+}
+$('btnMakeAdmin').onclick = () => {
+  const u = cleanUser($('adminTarget').value);
+  if (!u) return toast('Укажите @username', true);
+  setRole(u, 'ADMIN');
 };
 
-/* ---------- Users ---------- */
-$('btnSearchUsers').onclick=async()=>{
-  const q=$('searchQuery').value.trim();
-  try{
-    const r=await api('/accounts?q='+encodeURIComponent(q));
-    const list=Array.isArray(r)?r:(r.accounts||r.users||r.items||[]);
-    $('usersList').innerHTML=list.length?list.map(u=>`<div class="item"><b>${escapeHtml([u.first_name,u.last_name].filter(Boolean).join(' ')||('ID '+u.id))}</b> · @${escapeHtml(u.username||'—')}<div class="muted">ID ${u.id||'—'}${u.phone?' · '+escapeHtml(u.phone):''}</div><div class="row" style="margin-top:6px"><button class="btn sm ghost" data-pick="${escapeHtml(u.username?'@'+u.username:String(u.id))}">Выбрать целью</button></div></div>`).join(''):'<div class="muted">Ничего не найдено</div>';
-    $('usersList').querySelectorAll('button[data-pick]').forEach(b=>b.onclick=()=>{syncTarget(b.dataset.pick);toast('Цель выбрана: '+b.dataset.pick);});
-  }catch{}
+async function savePerm(username, card) {
+  const boxes = card.querySelectorAll('input[type="checkbox"]');
+  try {
+    const r = await req('/api/owner/admins/permissions', {
+      username,
+      canBan: boxes[0].checked,
+      canUnban: boxes[1].checked,
+      canGrantStars: boxes[2].checked,
+      canGrantGift: boxes[3].checked,
+    });
+    toast(r.message || 'Права сохранены');
+  } catch (e) { toast(e.message, true); }
+}
+
+async function loadServerTab() {
+  try {
+    const [st, cfg, audit, rel] = await Promise.all([
+      req('/api/system/status'),
+      req('/api/owner/settings'),
+      req('/api/owner/audit').catch(() => []),
+      req('/api/releases/latest').catch(() => null),
+    ]);
+    $('serverStatusBox').innerHTML = `
+      <div>Статус: <span class="pill ok">${esc(st.status)} v${esc(st.version)}</span></div>
+      <div style="margin-top:6px;font-size:12px;color:var(--muted)">
+        APK-бот: <b>${st.apkBotEnabled ? 'ON' : 'OFF'}</b> ·
+        AUTH-бот: <b>${st.authBotEnabled ? 'ON' : 'OFF'}</b> ·
+        CI-загрузка: <b>${st.ciUploadEnabled ? 'ON' : 'OFF'}</b>
+      </div>
+      <div style="margin-top:4px;font-size:12px;color:var(--muted)">
+        Последний APK: <b>${rel ? ('v' + esc(rel.versionName) + ' (сборка ' + rel.versionCode + ')') : 'нет'}</b>
+      </div>
+    `;
+    $('setBonus').value = cfg.welcomeBonusStars ?? 1000;
+    $('setPremPrice').value = cfg.premiumPriceStars ?? 300;
+    $('setPremDays').value = cfg.premiumDurationDays ?? 30;
+    $('setFee').value = cfg.marketFeePercent ?? 5;
+
+    const logs = Array.isArray(audit) ? audit.slice(0, 15) : [];
+    $('auditList').innerHTML = logs.length ? logs.map(a => `
+      <div class="item">
+        <b>${esc(a.action || 'action')}</b> · <span style="color:var(--muted)">${esc(a.actor || '')}</span>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${esc(a.details || '')}</div>
+      </div>
+    `).join('') : '<div class="item">Записей пока нет</div>';
+  } catch (e) { toast(e.message, true); }
+}
+
+$('btnSaveSettings').onclick = async () => {
+  try {
+    await req('/api/owner/settings', {
+      welcomeBonusStars: Number($('setBonus').value),
+      premiumPriceStars: Number($('setPremPrice').value),
+      premiumDurationDays: Number($('setPremDays').value),
+      marketFeePercent: Number($('setFee').value),
+    });
+    toast('Настройки сохранены');
+  } catch (e) { toast(e.message, true); }
 };
 
-/* ---------- More ---------- */
-async function loadMore(){
-  try{
-    const r=await api('/dashboard');
-    $('statsBox').innerHTML=Object.entries(r||{}).slice(0,8).map(([k,v])=>`<div class="item"><b>${escapeHtml(String(v??'—'))}</b><div class="muted">${escapeHtml(k)}</div></div>`).join('');
-  }catch{}
-  try{
-    const s=await api('/session');
-    $('botsBox').textContent=JSON.stringify(s.botsStatus||{},null,2);
-  }catch{}
-  try{
-    const r=await api('/audit');const items=r.audit||r.logs||r||[];
-    $('auditList').innerHTML=(Array.isArray(items)?items:[]).slice(0,20).map(a=>`<div class="item"><b>${escapeHtml(a.action||'—')}</b> · ${escapeHtml(a.actor||'system')}<div class="muted">${escapeHtml(a.note||a.target||'')}</div></div>`).join('')||'<div class="muted">Пусто</div>';
-  }catch{}
-}
-$('btnRefresh').onclick=loadMore;
-$('btnRestartBots').onclick=async()=>{try{const r=await api('/bots/restart',{});toast(r.message||'Боты перезапущены ✓');}catch{}};
+$('btnLogout').onclick = async () => {
+  await req('/api/auth/logout', {}).catch(() => {});
+  setToken('');
+  location.reload();
+};
 
-restoreForm();
-if(lastTarget)syncTarget(lastTarget);
-checkSession();
+if (getToken()) {
+  enterApp().catch(() => setToken(''));
+}
 </script>
 </body>
 </html>
