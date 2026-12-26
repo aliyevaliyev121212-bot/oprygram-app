@@ -3,50 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>FocusGram — OWNER Studio</title>
-<link rel="icon" type="image/png" href="focusgram.png">
+<title>DamonGram — OWNER Studio</title>
+<link rel="icon" type="image/png" href="damongram.png">
 <style>
   :root{
-    --bg:#0e1621; --surface:#17212b; --elev:#202b36; --line:#2d3b4b;
-    --primary:#64b5f6; --primary-soft:#2b5278; --text:#f5f7fa; --muted:#8e9fad;
-    --ok:#34c759; --gold:#ffb800; --err:#ff595a; --purple:#a78bfa;
+    --bg:#12080c; --surface:#1a1014; --elev:#241318; --line:#3a1d27;
+    --primary:#e35d6a; --primary-soft:#4a1822; --text:#f7f1f2; --muted:#c7aeb4;
+    --ok:#5ad08a; --gold:#ffcc66; --err:#ff6b7a; --purple:#c79bff;
+    --blood:#8f1d2c; --blood2:#c43a4a;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:radial-gradient(circle at top right,#162d4c 0%,var(--bg) 46%,#0a1018 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;min-height:100dvh;padding:0 0 96px}
+  body{margin:0;background:
+    radial-gradient(circle at 85% -10%,rgba(196,58,74,.28) 0%,transparent 35%),
+    radial-gradient(circle at 10% 10%,rgba(120,20,40,.25) 0%,transparent 30%),
+    linear-gradient(180deg,#1a090d 0%,var(--bg) 45%,#0a0507 100%);
+    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;min-height:100dvh;padding:0 0 96px}
   .app{max-width:520px;margin:0 auto;padding:14px}
-  .hero{border-radius:24px;padding:16px;background:linear-gradient(135deg,#2b5278 0%,#202b36 68%,#17212b 100%);border:1px solid rgba(100,181,246,.2);box-shadow:0 14px 34px rgba(0,0,0,.3)}
+  .hero{border-radius:24px;padding:16px;background:linear-gradient(135deg,#3a121a 0%,#201016 55%,#150c10 100%);border:1px solid rgba(227,93,106,.28);box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);position:relative;overflow:hidden}
+  .hero:before{content:"";position:absolute;right:-20px;top:-20px;width:140px;height:140px;background:radial-gradient(circle,rgba(227,93,106,.35),transparent 65%);pointer-events:none}
   .hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .brand-ico{width:34px;height:34px;border-radius:10px;object-fit:cover;box-shadow:0 2px 10px rgba(0,0,0,.35);vertical-align:middle;margin-right:8px}
+  .brand-ico{width:34px;height:34px;border-radius:10px;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.45);vertical-align:middle;margin-right:8px}
   .brand-row{display:flex;align-items:center;gap:10px}
-  .kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--primary)}
-  .live{font-size:10px;font-weight:800;color:var(--primary);background:rgba(100,181,246,.16);border-radius:999px;padding:4px 10px}
-  h1{font-family:Georgia,"Times New Roman",serif;font-size:24px;margin:10px 0 2px;letter-spacing:-.02em}
+  .kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:#f0a3ab}
+  .live{font-size:10px;font-weight:800;color:#ffd6da;background:rgba(196,58,74,.22);border:1px solid rgba(227,93,106,.35);border-radius:999px;padding:4px 10px}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:25px;margin:10px 0 2px;letter-spacing:-.02em;text-shadow:0 2px 18px rgba(196,58,74,.25)}
   .sub{font-size:12px;color:var(--muted);margin:0 0 14px}
   .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
   .chips::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;display:flex;align-items:center;gap:6px;border-radius:16px;padding:9px 12px;background:rgba(23,33,43,.75);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--text);cursor:pointer}
+  .chip{flex:0 0 auto;display:flex;align-items:center;gap:6px;border-radius:16px;padding:9px 12px;background:rgba(28,11,18,.82);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--text);cursor:pointer;transition:.15s}
   .chip .m{color:var(--muted);font-size:14px}
-  .chip.on{background:var(--primary-soft);border-color:var(--primary);box-shadow:0 4px 16px rgba(100,181,246,.18)}
+  .chip.on{background:linear-gradient(135deg,rgba(143,29,44,.55),rgba(74,24,34,.85));border-color:var(--primary);box-shadow:0 4px 18px rgba(227,93,106,.25)}
   .chip.on .m{color:var(--primary)}
   .sec-title{display:flex;align-items:center;gap:12px;margin:18px 2px 12px}
-  .sec-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary);font-size:20px;font-weight:800}
+  .sec-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#4a1822,#240c12);border:1px solid rgba(227,93,106,.28);color:var(--primary);font-size:20px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35)}
   .sec-title h2{font-size:19px;margin:0;line-height:1.2}
   .sec-title p{font-size:12px;margin:2px 0 0;color:var(--muted)}
-  .card{background:rgba(32,43,54,.76);border:1px solid rgba(45,59,75,.95);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+  .card{background:rgba(26,12,17,.84);border:1px solid rgba(88,32,46,.72);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.03)}
   .card h3{font-size:15px;margin:0 0 6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
   .hint{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.45}
   label{display:block;font-size:11px;color:var(--muted);margin:0 0 5px}
   input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:14px;font-family:inherit;outline:none}
-  input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(100,181,246,.15)}
+  input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(227,93,106,.2)}
   textarea{resize:vertical}
   .field{margin-bottom:10px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .btn{border:0;border-radius:14px;padding:11px 14px;font-size:13px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#64b5f6,#3f8fd0);color:#0e1621;transition:.12s;width:100%}
+  .btn{border:0;border-radius:14px;padding:11px 14px;font-size:13px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#dc143c,#8f1d2c);color:#fff5f6;box-shadow:0 6px 18px rgba(220,20,60,.25);transition:.12s;width:100%}
   .btn:active{transform:scale(.98)}
   .btn:disabled{opacity:.55;cursor:default}
-  .btn.gold{background:linear-gradient(135deg,#ffcf5c,#f5a623);color:#1d1400}
-  .btn.ghost{background:rgba(100,181,246,.12);color:var(--primary);border:1px solid rgba(100,181,246,.35)}
+  .btn.gold{background:linear-gradient(135deg,#ffcf5c,#d97706);color:#1d1400;box-shadow:0 6px 18px rgba(217,119,6,.2)}
+  .btn.ghost{background:rgba(227,93,106,.12);color:#fda4af;border:1px solid rgba(227,93,106,.35);box-shadow:none}
   .btn.purple{background:rgba(167,139,250,.18);color:#c4b5fd;border:1px solid rgba(167,139,250,.35)}
   .btn.ok{background:rgba(52,199,89,.14);color:var(--ok);border:1px solid rgba(52,199,89,.35)}
   .btn.sm{width:auto;padding:8px 12px;font-size:12px;border-radius:11px}
@@ -91,15 +97,35 @@
   .stock-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
   .stock-item{display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(14,22,33,.65);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px}
   .stock-item .price{color:var(--gold);font-weight:800;white-space:nowrap}
+  .balance-bar{position:sticky;top:8px;z-index:15;margin:10px 0 0;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(74,24,34,.96),rgba(28,14,18,.96));border:1px solid rgba(227,93,106,.35);box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 0 1px rgba(255,204,102,.06) inset;backdrop-filter:blur(10px)}
+  .bal-left{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .bal-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#e8b7be;font-weight:800}
+  .bal-value{font-size:24px;line-height:1;font-weight:900;color:var(--gold);text-shadow:0 2px 18px rgba(255,204,102,.18);white-space:nowrap}
+  .bal-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bal-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .vamp-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;background:rgba(143,29,44,.28);border:1px solid rgba(227,93,106,.35);color:#ffd7dc;font-size:11px;font-weight:700}
+  .premium-card{background:
+    radial-gradient(circle at 90% 10%,rgba(255,204,102,.18),transparent 35%),
+    linear-gradient(135deg,#2a0f16 0%,#3a121a 40%,#1a0d12 100%);
+    border:1px solid rgba(255,204,102,.28);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+  .premium-card h3{color:#ffe3a3}
+  .premium-price{font-size:28px;font-weight:900;color:var(--gold);margin:6px 0 2px}
+  .premium-perks{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .premium-perks li{font-size:12px;color:#f2dfe2;display:flex;gap:8px}
+  .premium-perks li b{color:#ff9aa6}
+  .btn.blood{background:linear-gradient(135deg,#d94a5a,#8f1d2c);color:#fff;border:1px solid rgba(255,140,150,.25);box-shadow:0 8px 20px rgba(143,29,44,.35)}
+  .login-error{background:rgba(255,107,122,.12);color:#ffb8c1;border:1px solid rgba(255,107,122,.35);border-radius:12px;padding:10px 12px;font-size:12px;margin:10px 0 0;display:none}
+  .login-error.show{display:block}
+  .muted-link{color:#f0a3ab}
 </style>
 </head>
 <body>
 <div id="toast" class="toast hidden"></div>
 <div class="app">
   <div class="hero">
-    <div class="hero-top"><span class="kicker"><img class="brand-ico" src="focusgram.png" alt="FocusGram">FocusGram / OWNER STUDIO</span><span class="live" id="rolePill">● LIVE</span></div>
-    <h1>Панель владельца FocusGram</h1>
-    <p class="sub">Помощник, дропы, админки и ZIP-паки Telegram</p>
+    <div class="hero-top"><span class="kicker"><img class="brand-ico" src="damongram.png" alt="DamonGram">DAMONGRAM / OWNER STUDIO</span><span class="live" id="rolePill">● LIVE</span></div>
+    <h1>Панель владельца DamonGram</h1>
+    <p class="sub">🩸 Вампирский контроль: помощник, дропы, админки и ZIP-паки Telegram</p>
     <div class="field" style="margin-bottom:8px">
       <label>👤 Юзер / номер, с которым работаем</label>
       <div class="row" style="margin:0;flex-wrap:nowrap">
@@ -110,18 +136,32 @@
     <div id="foundUser" class="item hidden" style="margin:0 0 10px"></div>
     <div class="chips" id="chips"></div>
   </div>
+  <div class="balance-bar" id="balanceBar">
+    <div class="bal-left">
+      <div class="bal-label">Баланс владельца</div>
+      <div class="bal-value" id="balanceValue">— ★</div>
+      <div class="bal-sub" id="balanceSub">Войдите, чтобы увидеть баланс и статус</div>
+    </div>
+    <div class="bal-actions">
+      <span class="vamp-pill" id="premiumPill">🩸 Premium: —</span>
+    </div>
+  </div>
 
   <!-- LOGIN -->
   <section id="loginView" style="margin-top:14px">
     <div class="card">
       <h3>👑 Вход в OWNER Studio</h3>
-      <p class="hint">Новая панель работает на том же сервере, что и :2700 — пароль и данные общие.</p>
+      <p class="hint">Панель работает на том же HTTPS-адресе, что API, статика и WebSocket.</p>
+      <label>Имя владельца (OWNER_USERNAME)</label>
+      <input id="loginUser" placeholder="owner" autocomplete="username">
       <label>Пароль владельца (OWNER_PASSWORD)</label>
       <input id="loginPass" type="password" placeholder="Введите пароль OWNER" autocomplete="current-password">
-      <div class="row"><button class="btn gold" id="btnLogin">Войти как Owner</button></div>
+      <div class="row"><button class="btn blood" id="btnLogin">Войти как Owner</button></div>
+      <div id="loginError" class="login-error"></div>
       <p class="hint" style="margin:12px 0 0">Или вставьте персональный токен админа L1–L4:</p>
       <input id="loginToken" placeholder="Токен админки">
       <div class="row"><button class="btn ghost sm" id="btnLoginToken">Войти по токену</button></div>
+      <p class="hint" style="margin:12px 0 0">Если вход не проходит: проверьте <span class="muted-link">OWNER_USERNAME / OWNER_PASSWORD</span> на сервере и откройте панель по HTTPS-адресу туннеля.</p>
     </div>
   </section>
 
@@ -204,9 +244,25 @@
           <div class="field"><label>Premium (месяцев)</label><input id="grantMonths" type="number" min="1" placeholder="3"></div>
         </div>
         <div class="row">
-          <button class="btn" id="btnGrantStars">⭐ Начислить Stars</button>
+          <button class="btn blood" id="btnGrantStars">⭐ Начислить Stars</button>
           <button class="btn purple" id="btnGrantPremium">💎 Выдать Premium</button>
         </div>
+
+        <div class="card premium-card" style="margin-top:12px;margin-bottom:0">
+          <h3>🩸 Vampire Premium</h3>
+          <p class="hint">Тёмный апгрейд для панели: статус владельца, быстрые действия и кровавый стиль.</p>
+          <div class="premium-price">299 ★ <span style="font-size:13px;color:#f2d4a6;font-weight:700">/ 30 дней</span></div>
+          <ul class="premium-perks">
+            <li><b>✦</b><span>VIP-статус и вампирская тема панели</span></li>
+            <li><b>✦</b><span>Быстрая выдача Premium/Stars пользователям</span></li>
+            <li><b>✦</b><span>Контроль витрины, дропов и ролей из одного места</span></li>
+          </ul>
+          <div class="row">
+            <button class="btn blood sm" id="btnPremiumPreset">Поставить 30 дней</button>
+            <button class="btn ghost sm" id="btnPremiumSelf">Цель = мой @username</button>
+          </div>
+        </div>
+
         <div class="row">
           <button class="btn ok sm" id="btnVerify">✅ Галочка</button>
           <button class="btn ghost sm" id="btnUnverify">Снять галочку</button>
@@ -339,40 +395,93 @@ function toast(msg, isErr){
 function banner(el, msg, isErr){
   el.textContent=msg; el.className='banner'+(isErr?' err':''); el.classList.remove('hidden');
 }
+function showLoginError(msg){
+  const el=$('loginError'); if(!el) return;
+  el.textContent=msg||''; el.classList.toggle('show', !!msg);
+}
+function fmtStars(v){
+  const n=Number(v||0); return n.toLocaleString('ru-RU')+' ★';
+}
+function renderBalance(user){
+  const value=$('balanceValue'); const sub=$('balanceSub'); const pill=$('premiumPill');
+  if(!user){ value.textContent='— ★'; sub.textContent='Войдите, чтобы увидеть баланс и статус'; pill.textContent='🩸 Premium: —'; return; }
+  value.textContent=fmtStars(user.stars ?? user.starsBalance ?? 0);
+  const who = user.username ? ('@'+user.username) : (user.displayName || 'OWNER');
+  const role = String(user.role||'').toUpperCase();
+  sub.textContent = who + (role ? ' · '+role : '');
+  const until = user.premiumUntil || user.premium_until || user.premiumUntilIso;
+  if(until){
+    const d=new Date(until);
+    const ok=!isNaN(d.getTime()) && d.getTime()>Date.now();
+    pill.textContent = ok ? ('🩸 Premium до '+d.toLocaleDateString('ru-RU')) : '🩸 Premium: нет';
+    pill.style.opacity = ok ? '1' : '.8';
+  } else {
+    pill.textContent = (user.isPremium ? '🩸 Premium активен' : '🩸 Premium: нет');
+  }
+}
 async function api(path, body, method){
-  if(path==='/session') return {role:'owner',botsStatus:{admin_bot:'ok',owner_bot:'ok'}};
-  if(path==='/gifts') return [
-    {id:101,title:'Black Plush Pepe',stars:2000,availability_total:30,enabled:true},
-    {id:102,title:'Teddy Bear',stars:15,availability_total:0,enabled:true},
-    {id:103,title:'Love Heart',stars:15,availability_total:0,enabled:true},
-    {id:104,title:'Gift Box',stars:25,availability_total:0,enabled:true},
-    {id:105,title:'Red Rose',stars:25,availability_total:0,enabled:true},
-    {id:106,title:'Stellar Rocket',stars:200,availability_total:180000,enabled:true}
-  ];
-  if(path==='/telegram-templates') return {templates:[
-    {slug:'plush_pepe',title:'Plush Pepe'},{slug:'teddy-bear',title:'Teddy Bear'},
-    {slug:'love-heart',title:'Love Heart'},{slug:'red-rose',title:'Red Rose'},
-    {slug:'durovscap',title:'Durov Cap'},{slug:'diamondring',title:'Diamond Ring'}
-  ]};
-  if(path==='/gift-packs/local') return {packs:[
-    {file_name:'telegram-full-upgradeable.zip',pack_name:'Telegram Full Upgradeable',giftsCount:151},
-    {file_name:'telegram-stock-11.zip',pack_name:'Telegram Stock 11',giftsCount:11}
-  ]};
-  if(path==='/accounts') return [{id:4242,username:'username',first_name:'Demo',last_name:'User',phone:'+79991234567'}];
-  if(path==='/admins' && (!method || method==='GET')) return {admins:[
-    {id:'a1',display_name:'Demo Admin',username:'admin_1',level:2,active:true,expires_at:'2027-01-22T00:00:00Z'}
-  ]};
-  if(path==='/levels') return {levels:{1:{level:1,name:'Старт',daily_stars_limit:2000,price_rub:199},2:{level:2,name:'Бизнес',daily_stars_limit:5000,price_rub:499},3:{level:3,name:'Профи',daily_stars_limit:10000,price_rub:999},4:{level:4,name:'Максимум',daily_stars_limit:25000,price_rub:1999}}};
-  if(path==='/dashboard') return {users:12840,online:312,bots:47,channels:120};
-  if(path==='/audit') return [{action:'grant_admin',actor:'owner',note:'L2 @admin_1'},{action:'create_drop',actor:'owner',note:'30 x 2000 ★'}];
-  if(path==='/gift-drop/enable-stock') return {ok:true,enabledCount:12,message:'Стоковые подарки включены'};
-  if(path==='/gift-drop/reset-to-stock') return {ok:true,disabled:1,enabledCount:12,
-    gifts:[{title:'Teddy Bear',stars:15},{title:'Love Heart',stars:15},{title:'Gift Box',stars:25},{title:'Red Rose',stars:25},{title:'Birthday Cake',stars:50},{title:'Diamond Ring',stars:100},{title:'Stellar Rocket',stars:200}],
-    message:'✓ Витрина очищена, оставлены настоящие стоковые Telegram'};
-  if(path==='/admins' && method==='POST') return {ok:true,links:{bot_link:'https://t.me/FocusGramAdminBot?start=L2_demo',web_link:'http://127.0.0.1:2701/?token=demo'}};
-  if(path==='/gift-drop/create') return {ok:true,message:'Тираж выпущен и опубликован'};
-  if(path==='/set-frozen') return {ok:true,message:'Готово (демо): статус заморозки '+body.target+' обновлён'};
-  return {ok:true,message:'Готово (демо) ✓'};
+  const tokenKey='focusgram-owner-token';
+  let token='';try{token=sessionStorage.getItem(tokenKey)||'';}catch{}
+  const request=async(url, payload, verb)=>{
+    const headers={'Accept':'application/json'};
+    if(token)headers.Authorization='Bearer '+token;
+    const opts={method:verb||((payload===undefined)?'GET':'POST'),headers};
+    if(payload!==undefined){headers['Content-Type']='application/json';opts.body=JSON.stringify(payload);}
+    let res,text='',data={};
+    try{
+      res=await fetch(url,opts);
+      text=await res.text();
+      try{data=text?JSON.parse(text):{};}catch{data={message:text};}
+    }catch(e){
+      throw new Error('Сервер недоступен. Проверьте HTTPS-туннель и что сервер запущен.');
+    }
+    if(!res.ok){
+      if(res.status===401){try{sessionStorage.removeItem(tokenKey);}catch{}token='';}
+      const msg = data.error || data.message || ('HTTP '+res.status);
+      throw new Error(msg);
+    }
+    return data;
+  };
+  const cleanTarget=v=>String(v||'').trim().replace(/^@/,'');
+  if(path==='/login'){
+    if(body?.token){token=String(body.token).trim();try{sessionStorage.setItem(tokenKey,token);}catch{};return api('/session');}
+    const username = (body?.username||$('loginUser')?.value||'').trim();
+    const password = body?.password||$('loginPass')?.value||'';
+    if(!username || !password) throw new Error('Введите OWNER_USERNAME и пароль');
+    const data=await request('/api/auth/login',{username,password,deviceInfo:'OWNER Studio'});
+    token=data.token;try{sessionStorage.setItem(tokenKey,token);}catch{}
+    return api('/session');
+  }
+  if(path==='/session'){
+    const user=await request('/api/me');
+    return {...user,role:String(user.role||'').toLowerCase(),botsStatus:{api:'ok'}};
+  }
+  if(path==='/me') return request('/api/me');
+  if(path==='/logout')return request('/api/auth/logout',{},'POST');
+  if(path.startsWith('/accounts')){
+    const q=path.split('?')[1]||'';const rows=await request('/api/owner/users?'+q.replace(/^q=/,'query='));
+    return rows.map(u=>({...u,first_name:u.displayName,last_name:'',phone:(u.numbers||[])[0]}));
+  }
+  if(path==='/gifts'){
+    const rows=await request('/api/catalog/gifts');
+    return rows.map(g=>({...g,title:g.name,stars:g.priceStars,availability_total:g.supplyLimit==null?null:Math.max(0,g.supplyLimit-g.minted),enabled:g.isActive}));
+  }
+  if(path==='/telegram-templates')return {templates:[]};
+  if(path==='/gift-packs/local')return {packs:[]};
+  if(path==='/levels')return {levels:{1:{level:1,name:'Старт',daily_stars_limit:2000,price_rub:199},2:{level:2,name:'Бизнес',daily_stars_limit:5000,price_rub:499},3:{level:3,name:'Профи',daily_stars_limit:10000,price_rub:999},4:{level:4,name:'Максимум',daily_stars_limit:25000,price_rub:1999}}};
+  if(path==='/dashboard')return request('/api/system/status');
+  if(path==='/audit')return request('/api/owner/audit');
+  if(path==='/admins' && (!method || method==='GET'))return request('/api/owner/admins');
+  if(path==='/admins' && method==='POST'){
+    return request('/api/owner/users/role',{username:cleanTarget(body?.target),role:'ADMIN'},'POST');
+  }
+  if(path==='/grant-stars')return request('/api/owner/grant/stars',{username:cleanTarget(body?.target),amount:Number(body?.amount||0)},'POST');
+  if(path==='/grant-premium')return request('/api/owner/grant/premium',{username:cleanTarget(body?.target),days:Number(body?.months||0)*30},'POST');
+  if(path==='/set-frozen')return request('/api/owner/users/ban',{username:cleanTarget(body?.target),banned:Boolean(body?.frozen),reason:body?.reason||null},'POST');
+  if(path==='/set-verified')throw new Error('В backend FocusGram нет отдельного поля verified');
+  if(path==='/gift-drop/enable-stock' || path==='/gift-drop/reset-to-stock')return request('/api/owner/catalog/seed',{},'POST');
+  if(path==='/bots/restart')return request('/api/system/status');
+  throw new Error('Операция пока не подключена к API: '+path);
 }
 let lastTarget='';
 try{lastTarget=localStorage.getItem('ownerStudioTarget')||'';}catch{}
@@ -419,23 +528,48 @@ async function checkSession(){
   try{
     session=await api('/session');
     if(session.role){enterApp();return;}
-  }catch{}
+  }catch(e){
+    // no active session: show login without scary toast
+    renderBalance(null);
+  }
   $('loginView').classList.remove('hidden');$('appView').classList.add('hidden');$('bottomNav').classList.add('hidden');
 }
 async function login(body){
+  const btn = body?.token ? $('btnLoginToken') : $('btnLogin');
+  const oldText = btn ? btn.textContent : '';
   try{
+    if(btn){btn.disabled=true; btn.textContent='Входим…';}
+    showLoginError('');
     session=await api('/login',body);
-    toast('Добро пожаловать 👑');enterApp();
-  }catch{}
+    renderBalance(session);
+    toast('Добро пожаловать 👑');
+    enterApp();
+  }catch(e){
+    const msg = e?.message || 'Ошибка входа';
+    showLoginError(msg);
+    toast(msg,true);
+  }finally{
+    if(btn){btn.disabled=false; btn.textContent=oldText;}
+  }
 }
 function enterApp(){
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('bottomNav').classList.remove('hidden');
   $('rolePill').textContent=session.role==='owner'?'● OWNER LIVE':'● '+(session.level_badge||'ADMIN');
-  showSection(0);loadGifts();loadTemplates();loadLocalPacks();
+  renderBalance(session);
+  showSection(0);loadGifts();loadTemplates();loadLocalPacks();refreshBalance();
 }
-$('btnLogin').onclick=()=>login({password:$('loginPass').value});
+async function refreshBalance(){
+  try{
+    const me = await api('/me');
+    session = {...(session||{}), ...me, role:String(me.role||session?.role||'').toLowerCase()};
+    renderBalance(session);
+  }catch(e){
+    // keep existing view; if token died, next action will handle it
+  }
+}
+$('btnLogin').onclick=()=>login({username:$('loginUser').value,password:$('loginPass').value});
 $('btnLoginToken').onclick=()=>login({token:$('loginToken').value});
-$('btnLogout').onclick=async()=>{await api('/logout',{});session=null;checkSession();};
+$('btnLogout').onclick=async()=>{try{await api('/logout',{});}catch{} session=null;renderBalance(null);checkSession();};
 
 /* ---------- Global user / number search ---------- */
 $('btnFind').onclick=async()=>{
@@ -861,7 +995,8 @@ async function grant(kind){
     if(kind==='freeze'||kind==='unfreeze')body.frozen=kind==='freeze';
     const r=await api('/'+({stars:'grant-stars',premium:'grant-premium',verify:'set-verified',unverify:'set-verified',freeze:'set-frozen',unfreeze:'set-frozen'}[kind]),body);
     toast(r.message||'Готово ✓');
-  }catch{}
+    if(kind==='stars' || kind==='premium') refreshBalance();
+  }catch(e){ toast(e.message||'Ошибка',true); }
 }
 $('btnGrantStars').onclick=()=>grant('stars');
 $('btnGrantPremium').onclick=()=>grant('premium');
@@ -869,6 +1004,14 @@ $('btnVerify').onclick=()=>grant('verify');
 $('btnUnverify').onclick=()=>grant('unverify');
 $('btnFreeze').onclick=()=>grant('freeze');
 $('btnUnfreeze').onclick=()=>grant('unfreeze');
+$('btnPremiumPreset').onclick=()=>{ $('grantMonths').value = 1; toast('Поставил 1 месяц (30 дней) — нажмите «Выдать Premium»'); };
+$('btnPremiumSelf').onclick=()=>{
+  const me = session?.username ? '@'+session.username : '';
+  if(!me) return toast('Сначала войдите, чтобы определить ваш @username',true);
+  syncTarget(me);
+  $('grantTarget').value = me;
+  toast('Цель установлена: '+me);
+};
 
 /* ---------- Admins ---------- */
 async function loadLevels(){
@@ -903,7 +1046,7 @@ $('btnCopyInvite').onclick=()=>{
 };
 async function loadAdmins(){
   try{
-    const r=await api('/admins');const list=r.admins||[];
+    const r=await api('/admins');const list=Array.isArray(r)?r:(r.admins||[]);
     $('adminsCount').textContent=list.length;
     $('adminsList').innerHTML=list.length?list.map(a=>`<div class="item"><b>${escapeHtml(a.display_name||('@'+(a.username||'?')))}</b> <span class="tag">L${a.level}</span>${a.active===false?' <span class="tag">OFF</span>':''}<div class="muted">${escapeHtml(a.username?'@'+a.username:'ID '+a.user_id)} · ${a.expires_at?String(a.expires_at).slice(0,10):'бессрочно'}</div></div>`).join(''):'<div class="muted">Админов пока нет</div>';
   }catch{}
@@ -986,9 +1129,7 @@ $('btnRestartBots').onclick=async()=>{try{const r=await api('/bots/restart',{});
 
 restoreForm();
 if(lastTarget)syncTarget(lastTarget);
-session={role:'owner'};
-$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('bottomNav').classList.remove('hidden');
-$('rolePill').textContent='● OWNER LIVE';showSection(0);loadGifts();loadTemplates();loadLocalPacks();loadLevels();
+checkSession();
 </script>
 </body>
 </html>
