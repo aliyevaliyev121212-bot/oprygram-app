@@ -140,9 +140,9 @@ class BotService(
                     chatId,
                     "🩸 <b>DamonGram · The Vampire Diaries</b>\n\n" +
                         "Привет, <b>$firstName</b>$usernameTag!\n\n" +
-                        "Это официальный бот приватной сети <b>DamonGram</b>: анонимные вампирские номера, рубиновые звёзды, дары клана и APK.\n\n" +
-                        "Выбери стиль, в котором тебе удобнее:",
-                    designPickerKeyboard(),
+                        "DamonGram — приватный мессенджер ночи на основе Telegram, но со своими дарами и <b>1000 STARS</b> на старте.\n\n" +
+                        "Выбери действие:",
+                    mainVampireMenuKeyboard(isClassic = false),
                 )
             }
             "/latest" -> sendRelease(chatId, releases.latest())
