@@ -44,7 +44,7 @@ class SessionViewModel : ViewModel() {
         private set
 
     // Расширенные настройки в стиле exteraGram + Material You
-    var dynamicColorEnabled by mutableStateOf(Session.getBool("dynamic_color", true))
+    var dynamicColorEnabled by mutableStateOf(Session.getBool("dynamic_color", false))
         private set
     var pushAlertsEnabled by mutableStateOf(Session.getBool("push_alerts", true))
         private set

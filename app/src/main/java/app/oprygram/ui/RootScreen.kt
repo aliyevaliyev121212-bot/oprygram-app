@@ -95,10 +95,10 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
     val clipboard = LocalClipboardManager.current
     val tabs = remember(user.role) {
         buildList {
-            add(NavTab("Главная", Icons.Filled.Home, AppRoute.Home))
+            add(NavTab("Склеп", Icons.Filled.Home, AppRoute.Home))
             add(NavTab("Чаты", Icons.Filled.Chat, AppRoute.Chats))
-            add(NavTab("Маркет", Icons.Filled.Storefront, AppRoute.Marketplace))
-            add(NavTab("Подарки", Icons.Filled.Apps, AppRoute.Gifts))
+            add(NavTab("Рынок", Icons.Filled.Storefront, AppRoute.Marketplace))
+            add(NavTab("Дары", Icons.Filled.Apps, AppRoute.Gifts))
             add(NavTab("Профиль", Icons.Filled.Person, AppRoute.Profile))
             if (user.role == "OWNER") add(NavTab("OWNER", Icons.Filled.AdminPanelSettings, AppRoute.Owner))
             if (user.role == "ADMIN") add(NavTab("ADMIN", Icons.Filled.AdminPanelSettings, AppRoute.Admin))
@@ -178,7 +178,7 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
     vm.welcomeBanner?.let { bannerText ->
         AlertDialog(
             onDismissRequest = { vm.dismissWelcomeBanner() },
-            title = { Text("DamonGram", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) },
+            title = { Text("🩸 DamonGram", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) },
             text = { Text(bannerText, style = MaterialTheme.typography.bodyLarge) },
             confirmButton = {
                 Button(onClick = { vm.dismissWelcomeBanner() }) { Text("Отлично") }

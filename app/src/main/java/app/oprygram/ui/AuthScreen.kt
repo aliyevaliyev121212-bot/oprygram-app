@@ -89,17 +89,17 @@ fun AuthScreen(vm: SessionViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Spacer(Modifier.height(12.dp))
-        Text("DamonGram", style = MaterialTheme.typography.headlineLarge, color = primary)
+        Text("🩸 DamonGram", style = MaterialTheme.typography.headlineLarge, color = primary)
         Text(
-            "Независимый мессенджер · собственные аккаунты и виртуальные номера",
+            "The Vampire Diaries · Тайный мессенджер крови и ночи",
             style = MaterialTheme.typography.bodyMedium,
             color = muted,
         )
 
         TabRow(selectedTabIndex = modeTab) {
-            Tab(selected = modeTab == 0, onClick = { modeTab = 0; error = null; info = null }, text = { Text("Вход") })
-            Tab(selected = modeTab == 1, onClick = { modeTab = 1; error = null; info = null }, text = { Text("Регистрация") })
-            Tab(selected = modeTab == 2, onClick = { modeTab = 2; error = null; info = null }, text = { Text("Сброс") })
+            Tab(selected = modeTab == 0, onClick = { modeTab = 0; error = null; info = null }, text = { Text("Войти в ночь") })
+            Tab(selected = modeTab == 1, onClick = { modeTab = 1; error = null; info = null }, text = { Text("Обращение") })
+            Tab(selected = modeTab == 2, onClick = { modeTab = 2; error = null; info = null }, text = { Text("Восход") })
         }
 
         if (modeTab == 2) {

@@ -75,6 +75,17 @@ class TelegramApi(private val token: String, private val baseUrl: String = "http
         })
     }
 
+    fun editMessageText(chat: String, messageId: Long, html: String, markup: JsonObject? = null) {
+        call("editMessageText", buildJsonObject {
+            put("chat_id", chatElement(chat))
+            put("message_id", messageId)
+            put("text", html)
+            put("parse_mode", "HTML")
+            put("disable_web_page_preview", true)
+            if (markup != null) put("reply_markup", markup)
+        })
+    }
+
     fun answerCallback(id: String, text: String? = null) {
         call("answerCallbackQuery", buildJsonObject {
             put("callback_query_id", id)
@@ -137,14 +148,20 @@ class TelegramApi(private val token: String, private val baseUrl: String = "http
         })
     }
 
-    fun inlineKeyboard(rows: List<List<Pair<String, String>>>): JsonObject = buildJsonObject {
+    data class InlineBtn(val text: String, val callbackData: String, val style: String? = null)
+
+    fun inlineKeyboard(rows: List<List<Pair<String, String>>>): JsonObject =
+        styledKeyboard(rows.map { r -> r.map { (t, d) -> InlineBtn(t, d) } })
+
+    fun styledKeyboard(rows: List<List<InlineBtn>>): JsonObject = buildJsonObject {
         putJsonArray("inline_keyboard") {
             rows.forEach { row ->
                 addJsonArray {
-                    row.forEach { (text, data) ->
+                    row.forEach { btn ->
                         addJsonObject {
-                            put("text", text)
-                            put("callback_data", data)
+                            put("text", btn.text)
+                            put("callback_data", btn.callbackData)
+                            if (!btn.style.isNullOrBlank()) put("style", btn.style)
                         }
                     }
                 }

@@ -117,22 +117,22 @@ fun HomeScreen(
         SectionCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text("DamonGram STARS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("🩸 DamonGram STARS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text("${user.stars} ★", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = StarGold)
                     Text(
-                        if (user.premiumUntil != null) "Premium активен до ${user.premiumUntil.take(10)}" else "Стандартный аккаунт",
+                        if (user.premiumUntil != null) "🦇 Vampire Crown до ${user.premiumUntil.take(10)}" else "Клан Ночи · Mystic Falls",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.End) {
-                    Button(onClick = { onNavigate(AppRoute.Stars) }) { Text("Кошелёк") }
-                    OutlinedButton(onClick = { onNavigate(AppRoute.Premium) }) { Text("Premium") }
+                    Button(onClick = { onNavigate(AppRoute.Stars) }) { Text("Кровавый банк") }
+                    OutlinedButton(onClick = { onNavigate(AppRoute.Premium) }) { Text("Vampire VIP") }
                 }
             }
         }
 
-        Text("Экосистема", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("🦇 Царство DamonGram", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
         QuickActionGrid(
             items = listOf(
                 Triple("Номера", Icons.Filled.Dialpad, AppRoute.NumberPicker),
@@ -153,7 +153,7 @@ fun HomeScreen(
         if (recentChats.isNotEmpty()) {
             SectionCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Последние чаты", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text("🩸 Ночные чаты", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Text("Все →", color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { onNavigate(AppRoute.Chats) })
                 }
                 recentChats.forEach { c ->

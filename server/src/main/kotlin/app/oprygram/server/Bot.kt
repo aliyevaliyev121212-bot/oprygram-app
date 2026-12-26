@@ -125,6 +125,9 @@ class BotService(
         val chat = msg["chat"]!!.jsonObject
         if (chat["type"]?.jsonPrimitive?.content != "private") return // работаем только в личных чатах
         val chatId = chat["id"]!!.jsonPrimitive.long
+        val from = msg["from"]?.jsonObject
+        val firstName = Fmt.escapeHtml(from?.get("first_name")?.jsonPrimitive?.content?.takeIf { it.isNotBlank() } ?: "Вампир")
+        val usernameTag = from?.get("username")?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }?.let { " @$it" }.orEmpty()
         val text = msg["text"]?.jsonPrimitive?.content?.trim() ?: return
         val parts = text.split(Regex("\\s+"), limit = 2)
         val cmd = parts[0].substringBefore('@').lowercase()
@@ -133,33 +136,14 @@ class BotService(
         when (cmd) {
             "/start" -> {
                 setSubscribed(chatId, true)
-                if (authBot != null) {
-                    send(
-                        chatId,
-                        "<b>DamonGram</b> — официальный бот приложения и авторизации.\n\n" +
-                            "📦 <b>APK:</b> /latest · /versions · /verify · /subscribe · /stop\n" +
-                            "🔐 <b>Авторизация:</b> /number · /code · /reset · /status\n\n" +
-                            "⚠️ Мы никогда не запрашиваем пароль или коды входа Telegram.\n" +
-                            "Вы подписаны на уведомления о новых версиях APK.",
-                        api.inlineKeyboard(
-                            listOf(
-                                listOf("⬇️ Скачать последнюю APK" to "dl:latest", "📜 Все версии" to "list"),
-                                listOf("📱 Виртуальный номер" to "auth:regions"),
-                                listOf("🔑 Одноразовый код DamonGram" to "auth:code"),
-                                listOf("🛡 Код сброса пароля" to "auth:reset", "ℹ️ Статус" to "auth:status"),
-                            ),
-                        ),
-                    )
-                } else {
-                    send(
-                        chatId,
-                        "<b>DamonGram</b> — официальная раздача приложения.\n\n" +
-                            "Команды:\n/latest — последняя версия\n/versions — все версии\n" +
-                            "/verify — проверка контрольной суммы\n/stop — отключить уведомления\n/subscribe — включить снова\n\n" +
-                            "Вы подписаны на уведомления о новых версиях.",
-                        api.inlineKeyboard(listOf(listOf("⬇️ Скачать последнюю" to "dl:latest"), listOf("📜 Все версии" to "list"))),
-                    )
-                }
+                send(
+                    chatId,
+                    "🩸 <b>DamonGram · The Vampire Diaries</b>\n\n" +
+                        "Привет, <b>$firstName</b>$usernameTag!\n\n" +
+                        "Это официальный бот приватной сети <b>DamonGram</b>: анонимные вампирские номера, рубиновые звёзды, дары клана и APK.\n\n" +
+                        "Выбери стиль, в котором тебе удобнее:",
+                    designPickerKeyboard(),
+                )
             }
             "/latest" -> sendRelease(chatId, releases.latest())
             "/versions" -> sendVersions(chatId)
@@ -184,12 +168,69 @@ class BotService(
         }
     }
 
+    private fun designPickerKeyboard(): JsonObject = api.styledKeyboard(
+        listOf(
+            listOf(TelegramApi.InlineBtn("🩸 Новый вампирский дизайн", "menu:vampire", "danger")),
+            listOf(TelegramApi.InlineBtn("🦇 Классический дизайн", "menu:classic", "success")),
+        ),
+    )
+
+    private fun mainVampireMenuKeyboard(isClassic: Boolean): JsonObject {
+        val accent = if (isClassic) "primary" else "danger"
+        val rows = mutableListOf<List<TelegramApi.InlineBtn>>()
+        rows += listOf(TelegramApi.InlineBtn("🩸 Каталог DamonGram", "list", accent))
+        if (authBot != null) {
+            rows += listOf(TelegramApi.InlineBtn("🕯️ Бесплатный номер", "auth:regions", "success"))
+            rows += listOf(TelegramApi.InlineBtn("📞 Мои номера", "auth:status"))
+            rows += listOf(TelegramApi.InlineBtn("🔑 Одноразовый код DamonGram", "auth:code"))
+            rows += listOf(TelegramApi.InlineBtn("🛡 Сброс пароля", "auth:reset"))
+        }
+        rows += listOf(TelegramApi.InlineBtn("⬇️ Скачать APK DamonGram", "dl:latest"))
+        rows += listOf(TelegramApi.InlineBtn("🔄 Сменить дизайн", "menu:design"))
+        return api.styledKeyboard(rows)
+    }
+
+    private suspend fun edit(chatId: Long, messageId: Long?, html: String, markup: JsonObject) {
+        if (messageId == null) {
+            send(chatId, html, markup)
+            return
+        }
+        withContext(Dispatchers.IO) {
+            runCatching { api.editMessageText(chatId.toString(), messageId, html, markup) }
+                .onFailure { api.sendMessage(chatId.toString(), html, markup) }
+        }
+    }
+
     private suspend fun handleCallback(cb: JsonObject) {
         val id = cb["id"]!!.jsonPrimitive.content
-        val chatId = cb["message"]?.jsonObject?.get("chat")?.jsonObject?.get("id")?.jsonPrimitive?.long
+        val msgObj = cb["message"]?.jsonObject
+        val msgId = msgObj?.get("message_id")?.jsonPrimitive?.long
+        val chatId = msgObj?.get("chat")?.jsonObject?.get("id")?.jsonPrimitive?.long
             ?: cb["from"]!!.jsonObject["id"]!!.jsonPrimitive.long
+        val data = cb["data"]?.jsonPrimitive?.content.orEmpty()
         withContext(Dispatchers.IO) { runCatching { api.answerCallback(id) } }
-        when (val action = parseCallback(cb["data"]?.jsonPrimitive?.content.orEmpty())) {
+        when (data) {
+            "menu:design" -> {
+                edit(
+                    chatId,
+                    msgId,
+                    "🩸 <b>DamonGram · The Vampire Diaries</b>\n\nВыбери стиль интерфейса бота:",
+                    designPickerKeyboard(),
+                )
+                return
+            }
+            "menu:vampire", "menu:classic" -> {
+                val isClassic = data == "menu:classic"
+                edit(
+                    chatId,
+                    msgId,
+                    "🩸 <b>DamonGram</b> — приватный мессенджер ночи на основе Telegram, но со своими дарами и <b>1000 STARS</b> на старте.\n\nВыбери действие:",
+                    mainVampireMenuKeyboard(isClassic),
+                )
+                return
+            }
+        }
+        when (val action = parseCallback(data)) {
             BotAction.Latest -> sendRelease(chatId, releases.latest())
             BotAction.Versions -> sendVersions(chatId)
             is BotAction.Download -> sendRelease(chatId, releases.byId(action.id))

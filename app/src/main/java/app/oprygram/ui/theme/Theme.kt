@@ -13,15 +13,15 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Вампирская готическая палитра DamonGram (обсидиан + кровавый рубин + золото)
-val TgBgDark = Color(0xFF0B0507)
-val TgSurfaceDark = Color(0xFF160A0E)
-val TgElevatedDark = Color(0xFF221016)
-val TgHairlineDark = Color(0xFF3A1D27)
-val TgBluePrimary = Color(0xFFE35D6A)
-val TgBubbleOut = Color(0xFF5C1422)
-val TgTextPrimary = Color(0xFFF7F1F2)
-val TgTextSecondary = Color(0xFFC7AEB4)
+// Вампирская готическая палитра DamonGram · The Vampire Diaries (кроваво-красный + обсидиан)
+val TgBgDark = Color(0xFF080203)
+val TgSurfaceDark = Color(0xFF160509)
+val TgElevatedDark = Color(0xFF26080F)
+val TgHairlineDark = Color(0xFF611220)
+val TgBluePrimary = Color(0xFFFF2A4B)
+val TgBubbleOut = Color(0xFF7A0D20)
+val TgTextPrimary = Color(0xFFFFF0F2)
+val TgTextSecondary = Color(0xFFE0A8B2)
 val StarGold = Color(0xFFFFCC66)
 
 // Семантические алиасы для обратной совместимости экранов на единой Telegram-палитре

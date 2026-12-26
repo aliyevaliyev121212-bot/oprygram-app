@@ -18,7 +18,7 @@ import org.jetbrains.exposed.sql.transactions.transaction
 import org.jetbrains.exposed.sql.update
 import java.time.Instant
 
-const val WELCOME_BONUS_MESSAGE = "Добро пожаловать в DamonGram! Вам начислено 1000 STARS"
+const val WELCOME_BONUS_MESSAGE = "🩸 Добро пожаловать в DamonGram (The Vampire Diaries)! Вам даровано 1000 STARS"
 
 object Users : Table("users") {
     val id = long("id").autoIncrement()

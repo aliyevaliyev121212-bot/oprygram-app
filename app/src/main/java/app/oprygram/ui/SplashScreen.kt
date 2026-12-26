@@ -35,13 +35,13 @@ fun SplashScreen() {
                 modifier = Modifier.size(72.dp),
             )
             Text(
-                "DamonGram",
+                "🩸 DamonGram",
                 style = MaterialTheme.typography.headlineLarge,
                 letterSpacing = 3.sp,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = MaterialTheme.colorScheme.primary,
             )
             Text(
-                "Независимый мессенджер и цифровая сеть",
+                "The Vampire Diaries · Сеть ночи",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
