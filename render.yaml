@@ -17,12 +17,14 @@ services:
         value: "10000"
       - key: TRUST_PROXY
         value: "true"
+      - key: WEB_DIR
+        value: /app/docs
       - key: STORAGE_DIR
         value: /data/files
       - key: RELEASES_DIR
         value: /data/releases
       - key: BOT_API_URL
-        value: https://api.telegram.org
+        value: http://48.102.32.24:8081
       - key: BOT_MAX_SEND_BYTES
         value: "52428800"
       # --- Заполните вручную в Render Dashboard (Environment) ---

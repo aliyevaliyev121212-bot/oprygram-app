@@ -138,7 +138,7 @@ object ApiClient {
     suspend fun latestRelease(): Result<ReleaseMetaDto> = runCatching { getJson("/api/releases/latest") }
     suspend fun releases(): Result<List<ReleaseMetaDto>> = runCatching { getJson("/api/releases") }
 
-    // ---------- FocusGram AUTH & Профиль ----------
+    // ---------- DamonGram AUTH & Профиль ----------
     suspend fun login(login: String, password: String): Result<AuthResponse> =
         runCatching { postJson("/api/auth/login", CredentialsRequest(login, password)) }
 

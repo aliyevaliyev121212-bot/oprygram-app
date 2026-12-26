@@ -25,7 +25,7 @@ class ServerLogicTest {
     @Test fun displayNameAndBioValidation() {
         assertNull(Validation.displayName("Black User"))
         assertNotNull(Validation.displayName("x".repeat(65)))
-        assertNull(Validation.bio("Коллекционер редких подарков FocusGram"))
+        assertNull(Validation.bio("Коллекционер редких подарков DamonGram"))
         assertNotNull(Validation.bio("x".repeat(301)))
     }
 
@@ -103,12 +103,12 @@ class ServerLogicTest {
         )
 
         // 1. Один общий бот: задан только BOT_TOKEN
-        val single = AppConfig.fromEnv(base + mapOf("BOT_TOKEN" to "123:abc", "BOT_USERNAME" to "@FocusGramBot"))
+        val single = AppConfig.fromEnv(base + mapOf("BOT_TOKEN" to "123:abc", "BOT_USERNAME" to "@damongram_bot"))
         assertTrue(single.sharedBot)
         assertEquals("123:abc", single.botToken)
         assertEquals("123:abc", single.authBotToken)
-        assertEquals("FocusGramBot", single.botUsername)
-        assertEquals("FocusGramBot", single.authBotUsername)
+        assertEquals("damongram_bot", single.botUsername)
+        assertEquals("damongram_bot", single.authBotUsername)
         assertEquals(50L * 1024 * 1024, single.botMaxSendBytes)
 
         // 2. Один и тот же токен в BOT_TOKEN и AUTH_BOT_TOKEN не запускает второй poller
@@ -134,6 +134,22 @@ class ServerLogicTest {
         assertFalse(disabled.sharedBot)
         assertNull(disabled.botToken)
         assertNull(disabled.authBotToken)
+    }
+
+    @Test fun publicBaseUrlIsOptionalAndPortDefaultsTo3000() {
+        val cfg = AppConfig.fromEnv(
+            mapOf(
+                "DB_URL" to "jdbc:postgresql://localhost:5432/oprygram",
+                "DB_USER" to "u",
+                "DB_PASSWORD" to "p",
+                "JWT_SECRET" to "12345678901234567890123456789012",
+                "OWNER_USERNAME" to "owner",
+                "OWNER_PASSWORD" to "owner-pass-123",
+            ),
+        )
+        assertEquals(3000, cfg.port)
+        assertEquals("", cfg.publicBaseUrl)
+        assertEquals("/files/example.png", Urls(cfg.publicBaseUrl).file("example.png"))
     }
 }
 

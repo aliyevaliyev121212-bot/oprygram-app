@@ -117,7 +117,7 @@ fun Route.adminRoutes(urls: Urls) {
                         userId = tid,
                         type = "STARS_ADMIN",
                         title = "Начислено ${req.amount} STARS",
-                        body = "Награда от администратора FocusGram",
+                        body = "Награда от администратора DamonGram",
                     )
                     audit(admin, "admin_grant_stars", "to=${req.username} amount=${req.amount}")
                     "Выдано ${req.amount} внутренних звёзд"

@@ -87,7 +87,7 @@ fun Route.authRoutes(
             call.respond(resp)
         }
 
-        /** Запрос одноразового кода FocusGram через FocusGram AUTH BOT по выданному виртуальному номеру. */
+        /** Запрос одноразового кода DamonGram через DamonGram AUTH BOT по выданному виртуальному номеру. */
         post("/request-code") {
             val host = call.clientIp(cfg.trustProxy)
             if (!otpLimiter.allow("otp-req:$host")) {
@@ -96,7 +96,7 @@ fun Route.authRoutes(
             if (sendAuthCodeToTelegram == null) {
                 throw ApiException(
                     HttpStatusCode.ServiceUnavailable,
-                    "FocusGram AUTH BOT не подключён на сервере (задайте BOT_TOKEN или AUTH_BOT_TOKEN)",
+                    "DamonGram AUTH BOT не подключён на сервере (задайте BOT_TOKEN или AUTH_BOT_TOKEN)",
                 )
             }
             val req = call.receive<RequestCodeRequest>()
@@ -106,7 +106,7 @@ fun Route.authRoutes(
 
             val (tgId, plainCode) = dbQuery {
                 val binding = AuthBotNumbers.selectAll().where { AuthBotNumbers.virtualNumber eq phone }.singleOrNull()
-                    ?: notFound("Номер не привязан к боту FocusGram. Сначала получите номер в @${authBotUsername()}")
+                    ?: notFound("Номер не привязан к боту DamonGram. Сначала получите номер в @${authBotUsername()}")
                 val tgUserId = binding[AuthBotNumbers.telegramUserId]
                 if (!otpLimiter.allow("otp-tg:$tgUserId")) {
                     throw ApiException(HttpStatusCode.TooManyRequests, "Лимит отправки кодов исчерпан, подождите минуту")
@@ -143,7 +143,7 @@ fun Route.authRoutes(
             if (sendAuthCodeToTelegram != null) {
                 sendAuthCodeToTelegram(
                     tgId,
-                    "🔐 <b>Код подтверждения FocusGram</b>\n\n" +
+                    "🔐 <b>Код подтверждения DamonGram</b>\n\n" +
                         "Номер: <code>$phone</code>\n" +
                         "Одноразовый код: <code>$plainCode</code>\n" +
                         "Действует 5 минут. Никому не передавайте этот код.",
@@ -152,7 +152,7 @@ fun Route.authRoutes(
             call.respond(OkBody(message = "Одноразовый код отправлен в @${authBotUsername()}"))
         }
 
-        /** Подтверждение одноразового кода FocusGram: завершение регистрации (с бонусом 1000 STARS) или входа. */
+        /** Подтверждение одноразового кода DamonGram: завершение регистрации (с бонусом 1000 STARS) или входа. */
         post("/verify-code") {
             val host = call.clientIp(cfg.trustProxy)
             if (!otpLimiter.allow("otp-ver:$host")) {
@@ -246,10 +246,17 @@ fun Route.authRoutes(
                         ?: notFound("Аккаунт для номера $phone не найден")
                     val userRow = Users.selectAll().where { Users.id eq vNum[VirtualNumbers.userId] }.single()
                     if (userRow[Users.isBanned]) forbidden("Аккаунт заблокирован")
-                    val token = createSessionToken(cfg, userRow[Users.id], req.deviceInfo ?: "Android")
+                    // Если аккаунт был создан без привязки к Telegram, привязываем его один раз при первом входе по коду.
+                    if (userRow[Users.telegramUserId] == null && !Users.selectAll().where { Users.telegramUserId eq tgUserId }.any()) {
+                        Users.update({ Users.id eq userRow[Users.id] }) {
+                            it[Users.telegramUserId] = tgUserId
+                        }
+                    }
+                    val boundUserRow = Users.selectAll().where { Users.id eq userRow[Users.id] }.single()
+                    val token = createSessionToken(cfg, boundUserRow[Users.id], req.deviceInfo ?: "Android")
                     AuthResponse(
                         token = token,
-                        user = fullUserDto(userRow, urls),
+                        user = fullUserDto(boundUserRow, urls),
                         welcomeBonusAwarded = false,
                         welcomeMessage = null,
                     )
@@ -310,7 +317,7 @@ fun Route.authRoutes(
             if (sendAuthCodeToTelegram == null) {
                 throw ApiException(
                     HttpStatusCode.ServiceUnavailable,
-                    "FocusGram AUTH BOT не подключён на сервере (задайте BOT_TOKEN или AUTH_BOT_TOKEN)",
+                    "DamonGram AUTH BOT не подключён на сервере (задайте BOT_TOKEN или AUTH_BOT_TOKEN)",
                 )
             }
             val req = call.receive<RecoverTelegramRequest>()
@@ -349,7 +356,7 @@ fun Route.authRoutes(
             if (sendAuthCodeToTelegram != null) {
                 sendAuthCodeToTelegram(
                     tgId,
-                    "🔑 <b>Сброс пароля FocusGram</b>\n\n" +
+                    "🔑 <b>Сброс пароля DamonGram</b>\n\n" +
                         "Аккаунт: <b>${Fmt.escapeHtml(username)}</b>\n" +
                         "Код восстановления: <code>$plainCode</code>\n" +
                         "Действует 5 минут. Если вы не запрашивали сброс, проигнорируйте сообщение.",

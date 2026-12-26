@@ -17,7 +17,7 @@ android {
         versionCode = (findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
         versionName = (findProperty("versionName") as String?) ?: "0.1.$versionCode"
         // Адрес сервера задаётся при сборке: -PserverUrl=https://api.example.com
-        val serverUrl = (findProperty("serverUrl") as String?)?.takeIf { it.isNotBlank() } ?: "https://api.example.com"
+        val serverUrl = (findProperty("serverUrl") as String?)?.takeIf { it.isNotBlank() } ?: "https://oprygram-server.onrender.com"
         buildConfigField("String", "SERVER_URL", "\"${serverUrl.trimEnd('/')}\"")
         manifestPlaceholders["cleartext"] = "false"
         ndk {

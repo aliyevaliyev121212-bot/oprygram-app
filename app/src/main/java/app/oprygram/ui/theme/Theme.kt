@@ -13,16 +13,16 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Тёмный минимализм в стиле Telegram
-val TgBgDark = Color(0xFF0E1621)
-val TgSurfaceDark = Color(0xFF17212B)
-val TgElevatedDark = Color(0xFF202B36)
-val TgHairlineDark = Color(0xFF242F3D)
-val TgBluePrimary = Color(0xFF64B5F6)
-val TgBubbleOut = Color(0xFF2B5278)
-val TgTextPrimary = Color(0xFFF5F7FA)
-val TgTextSecondary = Color(0xFF8E9FAD)
-val StarGold = Color(0xFFFFB800)
+// Вампирская готическая палитра DamonGram (обсидиан + кровавый рубин + золото)
+val TgBgDark = Color(0xFF0B0507)
+val TgSurfaceDark = Color(0xFF160A0E)
+val TgElevatedDark = Color(0xFF221016)
+val TgHairlineDark = Color(0xFF3A1D27)
+val TgBluePrimary = Color(0xFFE35D6A)
+val TgBubbleOut = Color(0xFF5C1422)
+val TgTextPrimary = Color(0xFFF7F1F2)
+val TgTextSecondary = Color(0xFFC7AEB4)
+val StarGold = Color(0xFFFFCC66)
 
 // Семантические алиасы для обратной совместимости экранов на единой Telegram-палитре
 val BgObsidian = TgBgDark

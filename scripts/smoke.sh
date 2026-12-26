@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Сквозная проверка сервера FocusGram: регистрация (+1000 STARS бонус) → чаты → подарки → маркет → виртуальные номера → боты → OWNER.
-# Использование: scripts/smoke.sh http://localhost:8080 owner owner-password [ci-token]
+# Использование: scripts/smoke.sh http://localhost:3000 owner owner-password [ci-token]
 set -euo pipefail
 BASE="${1:?base url}"; OWNER_USER="${2:?owner}"; OWNER_PASS="${3:?owner password}"; CI_TOKEN="${4:-}"
 SUF=$RANDOM

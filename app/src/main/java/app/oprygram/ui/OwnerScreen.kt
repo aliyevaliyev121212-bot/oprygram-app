@@ -91,7 +91,7 @@ private val OWNER_SECTION_SUBTITLES = listOf(
     "Поиск, блокировка и управление аккаунтами",
     "Жалобы на лоты Marketplace",
     "Каталог и активность ботов",
-    "Публикация сборок FocusGram APK",
+    "Публикация сборок DamonGram APK",
     "Журнал безопасности и действий OWNER",
     "Роли ADMIN и матрица разрешений",
 )
@@ -129,7 +129,7 @@ fun OwnerScreen() {
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    "FocusGram  /  OWNER",
+                    "DamonGram  /  OWNER",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
@@ -385,7 +385,7 @@ private fun EconomyAndGrantsSection(draft: OwnerDraft) {
     SectionCard {
         Text("Массовая выдача всем пользователям", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(
-            "Начисление Stars или выпуск NFT-подарка сразу на все аккаунты сети FocusGram.",
+            "Начисление Stars или выпуск NFT-подарка сразу на все аккаунты сети DamonGram.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -495,9 +495,9 @@ private fun CatalogSection(draft: OwnerDraft) {
     }
 
     SectionCard {
-        Text("Импорт каталога FocusGram", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("Импорт каталога DamonGram", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(
-            "Загружает 64 подарка из локального каталога. Это внутренние цены FocusGram, не официальные цены Telegram.",
+            "Загружает 64 подарка из локального каталога. Это внутренние цены DamonGram, не официальные цены Telegram.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -694,7 +694,7 @@ private fun UsersSection() {
                 if (u.role != "OWNER") {
                     OutlinedButton(onClick = {
                         scope.launch {
-                            ApiClient.ownerBanUser(u.username, !u.isBanned, if (!u.isBanned) "Нарушение правил FocusGram" else null).fold(
+                            ApiClient.ownerBanUser(u.username, !u.isBanned, if (!u.isBanned) "Нарушение правил DamonGram" else null).fold(
                                 onSuccess = { isError = false; status = it; search() },
                                 onFailure = { isError = true; status = it.userMessage() },
                             )
@@ -855,7 +855,7 @@ private fun ApkAdminSection() {
     }
 
     SectionCard {
-        Text("Публикация APK (FocusGram APK BOT)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("Публикация APK (DamonGram APK BOT)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Field("versionName (например 1.0.1)", versionName) { versionName = it }
         Field("versionCode (целое > последнего)", versionCode, number = true) { versionCode = it.filter(Char::isDigit) }
         Field("Описание изменений", notes) { notes = it }

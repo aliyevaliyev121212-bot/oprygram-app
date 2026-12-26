@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.oprygram.R
 
-/** Экран 1: Splash Screen FocusGram в стиле Telegram-минимализма. */
+/** Экран 1: Splash Screen DamonGram в стиле Telegram-минимализма. */
 @Composable
 fun SplashScreen() {
     val primary = MaterialTheme.colorScheme.primary
@@ -31,11 +31,11 @@ fun SplashScreen() {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Image(
                 painter = painterResource(R.drawable.focusgram_icon),
-                contentDescription = "FocusGram",
+                contentDescription = "DamonGram",
                 modifier = Modifier.size(72.dp),
             )
             Text(
-                "FocusGram",
+                "DamonGram",
                 style = MaterialTheme.typography.headlineLarge,
                 letterSpacing = 3.sp,
                 color = MaterialTheme.colorScheme.onBackground,

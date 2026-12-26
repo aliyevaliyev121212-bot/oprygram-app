@@ -49,12 +49,12 @@
 - Токены ботов задаются только через переменные окружения; в исходниках и чате они не хранятся.
 
 ## Запуск сервера (Docker)
-1. Скопируйте `.env.example` в `.env` и заполните секреты (`POSTGRES_PASSWORD`, `JWT_SECRET`, `OWNER_USERNAME`, `OWNER_PASSWORD`, `PUBLIC_BASE_URL`, `CI_UPLOAD_TOKEN`, `BOT_TOKEN`, `AUTH_BOT_TOKEN`).
+1. Скопируйте `.env.example` в `.env` и заполните секреты (`POSTGRES_PASSWORD`, `JWT_SECRET`, `OWNER_USERNAME`, `OWNER_PASSWORD`, `CI_UPLOAD_TOKEN`, `BOT_TOKEN`, `AUTH_BOT_TOKEN`). `PUBLIC_BASE_URL` можно оставить пустым для туннеля: URL файлов будут относительными.
 2. Запустите стек:
    ```bash
    docker compose up -d --build
    ```
-3. Проверьте здоровье: `curl http://localhost:8080/health`
+3. Проверьте здоровье: `curl http://localhost:3000/health`
 
 ## Сборка сервера и Android вручную
 - Серверные тесты и дистрибутив:
@@ -67,5 +67,5 @@
   ```
 - Сквозная проверка сервера:
   ```bash
-  bash scripts/smoke.sh http://localhost:8080 owner <OWNER_PASSWORD> <CI_UPLOAD_TOKEN>
+  bash scripts/smoke.sh http://localhost:3000 owner <OWNER_PASSWORD> <CI_UPLOAD_TOKEN>
   ```

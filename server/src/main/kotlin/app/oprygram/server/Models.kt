@@ -33,8 +33,9 @@ object Validation {
 }
 
 class Urls(private val base: String) {
-    fun file(name: String?): String? = name?.let { "$base/files/$it" }
-    fun media(name: String?): String? = name?.let { "$base/api/media/$it" }
+    private fun path(path: String): String = if (base.isBlank()) path else "$base$path"
+    fun file(name: String?): String? = name?.let { path("/files/$it") }
+    fun media(name: String?): String? = name?.let { path("/api/media/$it") }
 }
 
 @Serializable data class ErrorBody(val error: String)

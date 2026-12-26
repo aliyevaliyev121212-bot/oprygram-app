@@ -20,6 +20,8 @@ dependencies {
     implementation(libs.ktor.server.call.logging)
     implementation(libs.ktor.server.partial.content)
     implementation(libs.ktor.server.websockets)
+    implementation(libs.ktor.server.cors)
+    implementation(libs.ktor.server.forwarded.header)
     implementation(libs.ktor.serialization.json)
     implementation(libs.serialization.json)
     implementation(libs.coroutines.core)

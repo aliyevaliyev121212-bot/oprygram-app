@@ -3,6 +3,8 @@ package app.oprygram.server
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCallPipeline
@@ -21,9 +23,14 @@ import io.ktor.server.netty.Netty
 import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.callloging.CallLogging
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.plugins.cors.routing.CORS
+import io.ktor.server.plugins.forwardedheaders.XForwardedHeaders
+import io.ktor.server.http.content.default
+import io.ktor.server.http.content.staticFiles
 import io.ktor.server.plugins.partialcontent.PartialContent
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondRedirect
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
 import io.ktor.server.websocket.WebSockets
@@ -80,12 +87,12 @@ fun Application.module(cfg: AppConfig) {
         authBot = sharedAuth
     } else {
         apkBot = cfg.botToken?.let { BotService(cfg, TelegramApi(it, cfg.botApiUrl), releases, log) }
-        if (apkBot != null) apkBot.start(botScope) else log.warn("BOT_TOKEN не задан: FocusGram APK BOT отключён")
+        if (apkBot != null) apkBot.start(botScope) else log.warn("BOT_TOKEN не задан: DamonGram APK BOT отключён")
 
         authBot = cfg.authBotToken?.let {
             AuthBotService(cfg, TelegramApi(it, cfg.botApiUrl), log) { name -> resolvedAuthBotUsername.set(name) }
         }
-        if (authBot != null) authBot.start(botScope) else log.warn("AUTH_BOT_TOKEN не задан: FocusGram AUTH BOT отключён")
+        if (authBot != null) authBot.start(botScope) else log.warn("AUTH_BOT_TOKEN не задан: DamonGram AUTH BOT отключён")
     }
 
     if (cfg.ciToken == null) log.warn("CI_UPLOAD_TOKEN не задан или короче 24 символов: /api/ci/releases отключён")
@@ -113,6 +120,31 @@ fun Application.module(cfg: AppConfig) {
         call.response.header("Referrer-Policy", "no-referrer")
     }
     install(PartialContent)
+    if (cfg.trustProxy) {
+        // localhost.run/Cloudflare завершают TLS снаружи и проксируют HTTP внутрь.
+        // Плагин переносит схему/host из X-Forwarded-* в origin Ktor.
+        install(XForwardedHeaders)
+    }
+    install(CORS) {
+        // Web-клиент работает same-origin, но эти разрешения нужны для APK/внешних
+        // интеграций, открытых через HTTPS-туннель.
+        allowHost("*.lhr.life", schemes = listOf("http", "https"))
+        allowHost("*.trycloudflare.com", schemes = listOf("http", "https"))
+        allowHost("localhost", schemes = listOf("http", "https"))
+        allowHost("127.0.0.1", schemes = listOf("http", "https"))
+        envCorsHosts().forEach { allowHost(it, schemes = listOf("http", "https")) }
+        allowMethod(HttpMethod.Get)
+        allowMethod(HttpMethod.Post)
+        allowMethod(HttpMethod.Put)
+        allowMethod(HttpMethod.Patch)
+        allowMethod(HttpMethod.Delete)
+        allowMethod(HttpMethod.Options)
+        allowHeader(HttpHeaders.Authorization)
+        allowHeader(HttpHeaders.ContentType)
+        allowHeader(HttpHeaders.Accept)
+        allowHeader("X-CI-Token")
+        maxAgeInSeconds = 3600
+    }
     install(WebSockets) {
         pingPeriod = Duration.ofSeconds(20)
         timeout = Duration.ofSeconds(30)
@@ -176,5 +208,21 @@ fun Application.module(cfg: AppConfig) {
         adminRoutes(urls)
         ownerToolsRoutes(releases)
         releaseRoutes(cfg, releases) { release -> if (apkBot != null) botScope.launch { apkBot.announce(release) } }
+        get("/") { call.respondRedirect("/owner-studio-preview.html") }
+        get("/owner") { call.respondRedirect("/owner-studio-preview.html") }
+        get("/owner-studio") { call.respondRedirect("/owner-studio-preview.html") }
+        staticFiles("/", cfg.webDir) { default("index.html") }
     }
 }
+
+private fun envCorsHosts(): List<String> =
+    System.getenv("CORS_ORIGINS")
+        ?.split(',')
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() }
+        ?.mapNotNull { origin ->
+            origin.removePrefix("https://").removePrefix("http://")
+                .substringBefore('/')
+                .takeIf { it.isNotBlank() }
+        }
+        .orEmpty()

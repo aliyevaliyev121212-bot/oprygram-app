@@ -10,7 +10,8 @@ WORKDIR /app
 COPY --from=build /workspace/server/build/install/server /app
 COPY catalog /app/catalog
 COPY assets /app/assets
+COPY docs /app/docs
 RUN mkdir -p /data/files /data/releases
 ENV JAVA_OPTS="-XX:InitialRAMPercentage=25.0 -XX:MaxRAMPercentage=65.0 -XX:MaxMetaspaceSize=128m"
-EXPOSE 8080
+EXPOSE 3000
 ENTRYPOINT ["/app/bin/server"]

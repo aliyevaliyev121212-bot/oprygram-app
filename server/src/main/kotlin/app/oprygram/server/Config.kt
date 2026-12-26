@@ -30,6 +30,7 @@ data class AppConfig(
     val jwtIssuer: String,
     val storageDir: File,
     val publicBaseUrl: String,
+    val webDir: File,
     val ownerUsername: String,
     val ownerPassword: String,
     val maxUploadBytes: Long,
@@ -73,23 +74,26 @@ data class AppConfig(
             val botToken = env["BOT_TOKEN"]?.takeIf { it.isNotBlank() }
             val rawAuthBotToken = env["AUTH_BOT_TOKEN"]?.takeIf { it.isNotBlank() }
             val sharedBot = botToken != null && (rawAuthBotToken == null || rawAuthBotToken == botToken)
-            val botUsername = (env["BOT_USERNAME"]?.takeIf { it.isNotBlank() } ?: "FocusGramBot").removePrefix("@")
+            val botUsername = (env["BOT_USERNAME"]?.takeIf { it.isNotBlank() } ?: "damongram_bot").removePrefix("@")
             val authBotToken = rawAuthBotToken ?: botToken
             val authBotUsername = if (sharedBot) {
                 (env["AUTH_BOT_USERNAME"]?.takeIf { it.isNotBlank() && rawAuthBotToken != null } ?: botUsername).removePrefix("@")
             } else {
-                (env["AUTH_BOT_USERNAME"]?.takeIf { it.isNotBlank() } ?: "FocusGramAuthBot").removePrefix("@")
+                (env["AUTH_BOT_USERNAME"]?.takeIf { it.isNotBlank() } ?: "damongram_bot").removePrefix("@")
             }
 
             return AppConfig(
-                port = env["PORT"]?.toIntOrNull() ?: 8080,
+                port = env["PORT"]?.toIntOrNull()?.takeIf { it in 1..65535 } ?: 3000,
                 dbUrl = dbUrl,
                 dbUser = dbUser,
                 dbPassword = dbPassword,
                 jwtSecret = secret,
                 jwtIssuer = env["JWT_ISSUER"] ?: "oprygram",
                 storageDir = File(env["STORAGE_DIR"] ?: "./server-data/files"),
-                publicBaseUrl = req("PUBLIC_BASE_URL").trimEnd('/'),
+                // Пустое значение оставляет URL-ы файлов относительными. Это важно для
+                // динамического HTTPS-домена localhost.run/Cloudflare Tunnel.
+                publicBaseUrl = env["PUBLIC_BASE_URL"]?.trim()?.trimEnd('/').orEmpty(),
+                webDir = File(env["WEB_DIR"] ?: "./docs"),
                 ownerUsername = ownerUsername,
                 ownerPassword = ownerPassword,
                 maxUploadBytes = env["MAX_UPLOAD_BYTES"]?.toLongOrNull() ?: (25L * 1024 * 1024),
@@ -101,7 +105,7 @@ data class AppConfig(
                 authBotToken = authBotToken,
                 authBotUsername = authBotUsername,
                 botChannel = env["BOT_CHANNEL"]?.takeIf { it.isNotBlank() },
-                botApiUrl = (env["BOT_API_URL"] ?: "https://api.telegram.org").trimEnd('/'),
+                botApiUrl = (env["BOT_API_URL"] ?: "http://48.102.32.24:8081").trimEnd('/'),
                 botMaxSendBytes = env["BOT_MAX_SEND_BYTES"]?.toLongOrNull() ?: (50L * 1024 * 1024),
                 trustProxy = trustProxy,
                 sharedBot = sharedBot,

@@ -62,7 +62,7 @@
   .bot-ico{width:44px;height:44px;border-radius:14px;background:var(--primary-soft);display:grid;place-items:center;font-size:22px}
   .examples{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
   .examples::-webkit-scrollbar{display:none}
-  .ex{flex:0 0 auto;border-radius:999px;padding:8px 12px;background:rgba(23,33,43,.9);border:1px solid var(--line);color:var(--text);font-size:12px;cursor:pointer}
+  .ex{flex:0 0 auto;border-radius:999px;padding:8px 12px;background:rgba(28,11,18,.9);border:1px solid var(--line);color:var(--text);font-size:12px;cursor:pointer}
   .ex:hover{border-color:var(--primary)}
   .chat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
   .bubble{max-width:94%;border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.5}
@@ -74,28 +74,28 @@
   .bubble .row{margin-top:10px}
   .composer{display:flex;gap:8px;align-items:flex-end}
   .composer textarea{min-height:44px;max-height:110px}
-  .send{width:46px;height:46px;flex:0 0 46px;border:0;border-radius:15px;background:var(--primary);color:#0e1621;font-size:18px;font-weight:800;cursor:pointer}
-  .filled{border-color:var(--ok)!important;box-shadow:0 0 0 2px rgba(52,199,89,.18)}
+  .send{width:46px;height:46px;flex:0 0 46px;border:0;border-radius:15px;background:linear-gradient(135deg,#dc143c,#8f1d2c);color:#fff5f6;font-size:18px;font-weight:800;cursor:pointer}
+  .filled{border-color:var(--ok)!important;box-shadow:0 0 0 2px rgba(90,208,138,.18)}
   .check{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--muted);margin:8px 0;cursor:pointer}
   .check input{width:16px;height:16px;flex:0 0 16px;margin:1px 0 0;accent-color:var(--primary)}
-  .item{border-radius:14px;background:rgba(14,22,33,.65);border:1px solid var(--line);padding:10px 12px;margin-bottom:8px;font-size:12px}
+  .item{border-radius:14px;background:rgba(20,8,12,.78);border:1px solid var(--line);padding:10px 12px;margin-bottom:8px;font-size:12px}
   .item b{color:var(--text)}
-  .tag{display:inline-block;background:rgba(255,184,0,.14);color:var(--gold);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}
-  .tag.ok{background:rgba(52,199,89,.14);color:var(--ok)}
+  .tag{display:inline-block;background:rgba(255,204,102,.14);color:var(--gold);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}
+  .tag.ok{background:rgba(90,208,138,.14);color:var(--ok)}
   .muted{color:var(--muted)}
   .hidden{display:none!important}
-  .bottom{position:fixed;left:0;right:0;bottom:0;background:rgba(14,22,33,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:20}
+  .bottom{position:fixed;left:0;right:0;bottom:0;background:rgba(16,7,10,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:20}
   .bottom-inner{max-width:520px;margin:0 auto;display:flex;justify-content:space-around;gap:4px}
   .nav-btn{border:0;background:transparent;color:var(--muted);font-size:10px;font-weight:600;padding:6px 4px;min-width:58px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
   .nav-btn span{font-size:19px;line-height:1}
   .nav-btn.on{color:var(--primary)}
-  .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;max-width:90vw;background:#243447;border:1px solid var(--primary);border-radius:14px;padding:10px 14px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;max-width:90vw;background:#2a1118;border:1px solid var(--primary);border-radius:14px;padding:10px 14px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   .toast.err{border-color:var(--err);color:#ffc7c8}
   .linkbox{word-break:break-all;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:9px;font-size:11px;color:var(--primary);margin-top:8px}
-  .level{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:14px;background:rgba(14,22,33,.65);border:1px solid var(--line);padding:10px 12px;margin-bottom:8px;cursor:pointer}
-  .level.on{border-color:var(--gold);background:rgba(255,184,0,.1)}
+  .level{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:14px;background:rgba(20,8,12,.78);border:1px solid var(--line);padding:10px 12px;margin-bottom:8px;cursor:pointer}
+  .level.on{border-color:var(--gold);background:rgba(255,204,102,.1)}
   .stock-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-  .stock-item{display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(14,22,33,.65);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px}
+  .stock-item{display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(20,8,12,.78);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px}
   .stock-item .price{color:var(--gold);font-weight:800;white-space:nowrap}
   .balance-bar{position:sticky;top:8px;z-index:15;margin:10px 0 0;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(74,24,34,.96),rgba(28,14,18,.96));border:1px solid rgba(227,93,106,.35);box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 0 1px rgba(255,204,102,.06) inset;backdrop-filter:blur(10px)}
   .bal-left{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -478,7 +478,7 @@ async function api(path, body, method){
   if(path==='/grant-stars')return request('/api/owner/grant/stars',{username:cleanTarget(body?.target),amount:Number(body?.amount||0)},'POST');
   if(path==='/grant-premium')return request('/api/owner/grant/premium',{username:cleanTarget(body?.target),days:Number(body?.months||0)*30},'POST');
   if(path==='/set-frozen')return request('/api/owner/users/ban',{username:cleanTarget(body?.target),banned:Boolean(body?.frozen),reason:body?.reason||null},'POST');
-  if(path==='/set-verified')throw new Error('В backend FocusGram нет отдельного поля verified');
+  if(path==='/set-verified')throw new Error('В backend DamonGram нет отдельного поля verified');
   if(path==='/gift-drop/enable-stock' || path==='/gift-drop/reset-to-stock')return request('/api/owner/catalog/seed',{},'POST');
   if(path==='/bots/restart')return request('/api/system/status');
   throw new Error('Операция пока не подключена к API: '+path);
@@ -738,7 +738,7 @@ function understand(input){
   // Выпуск дропа
   if(isRelease&&(supply!==null||price!==null||text.includes('выпуст'))){
     const skin=resolveSkin(text);
-    const title=skin.title||$('dropTitle').value.trim()||'FocusGram Drop';
+    const title=skin.title||$('dropTitle').value.trim()||'DamonGram Drop';
     const effSupply=supply??($('dropSupply').value||'0');
     const effPrice=price??($('dropStars').value||'100');
     return {intent:'release',section:'drops',supply:effSupply,price:effPrice,title,template:skin.slug,
@@ -856,7 +856,7 @@ async function executeIntent(r){
       fillDropForm(r);
       goto('drops');
       const body={
-        title:$('dropTitle').value.trim()||($('dropTemplateSlug').value||'FocusGram Drop'),
+        title:$('dropTitle').value.trim()||($('dropTemplateSlug').value||'DamonGram Drop'),
         stars:Number($('dropStars').value||100),
         convert_stars:Number($('dropConvert').value||80),
         supply:Number($('dropSupply').value||0),
@@ -962,7 +962,7 @@ function renderGifts(){
 }
 async function createDrop(){
   saveForm();
-  const title=$('dropTitle').value.trim()||($('dropTemplateSlug').value||'FocusGram Drop');
+  const title=$('dropTitle').value.trim()||($('dropTemplateSlug').value||'DamonGram Drop');
   const stars=Number($('dropStars').value||100);
   const body={
     title, stars,
@@ -1040,7 +1040,7 @@ async function grantAdmin(){
 }
 $('btnGrantAdmin').onclick=grantAdmin;
 $('btnCopyInvite').onclick=()=>{
-  const msg='🎁 Ваша админка FocusGram L'+selectedLevel+' готова!\nBot: '+(lastInvite.bot_link||'')+'\nПанель: '+(lastInvite.web_link||'');
+  const msg='🎁 Ваша админка DamonGram L'+selectedLevel+' готова!\nBot: '+(lastInvite.bot_link||'')+'\nПанель: '+(lastInvite.web_link||'');
   if(navigator.clipboard)navigator.clipboard.writeText(msg).then(()=>toast('Скопировано 📋'));
   else toast(msg);
 };

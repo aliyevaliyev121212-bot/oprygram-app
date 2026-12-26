@@ -11,5 +11,10 @@ local.properties
 server-data/
 .DS_Store
 *.log
+start_all.sh
+stop_all.sh
 __pycache__/
 *.pyc
+.neon
+node_modules/
+.env.local

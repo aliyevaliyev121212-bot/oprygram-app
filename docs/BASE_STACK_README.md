@@ -1,26 +1,26 @@
-# FocusGram
+# DamonGram
 
 Самостоятельный современный мессенджер и цифровая экосистема:
 - **Backend**: Kotlin + Ktor + PostgreSQL (Flyway + Exposed) + WebSockets (`/ws/chat`)
 - **Android**: Kotlin + Jetpack Compose + Material 3 (20 экранов)
 - **Telegram-боты**:
-  - **FocusGram APK BOT** (`BOT_TOKEN`) — выдача официальных APK-сборок, SHA-256 проверка, история версий, уведомления
-  - **FocusGram AUTH BOT** (`AUTH_BOT_TOKEN`) — выдача бесплатных виртуальных номеров, привязка Telegram user ID, одноразовые коды FocusGram
+  - **DamonGram APK BOT** (`BOT_TOKEN`) — выдача официальных APK-сборок, SHA-256 проверка, история версий, уведомления
+  - **DamonGram AUTH BOT** (`AUTH_BOT_TOKEN`) — выдача бесплатных виртуальных номеров, привязка Telegram user ID, одноразовые коды DamonGram
 
 ## Реализованная функциональность
-1. **FocusGram AUTH и приветственный бонус 1000 STARS**:
-   - Регистрация по логину/паролю или через одноразовый код FocusGram AUTH BOT.
-   - При первой успешной регистрации сервер транзакционно начисляет **1000 FocusGram STARS** (строго 1 раз, с записью в `star_ledger` и уведомлением «Добро пожаловать в FocusGram! Вам начислено 1000 STARS»).
+1. **DamonGram AUTH и приветственный бонус 1000 STARS**:
+   - Регистрация по логину/паролю или через одноразовый код DamonGram AUTH BOT.
+   - При первой успешной регистрации сервер транзакционно начисляет **1000 DamonGram STARS** (строго 1 раз, с записью в `star_ledger` и уведомлением «Добро пожаловать в DamonGram! Вам начислено 1000 STARS»).
    - Сессии с JTI-трекингом (`user_sessions`), отзыв текущей или всех сессий.
 2. **Виртуальные номера**:
    - Бесплатные регионы `+1`, `+52`, `+222` (автовыбор из пула).
    - Платный регион `+888` с выбором собственного номера (разная длина, проверка доступности `/api/numbers/check`, атомарное списание Stars).
-3. **Экономика FocusGram STARS и Premium**:
+3. **Экономика DamonGram STARS и Premium**:
    - Переводы STARS между пользователями (идемпотентность, защита от минуса), журнал операций.
-   - FocusGram Premium с настраиваемой OWNER ценой и сроком действия, историей подписок.
+   - DamonGram Premium с настраиваемой OWNER ценой и сроком действия, историей подписок.
 4. **Подарки, Коллекции и Инвентарь**:
    - Каталог коллекций и моделей, прямая покупка, отправка другим пользователям, передача из инвентаря, история перемещений.
-5. **FocusGram Marketplace**:
+5. **DamonGram Marketplace**:
    - Поиск, фильтрация по редкости/цене, сортировка, атомарные сделки с настраиваемой комиссией (по умолчанию 5%), история сделок, жалобы и модерация OWNER.
 6. **Чаты и медиа**:
    - Личные диалоги, WebSocket в реальном времени, статусы `SENT`/`DELIVERED`/`READ`, загрузка фото/видео/документов с проверкой доступа (`/api/media/*`), отправка подарков в чате.
@@ -29,12 +29,12 @@
    - Полная OWNER-панель: пользователи и бан, экономика и настройки, Premium, каталог и редкость, регионы, модерация маркета, релизы APK, боты, журнал аудита.
 
 ## Запуск сервера (Docker)
-1. Скопируйте `.env.example` в `.env` и заполните секреты (`POSTGRES_PASSWORD`, `JWT_SECRET`, `OWNER_USERNAME`, `OWNER_PASSWORD`, `PUBLIC_BASE_URL`, `CI_UPLOAD_TOKEN`, `BOT_TOKEN`, `AUTH_BOT_TOKEN`).
+1. Скопируйте `.env.example` в `.env` и заполните секреты (`POSTGRES_PASSWORD`, `JWT_SECRET`, `OWNER_USERNAME`, `OWNER_PASSWORD`, `CI_UPLOAD_TOKEN`, `BOT_TOKEN`, `AUTH_BOT_TOKEN`). `PUBLIC_BASE_URL` можно оставить пустым при работе через туннель.
 2. Запустите стек:
    ```bash
    docker compose up -d --build
    ```
-3. Проверьте здоровье: `curl http://localhost:8080/health`
+3. Проверьте здоровье: `curl http://localhost:3000/health`
 
 ## Сборка сервера и Android вручную
 - Серверные тесты и дистрибутив:
@@ -47,5 +47,5 @@
   ```
 - Сквозная проверка сервера:
   ```bash
-  bash scripts/smoke.sh http://localhost:8080 owner <OWNER_PASSWORD> <CI_UPLOAD_TOKEN>
+  bash scripts/smoke.sh http://localhost:3000 owner <OWNER_PASSWORD> <CI_UPLOAD_TOKEN>
   ```
