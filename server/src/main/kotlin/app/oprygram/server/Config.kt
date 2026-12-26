@@ -105,7 +105,7 @@ data class AppConfig(
                 authBotToken = authBotToken,
                 authBotUsername = authBotUsername,
                 botChannel = env["BOT_CHANNEL"]?.takeIf { it.isNotBlank() },
-                botApiUrl = (env["BOT_API_URL"] ?: "http://48.102.32.24:8081").trimEnd('/'),
+                botApiUrl = (env["BOT_API_URL"]?.takeIf { it.isNotBlank() } ?: "https://api.telegram.org").trimEnd('/'),
                 botMaxSendBytes = env["BOT_MAX_SEND_BYTES"]?.toLongOrNull() ?: (50L * 1024 * 1024),
                 trustProxy = trustProxy,
                 sharedBot = sharedBot,

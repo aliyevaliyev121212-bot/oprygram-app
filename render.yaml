@@ -24,7 +24,7 @@ services:
       - key: RELEASES_DIR
         value: /data/releases
       - key: BOT_API_URL
-        value: http://48.102.32.24:8081
+        value: https://api.telegram.org
       - key: BOT_MAX_SEND_BYTES
         value: "52428800"
       # --- Заполните вручную в Render Dashboard (Environment) ---

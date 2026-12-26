@@ -195,11 +195,13 @@ class AuthBotService(
             send(chatId, "Нет доступных бесплатных регионов.")
             return
         }
-        val rows = freeRegions.map { code -> listOf("Выбрать $code (бесплатно)" to "auth:num:$code") }
+        val rows = freeRegions.map { code ->
+            listOf(TelegramApi.InlineBtn("🩸 Выбрать $code (бесплатно)", "auth:num:$code", "danger"))
+        }
         send(
             chatId,
             "Выберите регион для внутреннего виртуального номера DamonGram:\n(платный регион +888 доступен внутри приложения за Stars)",
-            api.inlineKeyboard(rows),
+            api.styledKeyboard(rows),
         )
     }
 

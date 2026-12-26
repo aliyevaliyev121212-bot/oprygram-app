@@ -31,7 +31,7 @@ import java.util.UUID
 class TelegramException(val code: Int, message: String, val retryAfter: Int? = null) : RuntimeException(message)
 
 /** Минимальный клиент Telegram Bot API. Токен бота никогда не попадает в логи и тексты ошибок. */
-class TelegramApi(private val token: String, private val baseUrl: String = "http://48.102.32.24:8081") {
+class TelegramApi(private val token: String, private val baseUrl: String = "https://api.telegram.org") {
     private val http: HttpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()
     private val json = Json { ignoreUnknownKeys = true }
 
