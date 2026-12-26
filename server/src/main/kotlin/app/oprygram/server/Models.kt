@@ -155,7 +155,29 @@ class Urls(private val base: String) {
     val rarity: String = "COMMON", val imageFile: String, val animationFile: String? = null,
     val supplyLimit: Int? = null, val priceStars: Long? = null,
 )
-@Serializable data class UpdateGiftModelRequest(val rarity: String? = null, val priceStars: Long? = null, val isActive: Boolean? = null)
+@Serializable data class UpdateGiftModelRequest(
+    val rarity: String? = null,
+    val priceStars: Long? = null,
+    val supplyLimit: Int? = null,
+    val unlimitedSupply: Boolean? = null,
+    val isActive: Boolean? = null,
+)
+@Serializable data class GiftAssetDto(
+    val id: String,
+    val name: String,
+    val fileName: String,
+    val previewUrl: String,
+    val rarity: String,
+    val defaultStars: Long,
+)
+@Serializable data class ReleaseAssetGiftRequest(
+    val name: String,
+    val assetFileName: String,
+    val rarity: String = "LEGENDARY",
+    val priceStars: Long,
+    val supplyLimit: Int? = null,
+    val isActive: Boolean = true,
+)
 
 // ---------- Marketplace ----------
 @Serializable data class ListingDto(

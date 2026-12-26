@@ -374,15 +374,42 @@
     <!-- GIFTS TAB -->
     <section id="tab-gifts" class="hidden">
       <div class="card">
+        <div class="card-head"><h3>🚀 Выпустить подарок из базы (все 64+ подарков)</h3></div>
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
+          <img id="assetPreview" src="/assets/gifts/plushpepe.jpg" alt="" style="width:54px;height:54px;border-radius:12px;object-fit:cover;border:1px solid var(--line);background:#000">
+          <div style="flex:1">
+            <label style="margin-top:0">Выберите подарок из списка (поиск + последние подарки)</label>
+            <input id="assetSearch" placeholder="Поиск: Pepe, Durov, Ring, Cat…" oninput="filterAssets()">
+          </div>
+        </div>
+        <select id="assetSelect" onchange="onSelectAsset()"></select>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">
+          <div><label>Название</label><input id="relGiftName" placeholder="Plush Pepe"></div>
+          <div><label>Редкость</label>
+            <select id="relGiftRarity">
+              <option value="COMMON">COMMON</option>
+              <option value="UNCOMMON">UNCOMMON</option>
+              <option value="RARE">RARE</option>
+              <option value="EPIC">EPIC</option>
+              <option value="LEGENDARY" selected>LEGENDARY</option>
+            </select>
+          </div>
+          <div><label>Цена (★ Stars)</label><input id="relGiftPrice" type="number" min="1" value="5000"></div>
+          <div><label>Количество выпустить (0 = ∞)</label><input id="relGiftSupply" type="number" min="0" value="50"></div>
+        </div>
+        <div class="row"><button class="btn gold" id="btnReleaseAsset">🚀 Выпустить подарок с этой ценой и тиражом</button></div>
+      </div>
+
+      <div class="card">
         <div class="card-head">
-          <h3>🎁 Каталог подарков</h3>
+          <h3>🎁 Активный каталог (можно менять цену и тираж)</h3>
           <div class="row" style="margin-top:0">
-            <button class="btn sm ok" id="btnSeedGifts">🌱 Импорт каталога</button>
+            <button class="btn sm ok" id="btnSeedGifts">🌱 Импорт всех</button>
             <button class="btn sm ghost" onclick="loadGifts()">↻</button>
           </div>
         </div>
-        <input id="giftFilter" placeholder="Поиск по названию подарка…" oninput="renderGifts()">
-        <div id="giftsList" style="max-height:480px;overflow:auto;margin-top:8px"></div>
+        <input id="giftFilter" placeholder="Поиск по каталогу…" oninput="renderGifts()">
+        <div id="giftsList" style="max-height:520px;overflow:auto;margin-top:8px"></div>
       </div>
     </section>
 
@@ -417,7 +444,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const TOKEN_KEY = 'damongram-owner-token';
-let allGifts = [], toastTimer = null;
+let allGifts = [], allAssets = [], toastTimer = null;
 
 function toast(msg, isErr) {
   const t = $('toast');
@@ -470,7 +497,7 @@ function switchTab(name) {
   toggleMenu(false);
   if (name === 'users') searchUsers($('userQuery').value.trim());
   if (name === 'admins') loadAdmins();
-  if (name === 'gifts') loadGifts();
+  if (name === 'gifts') { loadGifts(); loadAssets(); }
   if (name === 'releases') loadReleases();
   if (name === 'settings') loadSettings();
 }
@@ -601,6 +628,47 @@ async function setBan(banned) {
 $('btnBan').onclick = () => setBan(true);
 $('btnUnban').onclick = () => setBan(false);
 
+async function loadAssets() {
+  try {
+    allAssets = await req('/api/owner/gift-assets');
+    filterAssets();
+  } catch (e) { toast(e.message, true); }
+}
+function filterAssets() {
+  const q = ($('assetSearch').value || '').trim().toLowerCase();
+  const list = allAssets.filter(a => !q || a.name.toLowerCase().includes(q) || a.fileName.toLowerCase().includes(q));
+  $('assetSelect').innerHTML = list.length
+    ? list.map(a => `<option value="${esc(a.fileName)}">${esc(a.name)} [${esc(a.rarity)}] · ${a.defaultStars} ★</option>`).join('')
+    : '<option value="">Ничего не найдено</option>';
+  onSelectAsset();
+}
+function onSelectAsset() {
+  const file = $('assetSelect').value;
+  const a = allAssets.find(x => x.fileName === file);
+  if (!a) return;
+  $('assetPreview').src = a.previewUrl;
+  $('relGiftName').value = a.name;
+  $('relGiftRarity').value = a.rarity || 'LEGENDARY';
+  $('relGiftPrice').value = a.defaultStars || 500;
+}
+$('btnReleaseAsset').onclick = async () => {
+  const assetFileName = $('assetSelect').value;
+  const name = $('relGiftName').value.trim();
+  const rarity = $('relGiftRarity').value;
+  const priceStars = Number($('relGiftPrice').value || 0);
+  const supplyLimit = Number($('relGiftSupply').value || 0);
+  if (!assetFileName || !name || priceStars <= 0) return toast('Укажите подарок, название и цену > 0', true);
+  try {
+    await req('/api/owner/gift-models/from-asset', {
+      name, assetFileName, rarity, priceStars,
+      supplyLimit: supplyLimit > 0 ? supplyLimit : null,
+      isActive: true,
+    });
+    toast('Подарок «' + name + '» выпущен!');
+    loadGifts();
+  } catch (e) { toast(e.message, true); }
+};
+
 async function loadGifts() {
   try {
     allGifts = await req('/api/catalog/gifts');
@@ -611,14 +679,38 @@ function renderGifts() {
   const q = ($('giftFilter').value || '').trim().toLowerCase();
   const rows = allGifts.filter(g => !q || String(g.name || '').toLowerCase().includes(q));
   $('giftsList').innerHTML = rows.length ? rows.map(g => `
-    <div class="row-box">
-      <div>
-        <b>${esc(g.name)}</b> <span class="pill">${esc(g.rarity)}</span>
-        <div style="font-size:11px;color:var(--muted);margin-top:2px">${g.priceStars ?? '—'} ★ · ${g.supplyLimit != null ? (g.minted + '/' + g.supplyLimit) : '∞'}</div>
+    <div class="row-box" style="flex-direction:column;align-items:stretch">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px">
+          ${g.imageUrl ? `<img src="${esc(g.imageUrl)}" style="width:36px;height:36px;border-radius:9px;object-fit:cover">` : ''}
+          <div>
+            <b>${esc(g.name)}</b> <span class="pill">${esc(g.rarity)}</span>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">Выдано: ${g.minted} / ${g.supplyLimit ?? '∞'}</div>
+          </div>
+        </div>
+        <button class="btn sm ${g.isActive ? 'err' : 'ok'}" onclick="toggleGift(${g.id}, ${!g.isActive})">${g.isActive ? 'Скрыть' : 'Включить'}</button>
       </div>
-      <button class="btn sm ${g.isActive ? 'err' : 'ok'}" onclick="toggleGift(${g.id}, ${!g.isActive})">${g.isActive ? 'Скрыть' : 'Включить'}</button>
+      <div class="row" style="margin-top:8px;flex-wrap:nowrap">
+        <input id="gp-${g.id}" type="number" min="1" value="${g.priceStars ?? 100}" placeholder="Цена ★" title="Цена в Stars">
+        <input id="gs-${g.id}" type="number" min="0" value="${g.supplyLimit ?? 0}" placeholder="Тираж (0=∞)" title="Тираж (0 = безлимит)">
+        <button class="btn sm gold" style="flex:0 0 auto" onclick="saveGiftMeta(${g.id})">Сохранить</button>
+      </div>
     </div>
   `).join('') : '<div class="row-box">Пусто</div>';
+}
+async function saveGiftMeta(id) {
+  const priceStars = Number($('gp-' + id).value || 0);
+  const supplyLimit = Number($('gs-' + id).value || 0);
+  if (priceStars <= 0) return toast('Цена должна быть > 0', true);
+  try {
+    await req('/api/owner/gift-models/' + id, {
+      priceStars,
+      supplyLimit,
+      unlimitedSupply: supplyLimit === 0,
+    }, 'PATCH');
+    toast('Цена и тираж обновлены');
+    loadGifts();
+  } catch (e) { toast(e.message, true); }
 }
 async function toggleGift(id, isActive) {
   try {

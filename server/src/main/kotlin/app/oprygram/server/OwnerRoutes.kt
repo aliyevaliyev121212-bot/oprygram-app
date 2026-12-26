@@ -12,6 +12,11 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import org.jetbrains.exposed.sql.SortOrder
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.and
@@ -274,20 +279,117 @@ fun Route.ownerRoutes(storage: FileStorage, urls: Urls) {
                 call.respond(HttpStatusCode.Created, dto)
             }
 
+            get("/gift-assets") {
+                call.requireOwner()
+                val json = Json { ignoreUnknownKeys = true }
+                val catalogFile = File("catalog/gifts.json")
+                val out = mutableListOf<GiftAssetDto>()
+                val seen = mutableSetOf<String>()
+                if (catalogFile.isFile) {
+                    runCatching {
+                        val root = json.parseToJsonElement(catalogFile.readText()).jsonObject
+                        val arr = root["gifts"]?.jsonArray.orEmpty()
+                        for (el in arr) {
+                            val o = el.jsonObject
+                            val fileName = o["image"]?.jsonPrimitive?.content?.substringAfterLast('/').orEmpty()
+                            if (fileName.isBlank() || !File("assets/gifts", fileName).isFile) continue
+                            seen += fileName
+                            out += GiftAssetDto(
+                                id = o["id"]?.jsonPrimitive?.content ?: fileName.substringBeforeLast('.'),
+                                name = o["name"]?.jsonPrimitive?.content ?: fileName.substringBeforeLast('.'),
+                                fileName = fileName,
+                                previewUrl = "/assets/gifts/$fileName",
+                                rarity = o["rarity"]?.jsonPrimitive?.content?.uppercase()?.takeIf { it in Validation.RARITIES } ?: "COMMON",
+                                defaultStars = o["internalStars"]?.jsonPrimitive?.longOrNull ?: 100L,
+                            )
+                        }
+                    }
+                }
+                File("assets/gifts").listFiles()?.sortedBy { it.name }?.forEach { f ->
+                    if (f.isFile && f.name !in seen && f.extension.lowercase() in setOf("jpg", "jpeg", "png", "webp")) {
+                        val title = f.nameWithoutExtension.replaceFirstChar { it.uppercase() }
+                        out += GiftAssetDto(
+                            id = f.nameWithoutExtension,
+                            name = title,
+                            fileName = f.name,
+                            previewUrl = "/assets/gifts/${f.name}",
+                            rarity = "RARE",
+                            defaultStars = 250L,
+                        )
+                    }
+                }
+                call.respond(out)
+            }
+
+            post("/gift-models/from-asset") {
+                val owner = call.requireOwner()
+                val req = call.receive<ReleaseAssetGiftRequest>()
+                val safeFile = File(req.assetFileName).name
+                val asset = File("assets/gifts", safeFile)
+                if (!asset.isFile) notFound("Файл подарка не найден: $safeFile")
+                val rarity = req.rarity.uppercase().takeIf { it in Validation.RARITIES } ?: "LEGENDARY"
+                if (req.name.isBlank() || req.name.length > 128) badRequest("Название: 1–128 символов")
+                if (req.priceStars <= 0) badRequest("Цена должна быть > 0")
+                val limit = req.supplyLimit?.takeIf { it > 0 }
+                val (storedName, type, size) = asset.inputStream().use { storage.save(it) }
+                val dto = dbQuery {
+                    StoredFiles.insert {
+                        it[StoredFiles.name] = storedName
+                        it[StoredFiles.contentType] = type.mime
+                        it[StoredFiles.sizeBytes] = size
+                        it[StoredFiles.uploadedBy] = owner
+                    }
+                    var colId = Collections.selectAll().where { Collections.slug eq "oprygram-gifts" }.singleOrNull()?.get(Collections.id)
+                    if (colId == null) {
+                        colId = Collections.insert {
+                            it[Collections.slug] = "oprygram-gifts"
+                            it[Collections.title] = "DamonGram Gifts"
+                            it[Collections.description] = "Каталог подарков DamonGram."
+                            it[Collections.coverFile] = storedName
+                            it[Collections.isActive] = true
+                        }[Collections.id]
+                    }
+                    val id = GiftModels.insert {
+                        it[GiftModels.collectionId] = colId
+                        it[GiftModels.name] = req.name.trim()
+                        it[GiftModels.description] = "Эксклюзивный выпуск DamonGram"
+                        it[GiftModels.category] = "COLLECTIBLE"
+                        it[GiftModels.rarity] = rarity
+                        it[GiftModels.imageFile] = storedName
+                        it[GiftModels.supplyLimit] = limit
+                        it[GiftModels.priceStars] = req.priceStars
+                        it[GiftModels.isActive] = req.isActive
+                    }[GiftModels.id]
+                    audit(owner, "gift_release", "id=$id name=${req.name} price=${req.priceStars} supply=${limit ?: "unlimited"}")
+                    modelDto(GiftModels.selectAll().where { GiftModels.id eq id }.single(), urls)
+                }
+                call.respond(HttpStatusCode.Created, dto)
+            }
+
             patch("/gift-models/{id}") {
                 val owner = call.requireOwner()
                 val id = call.parameters["id"]?.toLongOrNull() ?: badRequest("Некорректный id")
                 val req = call.receive<UpdateGiftModelRequest>()
                 req.rarity?.let { if (it.uppercase() !in Validation.RARITIES) badRequest("Некорректная редкость") }
                 req.priceStars?.let { if (it <= 0) badRequest("Цена должна быть > 0") }
+                if (req.supplyLimit != null && req.supplyLimit < 0) badRequest("Количество должно быть >= 0")
                 val dto = dbQuery {
-                    if (GiftModels.selectAll().where { GiftModels.id eq id }.empty()) notFound("Модель не найдена")
+                    val row = GiftModels.selectAll().where { GiftModels.id eq id }.singleOrNull() ?: notFound("Модель не найдена")
+                    val minted = row[GiftModels.minted]
+                    if (req.supplyLimit != null && req.supplyLimit > 0 && req.supplyLimit < minted) {
+                        badRequest("Тираж не может быть меньше уже выпущенных ($minted)")
+                    }
                     GiftModels.update({ GiftModels.id eq id }) {
                         req.rarity?.let { r -> it[GiftModels.rarity] = r.uppercase() }
                         req.priceStars?.let { p -> it[GiftModels.priceStars] = p }
+                        if (req.unlimitedSupply == true || req.supplyLimit == 0) {
+                            it[GiftModels.supplyLimit] = null
+                        } else if (req.supplyLimit != null && req.supplyLimit > 0) {
+                            it[GiftModels.supplyLimit] = req.supplyLimit
+                        }
                         req.isActive?.let { a -> it[GiftModels.isActive] = a }
                     }
-                    audit(owner, "gift_model_update", "id=$id rarity=${req.rarity} price=${req.priceStars} active=${req.isActive}")
+                    audit(owner, "gift_model_update", "id=$id rarity=${req.rarity} price=${req.priceStars} supply=${req.supplyLimit} active=${req.isActive}")
                     modelDto(GiftModels.selectAll().where { GiftModels.id eq id }.single(), urls)
                 }
                 call.respond(dto)

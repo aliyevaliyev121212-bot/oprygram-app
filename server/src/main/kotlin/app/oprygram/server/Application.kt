@@ -211,6 +211,7 @@ fun Application.module(cfg: AppConfig) {
         get("/") { call.respondRedirect("/owner-studio-preview.html") }
         get("/owner") { call.respondRedirect("/owner-studio-preview.html") }
         get("/owner-studio") { call.respondRedirect("/owner-studio-preview.html") }
+        staticFiles("/assets", File("assets"))
         staticFiles("/", cfg.webDir) { default("index.html") }
     }
 }
