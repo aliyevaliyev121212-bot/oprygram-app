@@ -62,7 +62,9 @@ class BotService(
     fun start(scope: CoroutineScope): Job = scope.launch(Dispatchers.IO) { pollLoop() }
 
     private fun commandsList(): List<Pair<String, String>> = buildList {
+        add("start" to "Открыть меню")
         add("latest" to "Скачать последнюю версию APK")
+        add("apk" to "Скачать последнюю версию APK")
         add("versions" to "Список доступных версий APK")
         add("verify" to "Проверить SHA-256 файла APK")
         if (authBot != null) addAll(authBot.commandsList())
@@ -145,7 +147,7 @@ class BotService(
                     mainVampireMenuKeyboard(isClassic = false),
                 )
             }
-            "/latest" -> sendRelease(chatId, releases.latest())
+            "/latest", "/apk" -> sendRelease(chatId, releases.latest())
             "/versions" -> sendVersions(chatId)
             "/subscribe" -> { setSubscribed(chatId, true); send(chatId, "Уведомления о новых версиях включены.") }
             "/stop" -> { setSubscribed(chatId, false); send(chatId, "Уведомления отключены. Включить: /subscribe") }
@@ -154,14 +156,14 @@ class BotService(
                 if (authBot != null) {
                     authBot.handleMessage(msg)
                 } else {
-                    send(chatId, "Не понял команду. Доступно: /latest, /versions, /verify, /stop")
+                    send(chatId, "Не понял команду. Доступно: /latest, /apk, /versions, /verify, /stop")
                 }
             }
             else -> {
                 val hint = if (authBot != null) {
-                    "Доступно: /latest, /versions, /verify, /number, /code, /reset, /status, /stop"
+                    "Доступно: /latest, /apk, /versions, /verify, /number, /code, /reset, /status, /stop"
                 } else {
-                    "Доступно: /latest, /versions, /verify, /stop"
+                    "Доступно: /latest, /apk, /versions, /verify, /stop"
                 }
                 send(chatId, "Не понял команду. $hint")
             }
