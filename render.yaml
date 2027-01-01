@@ -5,7 +5,7 @@
 
 services:
   - type: web
-    name: oprygram-server
+    name: damongram
     runtime: docker
     plan: free
     dockerfilePath: ./server/Dockerfile
@@ -29,7 +29,7 @@ services:
         value: "52428800"
       # --- Заполните вручную в Render Dashboard (Environment) ---
       - key: PUBLIC_BASE_URL
-        sync: false # Например: https://oprygram-server.onrender.com
+        sync: false # https://damongram.onrender.com
       - key: DATABASE_URL
         sync: false # postgresql://user:pass@host/db?sslmode=require (из Neon/Supabase/Aiven)
       - key: JWT_SECRET

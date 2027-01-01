@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru" data-theme="red">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DamonGram Mini App</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root, [data-theme="red"] {
+    --bg: #0b0204; --card: #160509; --elev: #24080f; --border: #59222d;
+    --text: #fff0f2; --muted: #cfa0aa; --accent: #ff2a4b; --accent2: #b8142e;
+  }
+  [data-theme="white"] {
+    --bg: #f4f5f7; --card: #ffffff; --elev: #f9e8ec; --border: #e2cfd3;
+    --text: #180a0d; --muted: #6e545a; --accent: #d91638; --accent2: #b8142e;
+  }
+  [data-theme="black"] {
+    --bg: #000000; --card: #0a0a0c; --elev: #141418; --border: #26262c;
+    --text: #f5f5f7; --muted: #9e9ea6; --accent: #ff2a4b; --accent2: #8c142d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui,-apple-system,Roboto,sans-serif; background: var(--bg); color: var(--text); padding: 14px 14px 80px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .brand { font-weight: 800; font-size: 18px; letter-spacing: .3px; }
+  .themes { display: flex; gap: 6px; }
+  .tbtn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 5px 9px; border-radius: 999px; font-size: 11px; cursor: pointer; }
+  .tbtn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .tab { border: 1px solid var(--border); background: var(--card); color: var(--muted); padding: 10px 6px; border-radius: 12px; font-weight: 600; font-size: 13px; cursor: pointer; }
+  .tab.active { background: var(--accent2); color: #fff; border-color: var(--accent); }
+  .btn { width: 100%; border: 0; background: linear-gradient(135deg, var(--accent2), var(--accent)); color: #fff; padding: 11px 14px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px; }
+  .btn.alt { background: var(--elev); color: var(--text); border: 1px solid var(--border); }
+  input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-top: 8px; font-size: 14px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--elev); border: 1px solid var(--border); font-size: 12px; margin: 3px 4px 0 0; }
+  .err { color: #ff6b84; font-size: 13px; margin-top: 8px; }
+  .ok { color: #34c759; font-size: 13px; margin-top: 8px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">🩸 DamonGram</div>
+    <div class="themes">
+      <button class="tbtn active" onclick="setTheme('red', this)">Red</button>
+      <button class="tbtn" onclick="setTheme('white', this)">White</button>
+      <button class="tbtn" onclick="setTheme('black', this)">Black</button>
+    </div>
+  </div>
+
+  <div id="authCard" class="card">
+    <div class="row">
+      <div>
+        <div id="userTitle" style="font-weight:700;font-size:16px">Подключение…</div>
+        <div id="userMeta" class="muted">Проверка Telegram initData</div>
+      </div>
+      <div id="starsBadge" class="pill">★ 0</div>
+    </div>
+    <div id="authMsg" class="err hidden"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('fragment', this)">Fragment Store</button>
+    <button class="tab" onclick="showTab('numbers', this)">Номера +1/+222</button>
+    <button class="tab" onclick="showTab('orders', this)">Покупки</button>
+  </div>
+
+  <div id="tab-fragment"></div>
+  <div id="tab-numbers" class="hidden">
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:6px">Мои виртуальные номера</div>
+      <div id="myNumbers" class="muted">Нет номеров</div>
+      <button class="btn" onclick="claimNumber('+1')">Получить номер +1</button>
+      <button class="btn alt" onclick="claimNumber('+222')">Получить номер +222</button>
+      <div id="numStatus"></div>
+    </div>
+  </div>
+  <div id="tab-orders" class="hidden"></div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+let token = localStorage.getItem('dg_mini_jwt') || '';
+let me = null;
+
+function setTheme(name, btn) {
+  document.documentElement.setAttribute('data-theme', name);
+  localStorage.setItem('dg_mini_theme', name);
+  document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+setTheme(localStorage.getItem('dg_mini_theme') || 'red', document.querySelector(`.tbtn[onclick*="${localStorage.getItem('dg_mini_theme') || 'red'}"]`));
+
+function showTab(name, btn) {
+  ['fragment', 'numbers', 'orders'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== name));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (name === 'orders') loadOrders();
+}
+
+async function api(path, opts = {}) {
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const r = await fetch(path, Object.assign({}, opts, { headers }));
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || data.message || ('HTTP ' + r.status));
+  return data;
+}
+
+async function initAuth() {
+  const msgEl = document.getElementById('authMsg');
+  try {
+    if (tg && tg.initData) {
+      const res = await api('/api/miniapp/auth', { method: 'POST', body: JSON.stringify({ initData: tg.initData }) });
+      token = res.token;
+      me = res.user;
+      localStorage.setItem('dg_mini_jwt', token);
+    } else if (token) {
+      me = await api('/api/auth/me');
+    } else {
+      throw new Error('Откройте Mini App внутри Telegram (/app в @damongram_bot)');
+    }
+    renderMe();
+  } catch (e) {
+    document.getElementById('userTitle').textContent = 'Требуется вход через Telegram';
+    document.getElementById('userMeta').textContent = 'initData не подтверждён';
+    msgEl.textContent = e.message;
+    msgEl.classList.remove('hidden');
+  }
+  await loadCatalog();
+}
+
+function renderMe() {
+  if (!me) return;
+  document.getElementById('userTitle').textContent = (me.displayName || me.username) + ' (@' + me.username + ')';
+  document.getElementById('userMeta').textContent = 'Роль: ' + me.role;
+  document.getElementById('starsBadge').textContent = '★ ' + me.stars;
+  const nums = me.numbers || [];
+  document.getElementById('myNumbers').innerHTML = nums.length ? nums.map(n => `<span class="pill">${n}</span>`).join('') : 'Пока нет номеров';
+}
+
+async function loadCatalog() {
+  const box = document.getElementById('tab-fragment');
+  try {
+    const list = await api('/api/fragment/catalog');
+    box.innerHTML = list.map(item => `
+      <div class="card">
+        <div class="row">
+          <div style="font-weight:700">${item.title}</div>
+          <div class="pill">${item.priceStars} ★ / ${item.priceXtr} XTR</div>
+        </div>
+        <div class="muted" style="margin-top:4px">${item.description}</div>
+        ${item.requiresInput ? `<input id="in_${item.id}" placeholder="${item.inputHint || ''}">` : ''}
+        <button class="btn" onclick="buy('${item.id}', 'STARS')">Купить за ${item.priceStars} ★</button>
+        <button class="btn alt" onclick="buy('${item.id}', 'XTR')">Оплатить ${item.priceXtr} Telegram Stars</button>
+        <div id="msg_${item.id}"></div>
+      </div>
+    `).join('');
+  } catch (e) {
+    box.innerHTML = `<div class="card err">${e.message}</div>`;
+  }
+}
+
+async function buy(itemId, currency) {
+  const msgEl = document.getElementById('msg_' + itemId);
+  msgEl.className = 'muted';
+  msgEl.textContent = 'Обработка…';
+  try {
+    const inputEl = document.getElementById('in_' + itemId);
+    const customValue = inputEl ? inputEl.value : null;
+    const res = await api('/api/fragment/buy', {
+      method: 'POST',
+      body: JSON.stringify({ itemId, currency, customValue, idempotencyKey: itemId + '_' + Date.now() })
+    });
+    if (res.invoiceUrl && tg && tg.openInvoice) {
+      tg.openInvoice(res.invoiceUrl, async (status) => {
+        msgEl.className = status === 'paid' ? 'ok' : 'muted';
+        msgEl.textContent = status === 'paid' ? 'Оплачено через Telegram Stars!' : ('Статус счёта: ' + status);
+        if (status === 'paid' && token) { me = await api('/api/auth/me'); renderMe(); }
+      });
+    } else {
+      msgEl.className = 'ok';
+      msgEl.textContent = res.message;
+      if (token) { me = await api('/api/auth/me'); renderMe(); }
+    }
+  } catch (e) {
+    msgEl.className = 'err';
+    msgEl.textContent = e.message;
+  }
+}
+
+async function claimNumber(regionCode) {
+  const el = document.getElementById('numStatus');
+  el.className = 'muted';
+  el.textContent = 'Подбор номера…';
+  try {
+    const res = await api('/api/numbers/claim', { method: 'POST', body: JSON.stringify({ regionCode }) });
+    el.className = 'ok';
+    el.textContent = 'Выдан номер: ' + res.number;
+    me = await api('/api/auth/me');
+    renderMe();
+  } catch (e) {
+    el.className = 'err';
+    el.textContent = e.message;
+  }
+}
+
+async function loadOrders() {
+  const box = document.getElementById('tab-orders');
+  if (!token) { box.innerHTML = '<div class="card muted">Войдите через Telegram для просмотра истории</div>'; return; }
+  try {
+    const list = await api('/api/fragment/orders');
+    box.innerHTML = list.length ? list.map(o => `
+      <div class="card">
+        <div class="row"><b>${o.title}</b><span class="pill">${o.status}</span></div>
+        <div class="muted" style="margin-top:4px">${o.amount} ${o.currency} · ${o.createdAt.slice(0,19).replace('T',' ')}</div>
+      </div>
+    `).join('') : '<div class="card muted">Покупок пока нет</div>';
+  } catch (e) {
+    box.innerHTML = `<div class="card err">${e.message}</div>`;
+  }
+}
+
+initAuth();
+</script>
+</body>
+</html>

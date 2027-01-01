@@ -1,5 +1,6 @@
 package app.oprygram.server
 
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.PartData
 import io.ktor.http.content.forEachPart
@@ -8,7 +9,9 @@ import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.receiveMultipart
+import io.ktor.server.response.header
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondFile
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
@@ -94,6 +97,14 @@ fun Route.releaseRoutes(cfg: AppConfig, svc: ReleaseService, announce: (ReleaseI
 
     get("/api/releases") {
         call.respond(svc.recent(10).map { it.toMeta() })
+    }
+
+    get("/download-apk") {
+        val r = svc.latest() ?: notFound("Актуальный APK ещё не загружен на сервер")
+        if (!svc.verify(r)) notFound("Файл APK недоступен или повреждён")
+        val f = svc.fileOf(r)
+        call.response.header(HttpHeaders.ContentDisposition, "attachment; filename=\"DamonGram.apk\"")
+        call.respondFile(f)
     }
 
     // Загрузка APK из GitHub Actions по секретному токену

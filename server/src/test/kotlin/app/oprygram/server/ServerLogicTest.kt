@@ -233,4 +233,30 @@ class ReleaseLogicTest {
         assertNull(parseCallback("dl:abc"))
         assertNull(parseCallback("evil"))
     }
+
+    @Test fun telegramInitDataVerification() {
+        val token = "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"
+        val now = 1_700_000_000L
+        val userJson = """{"id":99887766,"first_name":"Damon","username":"damon_v"}"""
+        val dataCheck = "auth_date=$now\nuser=$userJson"
+        fun hmac(k: ByteArray, d: ByteArray): ByteArray {
+            val m = javax.crypto.Mac.getInstance("HmacSHA256")
+            m.init(javax.crypto.spec.SecretKeySpec(k, "HmacSHA256"))
+            return m.doFinal(d)
+        }
+        val secret = hmac("WebAppData".toByteArray(), token.toByteArray())
+        val hash = hmac(secret, dataCheck.toByteArray()).joinToString("") { "%02x".format(it) }
+        val encodedUser = java.net.URLEncoder.encode(userJson, "UTF-8")
+        val initData = "auth_date=$now&user=$encodedUser&hash=$hash"
+
+        val verified = verifyTelegramInitData(initData, token, nowEpochSec = now + 60)
+        assertNotNull(verified)
+        assertEquals(99887766L, verified.telegramUserId)
+        assertEquals("damon_v", verified.username)
+
+        // Tampered hash must fail
+        assertNull(verifyTelegramInitData(initData.dropLast(1) + "0", token, nowEpochSec = now + 60))
+        // Expired auth_date must fail
+        assertNull(verifyTelegramInitData(initData, token, nowEpochSec = now + 90_000L))
+    }
 }

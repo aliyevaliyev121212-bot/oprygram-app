@@ -11,13 +11,13 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "app.oprygram"
+        applicationId = "com.damongram.messenger"
         minSdk = 26
         targetSdk = 34
         versionCode = (findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
         versionName = (findProperty("versionName") as String?) ?: "0.1.$versionCode"
         // Адрес сервера задаётся при сборке: -PserverUrl=https://api.example.com
-        val serverUrl = (findProperty("serverUrl") as String?)?.takeIf { it.isNotBlank() } ?: "https://oprygram-server.onrender.com"
+        val serverUrl = (findProperty("serverUrl") as String?)?.takeIf { it.isNotBlank() } ?: "https://damongram.onrender.com"
         buildConfigField("String", "SERVER_URL", "\"${serverUrl.trimEnd('/')}\"")
         manifestPlaceholders["cleartext"] = "false"
         ndk {

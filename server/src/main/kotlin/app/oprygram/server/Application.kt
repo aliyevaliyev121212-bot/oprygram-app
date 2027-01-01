@@ -44,6 +44,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import java.io.File
 import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicReference
@@ -78,15 +79,19 @@ fun Application.module(cfg: AppConfig) {
     val resolvedAuthBotUsername = AtomicReference(cfg.authBotUsername)
     val apkBot: BotService?
     val authBot: AuthBotService?
+    var miniAppBotApi: TelegramApi? = null
     if (cfg.sharedBot && cfg.botToken != null) {
         val sharedApi = TelegramApi(cfg.botToken, cfg.botApiUrl)
+        miniAppBotApi = sharedApi
         val sharedAuth = AuthBotService(cfg, sharedApi, log) { resolvedAuthBotUsername.set(it) }
         val sharedApk = BotService(cfg, sharedApi, releases, log, authBot = sharedAuth) { resolvedAuthBotUsername.set(it) }
         sharedApk.start(botScope)
         apkBot = sharedApk
         authBot = sharedAuth
     } else {
-        apkBot = cfg.botToken?.let { BotService(cfg, TelegramApi(it, cfg.botApiUrl), releases, log) }
+        val apkApi = cfg.botToken?.let { TelegramApi(it, cfg.botApiUrl) }
+        miniAppBotApi = apkApi ?: cfg.authBotToken?.let { TelegramApi(it, cfg.botApiUrl) }
+        apkBot = apkApi?.let { BotService(cfg, it, releases, log) }
         if (apkBot != null) apkBot.start(botScope) else log.warn("BOT_TOKEN не задан: DamonGram APK BOT отключён")
 
         authBot = cfg.authBotToken?.let {
@@ -208,7 +213,11 @@ fun Application.module(cfg: AppConfig) {
         adminRoutes(urls)
         ownerToolsRoutes(releases)
         releaseRoutes(cfg, releases) { release -> if (apkBot != null) botScope.launch { apkBot.announce(release) } }
+        fragmentStoreRoutes(cfg, urls, miniAppBotApi)
         get("/") { call.respondRedirect("/owner-studio-preview.html") }
+        get("/admin") { call.respondRedirect("/owner-studio-preview.html") }
+        get("/app") { call.respondRedirect("/miniapp.html") }
+        get("/miniapp") { call.respondRedirect("/miniapp.html") }
         get("/owner") { call.respondRedirect("/owner-studio-preview.html") }
         get("/owner-studio") { call.respondRedirect("/owner-studio-preview.html") }
         staticFiles("/assets", File("assets"))

@@ -11,6 +11,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
+import kotlinx.serialization.json.addJsonArray
+import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -18,6 +20,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.update
@@ -63,6 +66,7 @@ class BotService(
 
     private fun commandsList(): List<Pair<String, String>> = buildList {
         add("start" to "Открыть меню")
+        add("app" to "Открыть DamonGram Mini App")
         add("latest" to "Скачать последнюю версию APK")
         add("apk" to "Скачать последнюю версию APK")
         add("versions" to "Список доступных версий APK")
@@ -86,7 +90,7 @@ class BotService(
                     buildJsonObject {
                         put("offset", offset)
                         put("timeout", 30)
-                        putJsonArray("allowed_updates") { add("message"); add("callback_query") }
+                        putJsonArray("allowed_updates") { add("message"); add("callback_query"); add("pre_checkout_query") }
                     },
                     timeoutSec = 45,
                 ).jsonArray
@@ -114,6 +118,22 @@ class BotService(
     }
 
     internal suspend fun handle(update: JsonObject) {
+        update["pre_checkout_query"]?.jsonObject?.let { pcq ->
+            val pcqId = pcq["id"]!!.jsonPrimitive.content
+            val payload = pcq["invoice_payload"]?.jsonPrimitive?.content.orEmpty()
+            val ok = payload.startsWith("fragment:")
+            withContext(Dispatchers.IO) {
+                api.call(
+                    "answerPreCheckoutQuery",
+                    buildJsonObject {
+                        put("pre_checkout_query_id", pcqId)
+                        put("ok", ok)
+                        if (!ok) put("error_message", "Неизвестный тип заказа DamonGram")
+                    },
+                )
+            }
+            return
+        }
         update["callback_query"]?.jsonObject?.let { cb ->
             val data = cb["data"]?.jsonPrimitive?.content.orEmpty()
             if (data.startsWith("auth:") && authBot != null) {
@@ -127,6 +147,17 @@ class BotService(
         val chat = msg["chat"]!!.jsonObject
         if (chat["type"]?.jsonPrimitive?.content != "private") return // работаем только в личных чатах
         val chatId = chat["id"]!!.jsonPrimitive.long
+        msg["successful_payment"]?.jsonObject?.let { sp ->
+            val payload = sp["invoice_payload"]?.jsonPrimitive?.content.orEmpty()
+            val chargeId = sp["telegram_payment_charge_id"]?.jsonPrimitive?.content
+            val orderId = payload.removePrefix("fragment:").toLongOrNull()
+            if (orderId != null) {
+                val resMsg = runCatching { dbQuery { fulfillFragmentOrder(orderId, chargeId) } }
+                    .getOrElse { "Ошибка активации заказа: ${it.message}" }
+                send(chatId, "✅ $resMsg")
+            }
+            return
+        }
         val from = msg["from"]?.jsonObject
         val firstName = Fmt.escapeHtml(from?.get("first_name")?.jsonPrimitive?.content?.takeIf { it.isNotBlank() } ?: "Вампир")
         val usernameTag = from?.get("username")?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }?.let { " @$it" }.orEmpty()
@@ -146,6 +177,20 @@ class BotService(
                         "Выбери действие:",
                     mainVampireMenuKeyboard(isClassic = false),
                 )
+            }
+            "/app" -> {
+                val miniUrl = "${cfg.publicBaseUrl.ifBlank { "https://damongram.onrender.com" }}/miniapp"
+                val markup = buildJsonObject {
+                    putJsonArray("inline_keyboard") {
+                        addJsonArray {
+                            addJsonObject {
+                                put("text", "⚡ Открыть DamonGram Mini App")
+                                putJsonObject("web_app") { put("url", miniUrl) }
+                            }
+                        }
+                    }
+                }
+                send(chatId, "🩸 <b>DamonGram Mini App</b>\n\nВиртуальные номера, Fragment Store и синхронизация профиля:", markup)
             }
             "/latest", "/apk" -> sendRelease(chatId, releases.latest())
             "/versions" -> sendVersions(chatId)

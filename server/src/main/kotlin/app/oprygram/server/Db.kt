@@ -34,6 +34,7 @@ object Users : Table("users") {
     val banReason = varchar("ban_reason", 256).nullable()
     val telegramUserId = long("telegram_user_id").nullable()
     val welcomeBonusClaimed = bool("welcome_bonus_claimed").default(false)
+    val verifiedBadge = bool("verified_badge").default(false)
     val recoveryKeyHash = varchar("recovery_key_hash", 64).nullable()
     val createdAt = timestamp("created_at").clientDefault { Instant.now() }
     val updatedAt = timestamp("updated_at").clientDefault { Instant.now() }
