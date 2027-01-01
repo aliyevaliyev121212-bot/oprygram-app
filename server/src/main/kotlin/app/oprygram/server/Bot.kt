@@ -171,26 +171,24 @@ class BotService(
                 setSubscribed(chatId, true)
                 send(
                     chatId,
-                    "🩸 <b>DamonGram · The Vampire Diaries</b>\n\n" +
-                        "Привет, <b>$firstName</b>$usernameTag!\n\n" +
-                        "DamonGram — приватный мессенджер ночи на основе Telegram, но со своими дарами и <b>1000 STARS</b> на старте.\n\n" +
-                        "Выбери действие:",
+                    welcomeText(firstName, usernameTag),
                     mainVampireMenuKeyboard(isClassic = false),
                 )
             }
             "/app" -> {
-                val miniUrl = "${cfg.publicBaseUrl.ifBlank { "https://damongram.onrender.com" }}/miniapp"
-                val markup = buildJsonObject {
-                    putJsonArray("inline_keyboard") {
-                        addJsonArray {
-                            addJsonObject {
-                                put("text", "⚡ Открыть DamonGram Mini App")
-                                putJsonObject("web_app") { put("url", miniUrl) }
-                            }
-                        }
-                    }
-                }
-                send(chatId, "🩸 <b>DamonGram Mini App</b>\n\nВиртуальные номера, Fragment Store и синхронизация профиля:", markup)
+                val markup = api.styledKeyboard(
+                    listOf(
+                        listOf(TelegramApi.InlineBtn("⚡ Открыть DamonGram Mini App", style = "primary", webAppUrl = miniAppUrl())),
+                        listOf(TelegramApi.InlineBtn("🩸 Скачать DamonGram APK", callbackData = "dl:latest", style = "danger")),
+                    ),
+                )
+                send(
+                    chatId,
+                    "╔═══ ⚡ <b>DamonGram Mini App</b> ═══╗\n" +
+                        "◈ Fragment Store · Номера · Профиль ◈\n" +
+                        "╚═════════ 🦇 ◈ 🦇 ═════════╝",
+                    markup,
+                )
             }
             "/latest", "/apk" -> sendRelease(chatId, releases.latest())
             "/versions" -> sendVersions(chatId)
@@ -215,6 +213,27 @@ class BotService(
         }
     }
 
+    private fun baseUrl(): String = cfg.publicBaseUrl.ifBlank { "https://oprygram-server.onrender.com" }.trimEnd('/')
+
+    private fun miniAppUrl(): String = "${baseUrl()}/miniapp"
+
+    private fun downloadApkUrl(): String = "${baseUrl()}/download-apk"
+
+    private fun welcomeText(firstName: String, usernameTag: String): String =
+        "╔════ 🩸 <b>DamonGram</b> ════╗\n" +
+            "◈ <i>The Vampire Diaries Edition</i> ◈\n\n" +
+            "Привет, <b>$firstName</b>$usernameTag!\n\n" +
+            "✦ Темы: <b>Damon Red</b> · <b>White</b> · <b>Black</b>\n" +
+            "✦ 3D-орбита пузырей вокруг аватара\n" +
+            "✦ Виртуальные номера <code>+1</code> / <code>+222</code> / <code>+888</code>\n" +
+            "✦ Стартовый дар: <b>1000 STARS</b>\n\n" +
+            "╚═══════ 🦇 ◈ 🦇 ═══════╝"
+
+    private fun menuHintText(): String =
+        "╔════ 🩸 <b>DamonGram</b> ════╗\n" +
+            "Выбери раздел ниже или нажми <b>Скачать APK</b>.\n" +
+            "╚═══════ 🦇 ◈ 🦇 ═══════╝"
+
     private fun designPickerKeyboard(): JsonObject = api.styledKeyboard(
         listOf(
             listOf(TelegramApi.InlineBtn("🩸 Новый вампирский дизайн", "menu:vampire", "danger")),
@@ -225,15 +244,23 @@ class BotService(
     private fun mainVampireMenuKeyboard(isClassic: Boolean): JsonObject {
         val accent = if (isClassic) "primary" else "danger"
         val rows = mutableListOf<List<TelegramApi.InlineBtn>>()
-        rows += listOf(TelegramApi.InlineBtn("🩸 Каталог DamonGram", "list", accent))
+        rows += listOf(TelegramApi.InlineBtn("🩸 Скачать DamonGram APK", callbackData = "dl:latest", style = accent))
+        rows += listOf(
+            TelegramApi.InlineBtn("⚡ Mini App", style = "primary", webAppUrl = miniAppUrl()),
+            TelegramApi.InlineBtn("🌐 Прямая ссылка", style = "success", url = downloadApkUrl()),
+        )
+        rows += listOf(TelegramApi.InlineBtn("📜 Каталог версий", callbackData = "list"))
         if (authBot != null) {
-            rows += listOf(TelegramApi.InlineBtn("🕯️ Бесплатный номер", "auth:regions", "success"))
-            rows += listOf(TelegramApi.InlineBtn("📞 Мои номера", "auth:status"))
-            rows += listOf(TelegramApi.InlineBtn("🔑 Одноразовый код DamonGram", "auth:code"))
-            rows += listOf(TelegramApi.InlineBtn("🛡 Сброс пароля", "auth:reset"))
+            rows += listOf(
+                TelegramApi.InlineBtn("🕯️ Номер +1/+222", callbackData = "auth:regions", style = "success"),
+                TelegramApi.InlineBtn("📞 Мои номера", callbackData = "auth:status"),
+            )
+            rows += listOf(
+                TelegramApi.InlineBtn("🔑 Код входа", callbackData = "auth:code"),
+                TelegramApi.InlineBtn("🛡 Сброс пароля", callbackData = "auth:reset"),
+            )
         }
-        rows += listOf(TelegramApi.InlineBtn("⬇️ Скачать APK DamonGram", "dl:latest"))
-        rows += listOf(TelegramApi.InlineBtn("🔄 Сменить дизайн", "menu:design"))
+        rows += listOf(TelegramApi.InlineBtn("🔄 Сменить дизайн меню", callbackData = "menu:design"))
         return api.styledKeyboard(rows)
     }
 
@@ -271,7 +298,7 @@ class BotService(
                 edit(
                     chatId,
                     msgId,
-                    "🩸 <b>DamonGram</b> — приватный мессенджер ночи на основе Telegram, но со своими дарами и <b>1000 STARS</b> на старте.\n\nВыбери действие:",
+                    menuHintText(),
                     mainVampireMenuKeyboard(isClassic),
                 )
                 return
@@ -317,11 +344,33 @@ class BotService(
 
     /** Отправляет APK. Перед первой загрузкой в Telegram файл на сервере проверяется по SHA-256. */
     private suspend fun sendRelease(chatId: Long, r: ReleaseInfo?) {
-        if (r == null) { send(chatId, "Релизов пока нет."); return }
+        val fallbackMarkup = api.styledKeyboard(
+            listOf(
+                listOf(TelegramApi.InlineBtn("🌐 Скачать с сервера APK", style = "danger", url = downloadApkUrl())),
+                listOf(TelegramApi.InlineBtn("📦 Скачать из GitHub Releases", style = "primary", url = "https://github.com/aliyevaliyev121212-bot/oprygram-android/releases/latest/download/DamonGram.apk")),
+                listOf(TelegramApi.InlineBtn("⚡ Открыть Mini App", style = "success", webAppUrl = miniAppUrl())),
+            ),
+        )
+        if (r == null) {
+            send(
+                chatId,
+                "╔═══ 🩸 <b>DamonGram APK</b> ═══╗\n" +
+                    "Локальный релиз на сервере ещё не загружен, но вы можете скачать актуальную сборку напрямую:\n" +
+                    "╚════════ 🦇 ◈ 🦇 ════════╝",
+                fallbackMarkup,
+            )
+            return
+        }
         if (!downloadLimiter.allow("dl:$chatId")) { send(chatId, "Слишком часто. Подождите минуту."); return }
         if (r.sizeBytes > cfg.botMaxSendBytes) {
             log.error("APK ${r.fileName} (${r.sizeBytes} Б) больше лимита отправки ботом (${cfg.botMaxSendBytes} Б)")
-            send(chatId, "Файл (${Fmt.size(r.sizeBytes)}) слишком большой для отправки ботом. Администратор уже уведомлён.")
+            send(
+                chatId,
+                "╔═══ 🩸 <b>DamonGram ${Fmt.escapeHtml(r.versionName)}</b> ═══╗\n" +
+                    "Размер (${Fmt.size(r.sizeBytes)}) больше лимита Telegram-бота. Скачайте напрямую по кнопке ниже:\n" +
+                    "╚════════ 🦇 ◈ 🦇 ════════╝",
+                fallbackMarkup,
+            )
             return
         }
         val caption = releaseCaption(r)
@@ -330,6 +379,7 @@ class BotService(
             if (cached != null) {
                 try {
                     api.sendDocumentById(chatId.toString(), cached, caption)
+                    api.sendMessage(chatId.toString(), "◈ <b>DamonGram</b> · Резервная загрузка и Mini App:", fallbackMarkup)
                     return@withContext
                 } catch (e: TelegramException) {
                     log.warn("file_id релиз ${r.id} не принят Telegram (${e.message}), загружаю заново")
@@ -337,11 +387,12 @@ class BotService(
             }
             if (!releases.verify(r)) {
                 log.error("ЦЕЛОСТНОСТЬ НАРУШЕНА: ${r.fileName} не совпадает с SHA-256 из базы")
-                api.sendMessage(chatId.toString(), "⚠️ Этот файл не прошёл проверку целостности на сервере, отправка остановлена.")
+                api.sendMessage(chatId.toString(), "⚠️ Файл не прошёл проверку целостности на сервере. Скачайте официальный релиз:", fallbackMarkup)
                 return@withContext
             }
             val fileId = api.sendDocumentFile(chatId.toString(), releases.fileOf(r), r.fileName, caption)
             releases.setFileId(r.id, fileId)
+            api.sendMessage(chatId.toString(), "◈ <b>DamonGram</b> · Резервная загрузка и Mini App:", fallbackMarkup)
         }
     }
 

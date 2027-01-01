@@ -8,11 +8,13 @@
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; font-family: system-ui,-apple-system,Roboto,sans-serif;
-    background: radial-gradient(circle at 20% 0%, #2a0710 0%, #120407 55%, #080203 100%);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cpath d='M70 10 L130 70 L70 130 L10 70 Z' fill='none' stroke='%23ff2a4b' stroke-opacity='0.10' stroke-width='1.2'/%3E%3Ccircle cx='70' cy='70' r='16' fill='none' stroke='%23ff2a4b' stroke-opacity='0.11'/%3E%3Cpath d='M70 46 L75 65 L94 70 L75 75 L70 94 L65 75 L46 70 L65 65 Z' fill='%23ff2a4b' fill-opacity='0.08'/%3E%3C/svg%3E"),
+      radial-gradient(circle at 20% 0%, #2a0710 0%, #120407 55%, #080203 100%);
     color: #fff0f2; display: grid; place-items: center; padding: 24px; }
   .card { max-width: 460px; width: 100%; text-align: center; padding: 36px 28px;
-    background: #160509; border: 1px solid #59222d; border-radius: 24px;
-    box-shadow: 0 20px 60px #0008; }
+    background: rgba(22, 5, 9, 0.94); border: 1px solid #6b2230; border-radius: 24px;
+    box-shadow: 0 20px 60px #000a, 0 0 40px rgba(255,42,75,.12); }
   img { width: 116px; height: 116px; border-radius: 28px; }
   h1 { margin: 16px 0 6px; font-size: 32px; letter-spacing: .5px; }
   .sub { color: #cfa0aa; margin: 0 0 8px; font-size: 14px; }
@@ -21,9 +23,11 @@
     background: radial-gradient(circle at 38% 35%, #ff6b84 0%, #d91638 45%, #6b0e21 100%);
     box-shadow: 0 0 38px #e5193b88, inset -8px -8px 18px #12040799; }
   a.btn { display: block; text-decoration: none; font-weight: 700; font-size: 17px;
-    color: #fff; background: linear-gradient(135deg,#e5193b,#ff2a4b);
-    padding: 15px 20px; border-radius: 14px; margin: 10px 0; }
-  a.btn.alt { background: #2e0c14; border: 1px solid #59222d; font-size: 15px; }
+    color: #fff; background: linear-gradient(135deg,#c91432,#ff2a4b);
+    padding: 15px 20px; border-radius: 14px; margin: 10px 0;
+    box-shadow: 0 8px 24px rgba(229,25,59,.35); transition: transform .12s ease; }
+  a.btn:active { transform: scale(.98); }
+  a.btn.alt { background: #2e0c14; border: 1px solid #6b2230; font-size: 15px; box-shadow: none; }
   ul { text-align: left; color: #d9a8b2; font-size: 14px; line-height: 1.6; padding-left: 20px; margin-top: 24px; }
   code { color: #ff6b84; }
 </style>
@@ -33,16 +37,17 @@
     <div class="moon"></div>
     <img src="/damongram.png" alt="DamonGram">
     <h1>🩸 DamonGram</h1>
-    <p class="sub">The Vampire Diaries · тема «Кровь и ночь»</p>
-    <p class="cast">Damon · Stefan · Elena · Mystic Falls</p>
-    <a class="btn" href="/download-apk">📥 Скачать APK</a>
+    <p class="sub">The Vampire Diaries · 3 темы · 3D-орбита аватара</p>
+    <p class="cast">Damon Red · Damon White · Damon Black</p>
+    <a class="btn" href="/download-apk">🩸 Скачать DamonGram APK (Сервер)</a>
+    <a class="btn alt" href="https://github.com/aliyevaliyev121212-bot/oprygram-android/releases/latest/download/DamonGram.apk">📦 Скачать последний APK (GitHub)</a>
     <a class="btn alt" href="/miniapp">⚡ Открыть Mini App</a>
     <a class="btn alt" href="https://t.me/damongram_bot">🤖 Бот @damongram_bot · /apk</a>
     <ul>
-      <li>Telegram не нужен: отдельное приложение <code>com.damongram.messenger</code></li>
-      <li>Бесплатный публичный сервер: <code>57.128.193.50:2398</code></li>
-      <li>Регистрация по номеру телефона прямо в приложении</li>
-      <li>Тёмная кроваво-красная тема DamonGram</li>
+      <li>База OwpenGram: <code>com.damongram.messenger</code></li>
+      <li>Темы <b>Damon Red</b>, <b>Damon White</b>, <b>Damon Black</b> + настройки профиля exteraGram</li>
+      <li>3D-орбита светящихся пузырей вокруг аватара в профиле</li>
+      <li>Виртуальные номера <code>+1</code> / <code>+222</code> / <code>+888</code> и Fragment Store</li>
     </ul>
   </div>
 </body>

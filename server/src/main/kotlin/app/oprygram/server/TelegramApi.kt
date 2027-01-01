@@ -15,6 +15,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileInputStream
@@ -148,10 +149,16 @@ class TelegramApi(private val token: String, private val baseUrl: String = "http
         })
     }
 
-    data class InlineBtn(val text: String, val callbackData: String, val style: String? = null)
+    data class InlineBtn(
+        val text: String,
+        val callbackData: String? = null,
+        val style: String? = null,
+        val url: String? = null,
+        val webAppUrl: String? = null,
+    )
 
     fun inlineKeyboard(rows: List<List<Pair<String, String>>>): JsonObject =
-        styledKeyboard(rows.map { r -> r.map { (t, d) -> InlineBtn(t, d) } })
+        styledKeyboard(rows.map { r -> r.map { (t, d) -> InlineBtn(t, callbackData = d) } })
 
     fun styledKeyboard(rows: List<List<InlineBtn>>): JsonObject = buildJsonObject {
         putJsonArray("inline_keyboard") {
@@ -160,7 +167,11 @@ class TelegramApi(private val token: String, private val baseUrl: String = "http
                     row.forEach { btn ->
                         addJsonObject {
                             put("text", btn.text)
-                            put("callback_data", btn.callbackData)
+                            when {
+                                !btn.webAppUrl.isNullOrBlank() -> putJsonObject("web_app") { put("url", btn.webAppUrl) }
+                                !btn.url.isNullOrBlank() -> put("url", btn.url)
+                                !btn.callbackData.isNullOrBlank() -> put("callback_data", btn.callbackData)
+                            }
                             if (!btn.style.isNullOrBlank()) put("style", btn.style)
                         }
                     }

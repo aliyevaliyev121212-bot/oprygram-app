@@ -19,17 +19,20 @@
     --text: #f5f5f7; --muted: #9e9ea6; --accent: #ff2a4b; --accent2: #8c142d;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui,-apple-system,Roboto,sans-serif; background: var(--bg); color: var(--text); padding: 14px 14px 80px; }
+  body {
+    margin: 0; font-family: system-ui,-apple-system,Roboto,sans-serif; background: var(--bg); color: var(--text); padding: 14px 14px 80px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M60 8 L112 60 L60 112 L8 60 Z' fill='none' stroke='%23ff2a4b' stroke-opacity='0.09' stroke-width='1.2'/%3E%3Ccircle cx='60' cy='60' r='10' fill='none' stroke='%23ff2a4b' stroke-opacity='0.10'/%3E%3Cpath d='M60 44 L64 56 L76 60 L64 64 L60 76 L56 64 L44 60 L56 56 Z' fill='%23ff2a4b' fill-opacity='0.07'/%3E%3C/svg%3E");
+  }
   .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
   .brand { font-weight: 800; font-size: 18px; letter-spacing: .3px; }
   .themes { display: flex; gap: 6px; }
   .tbtn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 5px 9px; border-radius: 999px; font-size: 11px; cursor: pointer; }
   .tbtn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
   .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
   .tab { border: 1px solid var(--border); background: var(--card); color: var(--muted); padding: 10px 6px; border-radius: 12px; font-weight: 600; font-size: 13px; cursor: pointer; }
-  .tab.active { background: var(--accent2); color: #fff; border-color: var(--accent); }
-  .btn { width: 100%; border: 0; background: linear-gradient(135deg, var(--accent2), var(--accent)); color: #fff; padding: 11px 14px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px; }
+  .tab.active { background: var(--accent2); color: #fff; border-color: var(--accent); box-shadow: 0 0 18px rgba(255,42,75,.28); }
+  .btn { width: 100%; border: 0; background: linear-gradient(135deg, var(--accent2), var(--accent)); color: #fff; padding: 11px 14px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px; box-shadow: 0 6px 18px rgba(217,22,56,.26); }
   .btn.alt { background: var(--elev); color: var(--text); border: 1px solid var(--border); }
   input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-top: 8px; font-size: 14px; }
   .muted { color: var(--muted); font-size: 13px; }
