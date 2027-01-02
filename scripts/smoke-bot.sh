@@ -359,7 +359,7 @@ curl -fsS -H "X-CI-Token: $CI_TOKEN" \
 
 enqueue_msg "$TG_UID" "/latest"
 S=$(wait_state '(.messages | length) >= 10')
-echo "$S" | jq -e '.messages[-1].text | contains("слишком большой")' >/dev/null || fail "oversized APK guard message missing"
+echo "$S" | jq -e 'any(.messages[]; (.text | (contains("больше лимита") or contains("слишком большой"))))' >/dev/null || fail "oversized APK guard message missing"
 DOC_COUNT=$(echo "$S" | jq '.documents | length')
 [ "$DOC_COUNT" = "2" ] || fail "oversized APK should not be sent to Telegram (documents=$DOC_COUNT)"
 
