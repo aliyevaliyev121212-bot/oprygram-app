@@ -8,17 +8,11 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
-import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonArray
-import kotlinx.serialization.json.buildJsonObject
 import org.jetbrains.exposed.sql.SortOrder
 import org.jetbrains.exposed.sql.Table
 import org.jetbrains.exposed.sql.Transaction
@@ -28,6 +22,7 @@ import org.jetbrains.exposed.sql.javatime.timestamp
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.update
 import java.net.URLDecoder
+import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.time.Instant
@@ -389,46 +384,16 @@ fun Route.fragmentStoreRoutes(cfg: AppConfig, urls: Urls, botApi: TelegramApi?) 
                 return@post
             }
 
-            // Currency == "XTR" (Official Telegram Stars invoice link)
-            val api = botApi ?: throw ApiException(
-                HttpStatusCode.ServiceUnavailable,
-                "Telegram Bot не настроен: оплата Telegram Stars (XTR) недоступна",
-            )
-            val orderId = dbQuery {
-                FragmentOrders.insert {
-                    it[FragmentOrders.userId] = uid
-                    it[FragmentOrders.itemType] = item.type
-                    it[FragmentOrders.itemKey] = itemKey
-                    it[FragmentOrders.title] = if (item.requiresInput) "${item.title} ($itemKey)" else item.title
-                    it[FragmentOrders.currency] = "XTR"
-                    it[FragmentOrders.amount] = item.priceXtr
-                    it[FragmentOrders.status] = "PENDING"
-                    it[FragmentOrders.idempotencyKey] = idem
-                }[FragmentOrders.id]
-            }
-            val invoiceUrl = withContext(Dispatchers.IO) {
-                api.call(
-                    "createInvoiceLink",
-                    buildJsonObject {
-                        put("title", item.title)
-                        put("description", item.description)
-                        put("payload", "fragment:$orderId")
-                        put("currency", "XTR")
-                        putJsonArray("prices") {
-                            addJsonObject {
-                                put("label", item.title)
-                                put("amount", item.priceXtr)
-                            }
-                        }
-                    },
-                ).jsonPrimitive.content
-            }
+            // Currency == "XTR": оплата звёздами переведена напрямую владельцу @seanxdamon (без инвойса в боте)
+            val details = if (item.requiresInput) " ($itemKey)" else ""
+            val orderText = "Здравствуйте! Хочу купить в DamonGram:\n• Товар: ${item.title}$details\n• Способ оплаты: ${item.priceXtr} Telegram Stars"
+            val ownerPayUrl = "https://t.me/seanxdamon?text=" + URLEncoder.encode(orderText, StandardCharsets.UTF_8)
             call.respond(
                 FragmentBuyResponse(
-                    orderId = orderId,
-                    status = "PENDING",
-                    message = "Счёт Telegram Stars создан",
-                    invoiceUrl = invoiceUrl,
+                    orderId = 0L,
+                    status = "OWNER_REDIRECT",
+                    message = "Оплата Telegram Stars проходит напрямую через @seanxdamon: $ownerPayUrl",
+                    invoiceUrl = null,
                 ),
             )
         }

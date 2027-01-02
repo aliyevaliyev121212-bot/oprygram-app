@@ -358,8 +358,8 @@ async function loadCatalog() {
               <span class="muted">Fragment Store</span>
             </div>
             ${item.requiresInput ? `<input id="in_${item.id}" placeholder="${item.inputHint || ''}">` : ''}
-            <button class="btn" onclick="buy('${item.id}', 'XTR')">⭐ Оплатить ${item.priceXtr} Telegram Stars</button>
-            ${item.priceRub ? `<button class="btn alt" onclick="payWithOwner('${item.id}')">🫧 Оплатить ${item.priceRub} ₽ (@seanxdamon)</button>` : ''}
+            <button class="btn" onclick="payWithOwner('${item.id}', 'XTR')">⭐ Оплатить ${item.priceXtr} Telegram Stars (@seanxdamon)</button>
+            ${item.priceRub ? `<button class="btn alt" onclick="payWithOwner('${item.id}', 'RUB')">🫧 Оплатить ${item.priceRub} ₽ (@seanxdamon)</button>` : ''}
             <div id="msg_${item.id}"></div>
           </div>
           <div class="flip-face flip-back">
@@ -378,7 +378,7 @@ async function loadCatalog() {
   }
 }
 
-function payWithOwner(itemId) {
+function payWithOwner(itemId, method = 'RUB') {
   const item = catalogList.find(x => x.id === itemId);
   if (!item) return;
   const inputEl = document.getElementById('in_' + itemId);
@@ -392,7 +392,10 @@ function payWithOwner(itemId) {
   }
   const details = customValue ? ` (${customValue})` : '';
   const buyer = me && me.username ? `\nМой профиль: @${me.username}` : '';
-  const text = `Здравствуйте! Хочу купить в DamonGram:\n• Товар: ${item.title}${details}\n• Сумма: ${item.priceRub} ₽ (или ${item.priceXtr} Telegram Stars)${buyer}`;
+  const payLine = method === 'XTR'
+    ? `• Способ оплаты: ${item.priceXtr} Telegram Stars${item.priceRub ? ` (или ${item.priceRub} ₽)` : ''}`
+    : `• Способ оплаты: ${item.priceRub} ₽ (или ${item.priceXtr} Telegram Stars)`;
+  const text = `Здравствуйте! Хочу купить в DamonGram:\n• Товар: ${item.title}${details}\n${payLine}${buyer}`;
   const url = 'https://t.me/seanxdamon?text=' + encodeURIComponent(text);
   if (tg && tg.openTelegramLink) {
     tg.openTelegramLink(url);
