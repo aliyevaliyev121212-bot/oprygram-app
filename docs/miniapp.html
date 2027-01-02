@@ -200,6 +200,7 @@ if (tg) { tg.ready(); tg.expand(); }
 
 let token = localStorage.getItem('dg_mini_jwt') || '';
 let me = null;
+let catalogList = [];
 
 const ICONS = {
   vip_888: '💎',
@@ -273,6 +274,7 @@ async function loadCatalog() {
   const box = document.getElementById('tab-fragment');
   try {
     const list = await api('/api/fragment/catalog');
+    catalogList = list;
     box.innerHTML = `<div class="grid">${list.map(item => `
       <div class="flip-wrap">
         <div class="flip-card" id="card_${item.id}">
@@ -282,10 +284,10 @@ async function loadCatalog() {
                 <div class="badge-3d">${ICONS[item.id] || '🩸'}</div>
                 <div>
                   <div style="font-weight:800;font-size:15px">${item.title}</div>
-                  <div class="muted">${item.priceXtr} XTR · ${item.priceStars} ★</div>
+                  <div class="muted">${item.priceXtr} Telegram Stars</div>
                 </div>
               </div>
-              <span class="price-tag">${item.priceRub ? item.priceRub + ' ₽' : item.priceXtr + ' XTR'}</span>
+              <span class="price-tag">${item.priceRub ? item.priceRub + ' ₽' : item.priceXtr + ' ★'}</span>
             </div>
             <div class="muted" style="margin-top:8px">${item.description}</div>
             <div class="row" style="margin-top:10px">
@@ -293,16 +295,15 @@ async function loadCatalog() {
               <span class="muted">Fragment Store</span>
             </div>
             ${item.requiresInput ? `<input id="in_${item.id}" placeholder="${item.inputHint || ''}">` : ''}
-            <button class="btn" onclick="buy('${item.id}', 'XTR')">Оплатить ${item.priceXtr} Telegram Stars</button>
-            <button class="btn alt" onclick="buy('${item.id}', 'STARS')">За внутренние ${item.priceStars} ★</button>
-            ${item.priceRub ? `<button class="btn alt" onclick="buy('${item.id}', 'RUB')">Оплатить ${item.priceRub} ₽</button>` : ''}
+            <button class="btn" onclick="buy('${item.id}', 'XTR')">⭐ Оплатить ${item.priceXtr} Telegram Stars</button>
+            ${item.priceRub ? `<button class="btn alt" onclick="payWithOwner('${item.id}')">💳 Оплатить ${item.priceRub} ₽</button>` : ''}
             <div id="msg_${item.id}"></div>
           </div>
           <div class="flip-face flip-back">
             <div>
               <div style="font-weight:800;font-size:16px">${ICONS[item.id] || '🩸'} ${item.title}</div>
               <p class="muted" style="margin-top:8px">${item.description}</p>
-              <p class="muted">Цена: <b>${item.priceRub ? item.priceRub + ' ₽' : '—'}</b> / <b>${item.priceXtr} Telegram Stars</b> / <b>${item.priceStars} ★</b></p>
+              <p class="muted">Цена: <b>${item.priceRub ? item.priceRub + ' ₽' : '—'}</b> · <b>${item.priceXtr} Telegram Stars</b></p>
             </div>
             <button class="btn alt" onclick="flipCard('card_${item.id}')">↩️ Вернуться к покупке</button>
           </div>
@@ -311,6 +312,29 @@ async function loadCatalog() {
     `).join('')}</div>`;
   } catch (e) {
     box.innerHTML = `<div class="card err">${e.message}</div>`;
+  }
+}
+
+function payWithOwner(itemId) {
+  const item = catalogList.find(x => x.id === itemId);
+  if (!item) return;
+  const inputEl = document.getElementById('in_' + itemId);
+  const customValue = inputEl ? inputEl.value.trim() : '';
+  if (item.requiresInput && !customValue) {
+    const msgEl = document.getElementById('msg_' + itemId);
+    msgEl.className = 'err';
+    msgEl.textContent = 'Сначала укажите: ' + (item.inputHint || 'значение');
+    if (inputEl) inputEl.focus();
+    return;
+  }
+  const details = customValue ? ` (${customValue})` : '';
+  const buyer = me && me.username ? `\nМой профиль: @${me.username}` : '';
+  const text = `Здравствуйте! Хочу купить в DamonGram:\n• Товар: ${item.title}${details}\n• Сумма: ${item.priceRub} ₽ (или ${item.priceXtr} Telegram Stars)${buyer}`;
+  const url = 'https://t.me/seanxdamon?text=' + encodeURIComponent(text);
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink(url);
+  } else {
+    window.open(url, '_blank');
   }
 }
 

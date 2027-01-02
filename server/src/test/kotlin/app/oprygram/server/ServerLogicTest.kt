@@ -263,8 +263,12 @@ class ReleaseLogicTest {
     @Test fun fragmentCatalogPricesMatchSpec() {
         val byId = FRAGMENT_CATALOG.associateBy { it.id }
         assertEquals(500L, byId["vip_888"]?.priceRub)
+        assertEquals(275L, byId["vip_888"]?.priceXtr)
         assertEquals(150L, byId["verified_badge"]?.priceRub)
+        assertEquals(110L, byId["verified_badge"]?.priceXtr)
         assertEquals(300L, byId["nft_username"]?.priceRub)
+        assertEquals(165L, byId["nft_username"]?.priceXtr)
         assertEquals(1500L, byId["admin_rights"]?.priceRub)
+        assertEquals(825L, byId["admin_rights"]?.priceXtr)
     }
 }
