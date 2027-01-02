@@ -259,4 +259,12 @@ class ReleaseLogicTest {
         // Expired auth_date must fail
         assertNull(verifyTelegramInitData(initData, token, nowEpochSec = now + 90_000L))
     }
+
+    @Test fun fragmentCatalogPricesMatchSpec() {
+        val byId = FRAGMENT_CATALOG.associateBy { it.id }
+        assertEquals(500L, byId["vip_888"]?.priceRub)
+        assertEquals(150L, byId["verified_badge"]?.priceRub)
+        assertEquals(300L, byId["nft_username"]?.priceRub)
+        assertEquals(1500L, byId["admin_rights"]?.priceRub)
+    }
 }

@@ -147,7 +147,7 @@ fun verifyTelegramInitData(initData: String, botToken: String, nowEpochSec: Long
     return VerifiedTgWebAppUser(tgId, username, firstName)
 }
 
-private val FRAGMENT_CATALOG = listOf(
+internal val FRAGMENT_CATALOG = listOf(
     FragmentCatalogItemDto(
         id = "vip_888",
         type = "VIP_NUMBER",
@@ -155,39 +155,39 @@ private val FRAGMENT_CATALOG = listOf(
         description = "Коллекционный анонимный номер формата +888 (укажите 4–10 цифр).",
         priceStars = 5000,
         priceXtr = 250,
-        priceRub = null,
+        priceRub = 500,
         requiresInput = true,
         inputHint = "Например: 777777",
     ),
     FragmentCatalogItemDto(
+        id = "verified_badge",
+        type = "VERIFIED_BADGE",
+        title = "Галочка верификации",
+        description = "Официальная отметка верификации профиля DamonGram.",
+        priceStars = 1500,
+        priceXtr = 100,
+        priceRub = 150,
+        requiresInput = false,
+    ),
+    FragmentCatalogItemDto(
         id = "nft_username",
         type = "NFT_USERNAME",
-        title = "NFT-имя пользователя",
+        title = "NFT-юзер (@username)",
         description = "Закрепление уникального @username в сети DamonGram.",
         priceStars = 3000,
         priceXtr = 150,
-        priceRub = null,
+        priceRub = 300,
         requiresInput = true,
         inputHint = "Новый @username (без @)",
     ),
     FragmentCatalogItemDto(
-        id = "verified_badge",
-        type = "VERIFIED_BADGE",
-        title = "Верифицированный значок",
-        description = "Официальная отметка верификации профиля DamonGram.",
-        priceStars = 2000,
-        priceXtr = 100,
-        priceRub = null,
-        requiresInput = false,
-    ),
-    FragmentCatalogItemDto(
         id = "admin_rights",
         type = "ADMIN_RIGHTS",
-        title = "Права ADMIN (базовая модерация)",
-        description = "Назначение роли ADMIN в DamonGram с базовым доступом к панели.",
-        priceStars = 10000,
-        priceXtr = 500,
-        priceRub = null,
+        title = "Админ-панель (права ADMIN)",
+        description = "Назначение роли ADMIN в DamonGram с доступом к панели управления.",
+        priceStars = 15000,
+        priceXtr = 750,
+        priceRub = 1500,
         requiresInput = false,
     ),
 )
