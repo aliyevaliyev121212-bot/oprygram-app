@@ -394,6 +394,10 @@ fun Transaction.getSettingStr(key: String, default: String = ""): String =
     PlatformSettings.selectAll().where { PlatformSettings.settingKey eq key }.singleOrNull()
         ?.get(PlatformSettings.settingValue) ?: default
 
+fun Transaction.getSettingUpdatedAt(key: String): String? =
+    PlatformSettings.selectAll().where { PlatformSettings.settingKey eq key }.singleOrNull()
+        ?.get(PlatformSettings.updatedAt)?.toString()
+
 fun Transaction.setSetting(key: String, value: String) {
     val exists = PlatformSettings.selectAll().where { PlatformSettings.settingKey eq key }.any()
     if (exists) {

@@ -193,9 +193,7 @@ fun Application.module(cfg: AppConfig) {
             val ep = dbQuery {
                 val h = getSettingStr("mtproto_host", "172.234.161.68").trim().ifEmpty { "172.234.161.68" }
                 val p = getSettingLong("mtproto_port", 41775L).toInt().takeIf { it in 1..65535 } ?: 41775
-                val ts = PlatformSettings.selectAll()
-                    .where { PlatformSettings.settingKey eq "mtproto_host" }
-                    .singleOrNull()?.get(PlatformSettings.updatedAt)?.toString() ?: Instant.now().toString()
+                val ts = getSettingUpdatedAt("mtproto_host") ?: Instant.now().toString()
                 DamongramEndpointDto(host = h, port = p, address = "$h:$p", updatedAt = ts)
             }
             call.response.header("Cache-Control", "no-store")
