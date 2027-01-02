@@ -216,8 +216,8 @@ fun Application.module(cfg: AppConfig) {
         fragmentStoreRoutes(cfg, urls, miniAppBotApi)
         get("/") { call.respondRedirect("/owner-studio-preview.html") }
         get("/admin") { call.respondRedirect("/owner-studio-preview.html") }
-        get("/app") { call.respondRedirect("/miniapp.html") }
-        get("/miniapp") { call.respondRedirect("/miniapp.html") }
+        get("/app") { call.respondRedirect("/miniapp.html?v=3") }
+        get("/miniapp") { call.respondRedirect("/miniapp.html?v=3") }
         get("/owner") { call.respondRedirect("/owner-studio-preview.html") }
         get("/owner-studio") { call.respondRedirect("/owner-studio-preview.html") }
         staticFiles("/assets", File("assets"))
