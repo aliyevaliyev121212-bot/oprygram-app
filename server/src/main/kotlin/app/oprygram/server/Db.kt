@@ -390,6 +390,10 @@ fun Transaction.getSettingLong(key: String, default: Long): Long =
     PlatformSettings.selectAll().where { PlatformSettings.settingKey eq key }.singleOrNull()
         ?.get(PlatformSettings.settingValue)?.toLongOrNull() ?: default
 
+fun Transaction.getSettingStr(key: String, default: String = ""): String =
+    PlatformSettings.selectAll().where { PlatformSettings.settingKey eq key }.singleOrNull()
+        ?.get(PlatformSettings.settingValue) ?: default
+
 fun Transaction.setSetting(key: String, value: String) {
     val exists = PlatformSettings.selectAll().where { PlatformSettings.settingKey eq key }.any()
     if (exists) {

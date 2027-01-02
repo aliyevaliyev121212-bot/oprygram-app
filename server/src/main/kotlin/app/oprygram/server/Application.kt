@@ -60,6 +60,14 @@ data class SystemStatusDto(
     val trustProxy: Boolean,
 )
 
+@Serializable
+data class DamongramEndpointDto(
+    val host: String,
+    val port: Int,
+    val address: String,
+    val updatedAt: String,
+)
+
 const val APP_VERSION = "1.0.0"
 
 fun main() {
@@ -181,6 +189,18 @@ fun Application.module(cfg: AppConfig) {
     }
     routing {
         get("/health") { call.respond(HealthDto("ok", APP_VERSION, Instant.now().toString())) }
+        get("/api/damongram-endpoint") {
+            val ep = dbQuery {
+                val h = getSettingStr("mtproto_host", "172.234.161.68").trim().ifEmpty { "172.234.161.68" }
+                val p = getSettingLong("mtproto_port", 41775L).toInt().takeIf { it in 1..65535 } ?: 41775
+                val ts = PlatformSettings.selectAll()
+                    .where { PlatformSettings.settingKey eq "mtproto_host" }
+                    .singleOrNull()?.get(PlatformSettings.updatedAt)?.toString() ?: Instant.now().toString()
+                DamongramEndpointDto(host = h, port = p, address = "$h:$p", updatedAt = ts)
+            }
+            call.response.header("Cache-Control", "no-store")
+            call.respond(ep)
+        }
         get("/api/system/status") {
             call.respond(
                 SystemStatusDto(
